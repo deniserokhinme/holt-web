@@ -1,0 +1,50 @@
+package dev.erokhin.holt.web.state
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import dev.erokhin.holt.web.data.KeyMap
+import dev.erokhin.holt.web.data.Prefs
+import dev.erokhin.holt.web.data.RemoteAction
+
+/** Settings → Remote buttons: which button does what, and assigning a new one. */
+class KeyBindings(prefs: Prefs, private val toasts: Toaster) {
+    val map = KeyMap(prefs)
+
+    /** Bumped on changes, so the settings list redraws. */
+    var version by mutableIntStateOf(0)
+        private set
+
+    /** Waiting for a button press to assign to this action. */
+    var capturing by mutableStateOf<RemoteAction?>(null)
+
+    fun keysFor(action: RemoteAction): List<KeyMap.Binding> {
+        version
+        return map.keysFor(action)
+    }
+
+    fun assign(code: Int, hold: Boolean) {
+        val action = capturing ?: return
+        capturing = null
+        val binding = KeyMap.Binding(code, hold)
+        if (KeyMap.reserved(code, hold)) {
+            toasts.show("${binding.label} is needed by the browser itself — try another button (or hold it)")
+            return
+        }
+        map.assign(binding, action)
+        version++
+        toasts.show("${binding.label} → ${action.label}")
+    }
+
+    fun clear(action: RemoteAction) {
+        map.clear(action)
+        version++
+    }
+
+    fun reset() {
+        map.reset()
+        version++
+        toasts.show("Buttons reset to defaults")
+    }
+}

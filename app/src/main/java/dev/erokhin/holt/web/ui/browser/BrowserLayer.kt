@@ -1,0 +1,322 @@
+package dev.erokhin.holt.web.ui.browser
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.state.Overlay
+import dev.erokhin.holt.web.state.Screen
+import dev.erokhin.holt.web.ui.components.*
+import dev.erokhin.holt.web.ui.theme.*
+import dev.erokhin.holt.web.util.hostOf
+import kotlinx.coroutines.delay
+
+/** Top bar items by id: where they are and how to focus them (for entering the bar near the cursor). */
+private class BarTargets {
+    class Target(val rect: androidx.compose.ui.geometry.Rect, val focus: FocusRequester, val enabled: () -> Boolean)
+
+    val all = mutableMapOf<String, Target>()
+
+    /**
+     * The item under [x], or the closest one. Disabled buttons (e.g. Forward with no history)
+     * can't take focus, so they're skipped instead of letting focus land somewhere random.
+     */
+    fun nearest(x: Float): FocusRequester? =
+        all.values.filter { it.enabled() }
+            .minByOrNull { t ->
+                when {
+                    x < t.rect.left -> t.rect.left - x
+                    x > t.rect.right -> x - t.rect.right
+                    else -> 0f
+                }
+            }?.focus
+}
+
+private val LocalBarTargets = androidx.compose.runtime.staticCompositionLocalOf { BarTargets() }
+
+/**
+ * Browser layer: top bar and page. Always composed, even under the home screen,
+ * so GeckoView is never recreated.
+ */
+@Composable
+fun BrowserLayer(app: HoltApp, onPageBounds: (androidx.compose.ui.geometry.Rect) -> Unit) {
+    Column(Modifier.fillMaxSize().background(C.Bg)) {
+        if (!app.browser.fullScreen) TopBar(app)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .onGloballyPositioned { onPageBounds(it.boundsInRoot()) },
+        ) {
+            AndroidView(
+                factory = {
+                    val view = app.engine.view
+                    (view.parent as? android.view.ViewGroup)?.removeView(view)
+                    view
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (app.browser.progress in 1..99) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(app.browser.progress / 100f)
+                        .height(2.dp)
+                        .background(C.Accent),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Top bar. The cursor doesn't go here: ▲ at the top of the page moves the D-pad focus into the bar
+ * (◀ ▶ between buttons, OK to press, ▼ or Back to return to the page).
+ */
+@Composable
+private fun TopBar(app: HoltApp) {
+    val targets = remember { BarTargets() }
+    LaunchedEffect(app.nav.barFocusNonce) {
+        if (!app.nav.barFocus) return@LaunchedEffect
+        repeat(4) {
+            val target = targets.nearest(app.nav.barEntryX)
+            if (target != null) {
+                runCatching { target.requestFocus() }
+                return@LaunchedEffect
+            }
+            delay(40)
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalBarTargets provides targets) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(58.dp)
+            .background(C.Bg)
+            .onPreviewKeyEvent { e ->
+                if (app.nav.barFocus && e.key == Key.DirectionDown) {
+                    if (e.type == KeyEventType.KeyUp) app.nav.leaveTopBar()
+                    true
+                } else false
+            }
+            .padding(start = 34.dp, end = 38.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BarButton(app, "back", Icons.Filled.ArrowBack, "Back", enabled = app.browser.canGoBack) { app.browser.goBack() }
+        BarButton(app, "forward", Icons.Filled.ArrowForward, "Forward", enabled = app.browser.canGoForward) { app.browser.goForward() }
+        BarButton(app, "reload", Icons.Filled.Refresh, "Reload") { app.browser.reload() }
+        BarButton(app, "home", Icons.Outlined.Home, "Home") { app.nav.barFocus = false; app.nav.show(Screen.HOME) }
+        Spacer(Modifier.width(10.dp))
+        // Site settings: info, cookies, desktop/mobile version.
+        BarButton(app, "site", HoltIcons.Tune, "Site settings") {
+            app.nav.barFocus = false
+            app.nav.overlay = Overlay.SITE
+        }
+        // Address: edit in place, with suggestions.
+        BarFocusable(app, "address", Modifier.weight(1f).height(32.dp), onClick = { app.nav.editAddress() }) { focused ->
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(50))
+                    .background(if (focused) C.Accent else C.Field)
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    displayUrl(app.browser.url),
+                    color = if (focused) C.OnAccent else C.Text2,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        TabsButton(app)
+        Spacer(Modifier.width(10.dp))
+        // Pinned add-ons (uBlock by default): icon, badge, click opens the add-on's popup.
+        app.addons.pinnedExtensions().forEach { ext -> AddonButton(app, ext) }
+        BarButton(app, "history", HoltIcons.History, "History") { app.nav.showQuick() }
+        BarButton(
+            app,
+            "like",
+            if (app.browser.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            if (app.browser.liked) "Remove from likes" else "Like",
+        ) { app.browser.toggleLike() }
+        BarButton(app, "menu", Icons.Filled.Menu, "Menu") { app.nav.toggle(Overlay.MENU) }
+    }
+    }
+}
+
+/** The page address as shown in the bar: without the scheme and "www.". */
+private fun displayUrl(url: String) =
+    url.substringAfter("://", url).removePrefix("www.").removeSuffix("/")
+
+/** Something in the top bar that the D-pad can focus and press. */
+@Composable
+private fun BarFocusable(
+    app: HoltApp,
+    id: String,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    content: @Composable (focused: Boolean) -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val focus = remember { FocusRequester() }
+    val targets = LocalBarTargets.current
+    // Read when entering the bar, so a button that just became enabled counts.
+    val enabledNow by androidx.compose.runtime.rememberUpdatedState(enabled)
+    androidx.compose.runtime.DisposableEffect(id) {
+        onDispose { targets.all.remove(id) }
+    }
+    Box(
+        modifier
+            .onGloballyPositioned { coords -> targets.all[id] = BarTargets.Target(coords.boundsInRoot(), focus) { enabledNow } }
+            .focusRequester(focus)
+            // Only reachable with the D-pad while the bar has the focus (not while the cursor is on the page).
+            .focusProperties { canFocus = app.nav.barFocus }
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        content(focused && app.nav.barFocus)
+    }
+}
+
+/** Round top bar button: 32dp; focused, it fills with the accent and grows by a quarter. */
+@Composable
+private fun BarCircle(focused: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier
+            .graphicsLayer {
+                val s = if (focused) 1.25f else 1f
+                scaleX = s
+                scaleY = s
+            }
+            .clip(RoundedCornerShape(50))
+            .background(if (focused) C.Accent else C.Control),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun TabsButton(app: HoltApp) {
+    val count = app.browser.tabs.size
+    BarFocusable(app, "tabs", Modifier.height(32.dp), onClick = { app.browser.showTabs() }) { focused ->
+        BarCircle(focused, Modifier.fillMaxHeight().padding(horizontal = 0.dp)) {
+            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(HoltIcons.Tabs, "Tabs", tint = C.content(focused), modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("$count", color = C.content(focused), fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddonButton(app: HoltApp, ext: org.mozilla.geckoview.WebExtension) {
+    val action = app.addons.actionFor(ext.id)
+    val icon = app.addons.icons[ext.id]
+    val badge = action?.badgeText?.takeIf { it.isNotBlank() }
+    BarFocusable(app, "addon-" + ext.id, Modifier.size(32.dp), onClick = { app.nav.barFocus = false; app.addons.click(ext) }) { focused ->
+        Box(Modifier.fillMaxSize()) {
+            BarCircle(focused, Modifier.fillMaxSize()) {
+                if (icon != null) {
+                    androidx.compose.foundation.Image(icon, contentDescription = ext.metaData.name, modifier = Modifier.size(18.dp))
+                } else {
+                    Monogram(ext.metaData.homepageUrl ?: (ext.metaData.name ?: ext.id), 18.dp)
+                }
+            }
+            if (badge != null) {
+                Text(
+                    badge,
+                    color = C.OnAccent,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 6.dp, y = (-4).dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(C.Accent)
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarButton(
+    app: HoltApp,
+    id: String,
+    icon: ImageVector,
+    description: String,
+    enabled: Boolean = true,
+    action: () -> Unit,
+) {
+    BarFocusable(app, id, Modifier.size(32.dp), enabled = enabled, onClick = action) { focused ->
+        BarCircle(focused, Modifier.fillMaxSize()) {
+            Icon(
+                icon,
+                contentDescription = description,
+                tint = if (focused) C.OnAccent else C.content(false, enabled).copy(alpha = 0.8f),
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}

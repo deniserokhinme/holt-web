@@ -1,0 +1,119 @@
+package dev.erokhin.holt.web.engine
+
+import android.util.Log
+import java.util.WeakHashMap
+import org.json.JSONObject
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.WebExtension
+
+/**
+ * Our own built-in add-on (assets/helper): text selection with the cursor, pasting into the
+ * field the user was in, and page zoom. Each page's content script connects with a message port;
+ * this class speaks its protocol, so the rest of the app calls plain functions.
+ */
+class PageHelper(private val engine: BrowserEngine) {
+
+    interface Listener {
+        /** A page finished loading its helper (e.g. to re-apply a zoom). */
+        fun onPageReady(session: GeckoSession, host: String) {}
+
+        /** Answer to [finishSelection]. */
+        fun onSelectedText(text: String) {}
+
+        /** Answer to [paste]: false when there was no text field to paste into. */
+        fun onPasted(ok: Boolean) {}
+    }
+
+    var listener: Listener = object : Listener {}
+
+    private var extension: WebExtension? = null
+    private val ports = WeakHashMap<GeckoSession, WebExtension.Port>()
+    private val waiting = WeakHashMap<GeckoSession, Unit>()
+
+    fun install() {
+        engine.runtime.webExtensionController.ensureBuiltIn(URL, ID).accept(
+            { ext ->
+                if (ext != null) {
+                    extension = ext
+                    (engine.tabs.map { it.session } + waiting.keys).distinct().forEach { attach(it) }
+                    waiting.clear()
+                }
+            },
+            { e -> Log.w(TAG, "helper not installed", e) },
+        )
+    }
+
+    /** Starts listening to [session]'s pages (now, or once the helper is installed). */
+    fun attach(session: GeckoSession) {
+        val ext = extension ?: run { waiting[session] = Unit; return }
+        session.webExtensionController.setMessageDelegate(ext, object : WebExtension.MessageDelegate {
+            override fun onConnect(port: WebExtension.Port) {
+                ports[session] = port
+                port.setDelegate(object : WebExtension.PortDelegate {
+                    override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                        (message as? JSONObject)?.let { onMessage(session, it) }
+                    }
+
+                    override fun onDisconnect(port: WebExtension.Port) {
+                        if (ports[session] === port) ports.remove(session)
+                    }
+                })
+            }
+        }, PORT_NAME)
+    }
+
+    // --- Text selection (positions in GeckoView coordinates) ---
+
+    /** Starts selecting from the long-pressed word. Returns false when the page can't do it. */
+    fun beginSelection(viewX: Float, viewY: Float): Boolean = sendPoint("begin", viewX, viewY)
+
+    fun extendSelection(viewX: Float, viewY: Float) {
+        sendPoint("extend", viewX, viewY)
+    }
+
+    /** The page answers with the text through [Listener.onSelectedText]. */
+    fun finishSelection(): Boolean = send(message("finish"))
+
+    fun cancelSelection() {
+        send(message("cancel"))
+    }
+
+    // --- Other ---
+
+    /** Pastes into the text field the user was last in. Answer through [Listener.onPasted]. */
+    fun paste(text: String): Boolean = send(message("paste").put("text", text))
+
+    /** CSS zoom of the whole page (1 = normal). */
+    fun setZoom(value: Float, session: GeckoSession = engine.session): Boolean =
+        send(message("zoom").put("value", value.toDouble()), session)
+
+    fun isOnPage(): Boolean = ports[engine.session] != null
+
+    private fun onMessage(session: GeckoSession, msg: JSONObject) {
+        when (msg.optString("type")) {
+            "ready" -> listener.onPageReady(session, msg.optString("host"))
+            "selection" -> listener.onSelectedText(msg.optString("text").trim())
+            "pasted" -> listener.onPasted(msg.optBoolean("ok"))
+        }
+    }
+
+    private fun sendPoint(type: String, viewX: Float, viewY: Float): Boolean {
+        val p = engine.viewToClient(viewX, viewY)
+        return send(message(type).put("x", p.x.toDouble()).put("y", p.y.toDouble()))
+    }
+
+    private fun message(type: String) = JSONObject().put("type", type)
+
+    private fun send(json: JSONObject, session: GeckoSession = engine.session): Boolean {
+        val port = ports[session] ?: return false
+        return runCatching { port.postMessage(json); true }.getOrDefault(false)
+    }
+
+    companion object {
+        /** The helper's add-on id (hidden from the add-ons list). */
+        const val ID = "helper@holtweb.dev"
+        private const val URL = "resource://android/assets/helper/"
+        private const val PORT_NAME = "holtweb"
+        private const val TAG = "HoltHelper"
+    }
+}

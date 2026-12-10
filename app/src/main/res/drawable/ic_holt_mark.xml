@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Holt "H" alone (art/holt-*.svg), for tinting in the UI. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M118.379 107.323C112.638 107.323 125.517 136.123 153.138 188H105.034L60.3448 95.6923L47 68H87.0345L114.19 124.308H115.431C105.5 101.785 118.069 92.7385 134.052 92C167.259 90.3385 179.828 123.569 209 188H160.897C138.086 137.415 124.431 107.323 118.379 107.323Z" />
+</vector>

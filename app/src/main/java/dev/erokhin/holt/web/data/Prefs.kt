@@ -1,0 +1,118 @@
+package dev.erokhin.holt.web.data
+
+import android.content.Context
+import android.net.Uri
+
+data class SearchEngine(val id: String, val name: String, val template: String, val note: String? = null)
+
+object SearchEngines {
+    const val CUSTOM = "custom"
+
+    val all = listOf(
+        SearchEngine("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s", "private"),
+        SearchEngine("ddglite", "DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/?q=%s", "fastest, text only"),
+        SearchEngine("google", "Google", "https://www.google.com/search?q=%s"),
+        SearchEngine("startpage", "Startpage", "https://www.startpage.com/do/search?q=%s", "Google results, private"),
+        SearchEngine("ecosia", "Ecosia", "https://www.ecosia.org/search?q=%s"),
+        SearchEngine("kagi", "Kagi", "https://kagi.com/search?q=%s", "needs an account"),
+    )
+}
+
+/** Settings stored in SharedPreferences. */
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("holtweb", Context.MODE_PRIVATE)
+
+    var engineId: String
+        get() = sp.getString("engine", "ddg").takeIf { it == SearchEngines.CUSTOM || SearchEngines.all.any { e -> e.id == it } } ?: "ddg"
+        set(v) = sp.edit().putString("engine", v).apply()
+
+    var customTemplate: String
+        get() = sp.getString("custom_template", "") ?: ""
+        set(v) = sp.edit().putString("custom_template", v).apply()
+
+    /** true — load desktop versions of sites (usually nicer on a TV). */
+    var desktopMode: Boolean
+        get() = sp.getBoolean("desktop", true)
+        set(v) = sp.edit().putBoolean("desktop", v).apply()
+
+    /** Cursor speed multiplier, 0.3 … 3.0. */
+    var cursorSpeed: Float
+        get() = sp.getFloat("cursor_speed_f", 1f)
+        set(v) = sp.edit().putFloat("cursor_speed_f", v).apply()
+
+    var themeId: String
+        get() = sp.getString("theme", "holt") ?: "holt"
+        set(v) = sp.edit().putString("theme", v).apply()
+
+    /** Remote button assignments (see KeyMap); null = defaults. */
+    var keyBindings: String?
+        get() = sp.getString("key_bindings", null)
+        set(v) = sp.edit().putString("key_bindings", v).apply()
+
+    /** The first-launch welcome (add-ons, uBlock Origin) was shown and answered. */
+    /** Snow on the home screen and a hat on the logo (Settings → Appearance). */
+    var christmas: Boolean
+        get() = sp.getBoolean("christmas", true)
+        set(v) = sp.edit().putBoolean("christmas", v).apply()
+
+    var welcomeDone: Boolean
+        get() = sp.getBoolean("welcome_done", false)
+        set(v) = sp.edit().putBoolean("welcome_done", v).apply()
+
+    var fontId: String
+        get() = sp.getString("font", "instrument") ?: "instrument"
+        set(v) = sp.edit().putString("font", v).apply()
+
+    var accent: String
+        get() = sp.getString("accent", "holt") ?: "holt"
+        set(v) = sp.edit().putString("accent", v).apply()
+
+    /** Add-on ids shown as buttons in the top bar. */
+    var pinnedAddons: Set<String>
+        get() = sp.getStringSet("pinned_addons", setOf("uBlock0@raymondhill.net"))?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("pinned_addons", v).apply()
+
+    /** Home background: none, aurora, sunset, ocean, bing, url. */
+    var wallpaper: String
+        get() = sp.getString("wallpaper", "none") ?: "none"
+        set(v) = sp.edit().putString("wallpaper", v).apply()
+
+    var wallpaperUrl: String
+        get() = sp.getString("wallpaper_url", "") ?: ""
+        set(v) = sp.edit().putString("wallpaper_url", v).apply()
+
+    /** Picture chosen from the TV's gallery or sent from a phone (path in app storage). */
+    var wallpaperFile: String
+        get() = sp.getString("wallpaper_file", "") ?: ""
+        set(v) = sp.edit().putString("wallpaper_file", v).apply()
+
+    /** Write visited pages to the history (on by default). */
+    var saveHistory: Boolean
+        get() = sp.getBoolean("save_history", true)
+        set(v) = sp.edit().putBoolean("save_history", v).apply()
+
+    /** On start: bring back the last session's tabs (true) or show the home screen (false). */
+    var restoreSession: Boolean
+        get() = sp.getBoolean("restore_session", false)
+        set(v) = sp.edit().putBoolean("restore_session", v).apply()
+
+    val engineName: String
+        get() = if (engineId == SearchEngines.CUSTOM) "your search engine"
+        else SearchEngines.all.firstOrNull { it.id == engineId }?.name ?: "DuckDuckGo"
+
+    private val template: String
+        get() = if (engineId == SearchEngines.CUSTOM && customTemplate.contains("%s")) customTemplate
+        else (SearchEngines.all.firstOrNull { it.id == engineId } ?: SearchEngines.all.first()).template
+
+    /** Turns what the user typed into a URL: either an address or a search query. */
+    fun toUrl(input: String): String {
+        val text = input.trim()
+        if (text.isEmpty()) return ""
+        if (text.contains("://") || text.startsWith("about:")) return text
+        val looksLikeHost = !text.contains(' ') &&
+            (text.contains('.') || text.startsWith("localhost")) &&
+            !text.endsWith('.')
+        return if (looksLikeHost) "https://$text"
+        else template.replace("%s", Uri.encode(text))
+    }
+}

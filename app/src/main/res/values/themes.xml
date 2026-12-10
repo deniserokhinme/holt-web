@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HoltWeb" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/holt_bg</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/holt_bg</item>
+        <item name="android:navigationBarColor">@color/holt_bg</item>
+    </style>
+    <color name="holt_bg">#1E1E2E</color>
+    <color name="holt_accent">#89B4FA</color>
+</resources>

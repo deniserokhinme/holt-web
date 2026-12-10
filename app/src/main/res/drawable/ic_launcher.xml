@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holt mark as a plain vector (lavender squircle, white H). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <path android:fillColor="#FF7287FD" android:pathData="M189 0H67C29.9969 0 0 29.9969 0 67V189C0 226.003 29.9969 256 67 256H189C226.003 256 256 226.003 256 189V67C256 29.9969 226.003 0 189 0Z" />
+    <path android:fillColor="#FFFBFCFF" android:pathData="M118.379 107.323C112.638 107.323 125.517 136.123 153.138 188H105.034L60.3448 95.6923L47 68H87.0345L114.19 124.308H115.431C105.5 101.785 118.069 92.7385 134.052 92C167.259 90.3385 179.828 123.569 209 188H160.897C138.086 137.415 124.431 107.323 118.379 107.323Z" />
+</vector>

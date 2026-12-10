@@ -1,0 +1,372 @@
+package dev.erokhin.holt.web.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import kotlinx.coroutines.launch
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.data.SearchEngines
+import dev.erokhin.holt.web.ui.components.*
+import dev.erokhin.holt.web.ui.theme.*
+
+private class Section(val id: String, val label: String, val icon: ImageVector)
+
+private val sections = listOf(
+    Section("search", "Search", Icons.Filled.Search),
+    Section("appearance", "Appearance", HoltIcons.Palette),
+    Section("cursor", "Cursor", HoltIcons.Cursor),
+    Section("remote", "Remote buttons", HoltIcons.Phone),
+    Section("addons", "Add-ons", HoltIcons.Puzzle),
+    Section("sites", "Sites & data", HoltIcons.Lines),
+    Section("about", "About", Icons.Filled.Info),
+)
+
+@Composable
+fun SettingsScreen(app: HoltApp) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { app.addons.refresh() }
+
+    Row(Modifier.fillMaxSize().background(C.Bg)) {
+        Column(
+            Modifier
+                .width(260.dp)
+                .fillMaxHeight()
+                .background(C.Panel)
+                .padding(horizontal = 18.dp, vertical = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
+                IconCircle(Icons.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() }, size = 28.dp)
+                Spacer(Modifier.width(10.dp))
+                Text("Settings", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            sections.forEach { s ->
+                val active = s.id == app.nav.settingsSection
+                FocusBox(
+                    onClick = { app.nav.settingsSection = s.id },
+                    modifier = (if (active) Modifier.focusRequester(first) else Modifier)
+                        .fillMaxWidth()
+                        .height(36.dp)
+                        .onFocusChanged { if (it.isFocused) app.nav.settingsSection = s.id },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (active) C.Surface2 else Color.Transparent,
+                    grow = false,
+                ) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(s.icon, null, tint = if (active) C.Text else C.Text2, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text(s.label, color = if (active) C.Text else C.Text2, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+
+        val scroll = rememberScrollState()
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                // ▲ ▼ stay inside the section (2D focus search would otherwise jump to the nearest
+                // item in the list of sections on the left); only ◀ goes back to that list.
+                .focusProperties {
+                    onExit = {
+                        when (requestedFocusDirection) {
+                            FocusDirection.Up -> {
+                                cancelFocusChange()
+                                // Top item: show the heading above it too.
+                                scope.launch { scroll.animateScrollTo(0) }
+                            }
+                            FocusDirection.Down -> cancelFocusChange()
+                        }
+                    }
+                }
+                .focusGroup()
+                .verticalScroll(scroll)
+                .padding(horizontal = 44.dp, vertical = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (app.nav.settingsSection) {
+                "search" -> SearchSection(app)
+                "appearance" -> AppearanceSection(app)
+                "cursor" -> CursorSection(app)
+                "remote" -> RemoteSection(app)
+                "addons" -> AddonsSection(app)
+                "sites" -> SitesSection(app)
+                else -> AboutSection(app)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+}
+
+@Composable
+internal fun Heading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(subtitle, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+    }
+}
+
+@Composable
+internal fun Label(text: String) {
+    Text(text, color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    FocusBox(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(42.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) C.Surface2 else C.Surface,
+        focusedColor = C.Surface3,
+        grow = false,
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(14.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (selected) C.Accent else Color.Transparent)
+                    .border(1.5.dp, if (selected) C.Accent else C.Muted, RoundedCornerShape(50)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) Icon(Icons.Filled.Check, null, tint = C.OnAccent, modifier = Modifier.size(10.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(title, color = C.Text, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            if (note != null) Text(note, color = C.Muted, fontSize = 9.sp)
+        }
+    }
+}
+
+@Composable
+internal fun TextInput(value: String, placeholder: String, onChange: (String) -> Unit, onDone: () -> Unit) {
+    TvTextField(
+        value = value,
+        onValueChange = onChange,
+        placeholder = placeholder,
+        onSubmit = onDone,
+        modifier = Modifier.fillMaxWidth().height(38.dp),
+        shape = RoundedCornerShape(10.dp),
+        imeAction = ImeAction.Done,
+    )
+}
+
+@Composable
+private fun SearchSection(app: HoltApp) {
+    Heading("Search engine", "Used by the search box on the home screen.")
+    SearchEngines.all.chunked(2).forEach { pair ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            pair.forEach { engine ->
+                OptionRow(engine.name, engine.note, app.settings.engineId == engine.id, Modifier.weight(1f)) {
+                    app.settings.selectEngine(engine.id)
+                }
+            }
+        }
+    }
+
+    var template by remember { mutableStateOf(app.settings.customTemplate) }
+    Label("Custom search engine")
+    TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("%s is replaced with your query", color = C.Muted, fontSize = 10.sp)
+        Spacer(Modifier.weight(1f))
+        PillButton(
+            if (app.settings.engineId == SearchEngines.CUSTOM) "In use" else "Use",
+            onClick = { app.settings.setCustomEngine(template) },
+            primary = app.settings.engineId == SearchEngines.CUSTOM,
+            enabled = template.contains("%s"),
+        )
+    }
+}
+
+@Composable
+private fun CursorSection(app: HoltApp) {
+    Heading("Cursor", "How fast the cursor speeds up while you hold an arrow. A short press always moves it 8 pixels.")
+    Label("Speed")
+    SpeedSlider(app.settings.cursorSpeed) { app.settings.changeCursorSpeed(it) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text("Remote buttons on a website", color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page", color = C.Text2, fontSize = 10.sp)
+        Text("CH + / CH − — scroll a page up / down · Menu — browser menu", color = C.Text2, fontSize = 10.sp)
+        Text("Cursor at the top or bottom edge scrolls the page · ▶ at the right edge opens history", color = C.Text2, fontSize = 10.sp)
+    }
+}
+
+/** A slider for the remote: focus it, then ◀ ▶ change the value. */
+@Composable
+private fun SpeedSlider(value: Float, onChange: (Float) -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val min = 0.3f
+    val max = 3f
+    val fraction = ((value - min) / (max - min)).coerceIn(0f, 1f)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (focused) C.Surface2 else C.Surface)
+            .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
+            .onPreviewKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (e.key) {
+                    Key.DirectionLeft -> { onChange(value - 0.1f); true }
+                    Key.DirectionRight -> { onChange(value + 0.1f); true }
+                    else -> false
+                }
+            }
+            .focusable(interactionSource = interaction)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Slow", color = C.Muted, fontSize = 10.sp)
+            Spacer(Modifier.weight(1f))
+            Text("×" + String.format(java.util.Locale.ENGLISH, "%.1f", value), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text("Fast", color = C.Muted, fontSize = 10.sp)
+        }
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
+            Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(50)).background(C.Accent))
+        }
+        Text(if (focused) "◀ ▶ to adjust · ▲ ▼ to leave" else "Select to adjust", color = C.Muted, fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun SitesSection(app: HoltApp) {
+    Heading("Sites & data", "The desktop version of sites usually works better on a big screen.")
+    OptionRow("Desktop sites", "recommended", app.settings.desktopMode) { app.settings.changeDesktopMode(true) }
+    OptionRow("Mobile sites", null, !app.settings.desktopMode) { app.settings.changeDesktopMode(false) }
+    Label("When Holt Web starts")
+    OptionRow("Home screen", null, !app.settings.restoreSession) { app.settings.changeRestoreSession(false) }
+    OptionRow("Last session", "open tabs and their history", app.settings.restoreSession) { app.settings.changeRestoreSession(true) }
+    Label("History")
+    OptionRow("Save history", "visited pages show up in History", app.settings.saveHistory) { app.settings.changeSaveHistory(true) }
+    OptionRow("Don't save history", "also deletes what's saved", !app.settings.saveHistory) {
+        if (app.settings.saveHistory) {
+            app.settings.changeSaveHistory(false)
+            app.library.clearHistory()
+            app.toasts.show("History cleared and no longer saved")
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    var confirm by remember { mutableStateOf(false) }
+    PillButton(
+        if (confirm) "Press again to delete all history" else "Clear history",
+        onClick = { if (confirm) { app.library.clearHistory(); confirm = false } else confirm = true },
+        primary = confirm,
+    )
+}
+
+@Composable
+private fun AboutSection(app: HoltApp) {
+    val context = LocalContext.current
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
+    Heading("Holt Web $version", "A TV browser built on Firefox's engine (GeckoView).")
+    Text("History and likes are stored only on this TV.", color = C.Text2, fontSize = 11.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Source code:", color = C.Text2, fontSize = 11.sp)
+        Spacer(Modifier.width(8.dp))
+        // Opens the repository in a tab.
+        FocusBox(
+            onClick = { app.browser.open("https://github.com/deniserokhinme/holt-web") },
+            shape = RoundedCornerShape(8.dp),
+            color = Color.Transparent,
+            focusedColor = C.Surface3,
+            grow = false,
+        ) {
+            Text(
+                "github.com/deniserokhinme/holt-web",
+                color = C.Accent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+            )
+        }
+    }
+    // Back from the intro, focus returns to the button that opened it.
+    val introButton = remember { FocusRequester() }
+    var introOpened by remember { mutableStateOf(false) }
+    LaunchedEffect(app.nav.tour) {
+        if (app.nav.tour) {
+            introOpened = true
+        } else if (introOpened) {
+            introOpened = false
+            repeat(5) {
+                runCatching { introButton.requestFocus() }
+                kotlinx.coroutines.delay(50)
+            }
+        }
+    }
+    Row {
+        PillButton(
+            "Show the intro again",
+            onClick = { app.showIntro() },
+            modifier = Modifier.focusRequester(introButton),
+        )
+    }
+    Label("Open-source licenses")
+    Text("Holt Web itself and what it's built with. Open a card to read its license.", color = C.Muted, fontSize = 10.sp)
+    LicenseCards(app)
+}

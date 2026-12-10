@@ -1,0 +1,137 @@
+package dev.erokhin.holt.web.state
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+enum class Screen { HOME, BROWSER, HISTORY, SETTINGS }
+
+/** Panels over the browser. Only one at a time. */
+enum class Overlay { NONE, MENU, QUICK, POPUP, CONTEXT, ADDRESS, SITE, TABS }
+
+/** A QR code on screen, e.g. a link to continue on the phone. */
+data class QrRequest(val text: String, val title: String = "Scan to open on your phone", val note: String? = null)
+
+/**
+ * Where the user is: the screen, the panel over it, and the D-pad focus in the top bar.
+ * [hasPage] tells whether there is a site to return to.
+ */
+class Navigator(private val hasPage: () -> Boolean) {
+    var screen by mutableStateOf(Screen.HOME)
+        private set
+    private var returnTo = Screen.HOME
+
+    var overlay by mutableStateOf(Overlay.NONE)
+
+    /** The top bar has the D-pad focus (the cursor is hidden meanwhile). */
+    var barFocus by mutableStateOf(false)
+
+    /** The right-side panel shows likes instead of history. */
+    var quickShowsLikes by mutableStateOf(false)
+
+    /** History screen filter. */
+    var historyLikesOnly by mutableStateOf(false)
+    var settingsSection by mutableStateOf("search")
+
+    /** The address editor was opened from the home screen's search box (starts empty). */
+    var addressFromHome by mutableStateOf(false)
+        private set
+
+    var qr by mutableStateOf<QrRequest?>(null)
+    var showImagePicker by mutableStateOf(false)
+
+    /** The license open over About (an id from the list there), or null. */
+    var license by mutableStateOf<String?>(null)
+
+    /** The intro cards, opened again from Settings → About (the first launch shows them anyway). */
+    var tour by mutableStateOf(false)
+
+    /** Which intro card is shown. */
+    var tourPage by mutableStateOf(0)
+
+    val browsing: Boolean get() = screen == Screen.BROWSER
+
+    fun show(next: Screen) {
+        if (next == Screen.HISTORY || next == Screen.SETTINGS) {
+            if (screen != next) returnTo = screen
+        }
+        overlay = Overlay.NONE
+        barFocus = false
+        screen = next
+    }
+
+    fun showHistory(likesOnly: Boolean = false) {
+        historyLikesOnly = likesOnly
+        show(Screen.HISTORY)
+    }
+
+    fun showSettings(section: String = "search") {
+        settingsSection = section
+        show(Screen.SETTINGS)
+    }
+
+    /** Back from the history and settings screens. */
+    fun leaveSecondary() {
+        screen = if (returnTo == Screen.BROWSER && !hasPage()) Screen.HOME else returnTo
+    }
+
+    /** Shows [panel] over the browser, or closes it if it's already open. */
+    fun toggle(panel: Overlay) {
+        if (overlay == panel) {
+            overlay = Overlay.NONE
+            return
+        }
+        barFocus = false
+        if (screen != Screen.BROWSER) show(Screen.BROWSER)
+        overlay = panel
+    }
+
+    fun close(panel: Overlay) {
+        if (overlay == panel) overlay = Overlay.NONE
+    }
+
+    fun showQuick(likes: Boolean = false) {
+        quickShowsLikes = likes
+        toggle(Overlay.QUICK)
+    }
+
+    fun showQr(text: String, title: String = "Scan to open on your phone", note: String? = null) {
+        qr = QrRequest(text, title, note)
+    }
+
+    // --- Top bar & address ---
+
+    /** Bumped on every entry into the top bar, so the bar picks its button again. */
+    var barFocusNonce by mutableIntStateOf(0)
+        private set
+
+    /** Where the cursor was when it went up into the bar: the nearest button gets the focus. */
+    var barEntryX = Float.NEGATIVE_INFINITY
+        private set
+
+    fun enterTopBar(fullScreen: Boolean, cursorX: Float = Float.NEGATIVE_INFINITY) {
+        if (screen != Screen.BROWSER || fullScreen) return
+        overlay = Overlay.NONE
+        barEntryX = cursorX
+        barFocusNonce++
+        barFocus = true
+    }
+
+    fun leaveTopBar() {
+        barFocus = false
+    }
+
+    fun editAddress() {
+        barFocus = false
+        addressFromHome = false
+        overlay = Overlay.ADDRESS
+    }
+
+    /** The home screen's search box: same editor and suggestions, but starting empty. */
+    fun searchFromHome() {
+        barFocus = false
+        addressFromHome = true
+        overlay = Overlay.ADDRESS
+    }
+}

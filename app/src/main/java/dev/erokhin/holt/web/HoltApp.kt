@@ -1,0 +1,227 @@
+package dev.erokhin.holt.web
+
+import android.content.Context
+import android.net.Uri
+import dev.erokhin.holt.web.data.Prefs
+import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.data.Store
+import dev.erokhin.holt.web.data.Thumbnails
+import dev.erokhin.holt.web.engine.BrowserEngine
+import dev.erokhin.holt.web.engine.PageHelper
+import dev.erokhin.holt.web.engine.Tab
+import dev.erokhin.holt.web.engine.scrollPage
+import dev.erokhin.holt.web.input.CursorController
+import dev.erokhin.holt.web.state.AddonsController
+import dev.erokhin.holt.web.state.BrowserController
+import dev.erokhin.holt.web.state.KeyBindings
+import dev.erokhin.holt.web.state.Library
+import dev.erokhin.holt.web.state.Navigator
+import dev.erokhin.holt.web.state.Overlay
+import dev.erokhin.holt.web.state.PageTools
+import dev.erokhin.holt.web.state.Screen
+import dev.erokhin.holt.web.state.SessionKeeper
+import dev.erokhin.holt.web.state.SettingsController
+import dev.erokhin.holt.web.state.SharedPictures
+import dev.erokhin.holt.web.state.Toaster
+import org.mozilla.geckoview.GeckoSession
+
+/**
+ * The app's composition root: builds the engine and every controller and wires them together.
+ * The UI receives this object and reads the controller it needs (`app.browser`, `app.nav`, …).
+ */
+class HoltApp(context: Context) {
+    private val prefs = Prefs(context)
+
+    val toasts = Toaster()
+    val engine = BrowserEngine(context)
+    val nav = Navigator(hasPage = { engine.current.hasPage })
+    val library = Library(Store(context), toasts, Thumbnails(context.filesDir))
+    val browser = BrowserController(engine, nav, library, toasts, prefs)
+    val addons = AddonsController(engine, nav, toasts, prefs)
+    private val helper = PageHelper(engine)
+    val page = PageTools(engine, helper, nav, toasts, closePopup = addons::closePopup)
+    val settings = SettingsController(prefs, engine, toasts, context.filesDir)
+    private val pictures = SharedPictures(context, browser, toasts)
+    val keys = KeyBindings(prefs, toasts)
+    val cursor = CursorController(engine, CursorEvents())
+    private val session = SessionKeeper(engine, context.filesDir)
+
+    /** This start brought back the last session's tabs (a link from outside then gets its own tab). */
+    private var restored = false
+
+    init {
+        settings.applyAppearance()
+        engine.setDefaultDesktop(prefs.desktopMode)
+        engine.events = EngineEvents()
+        library.keepHistory = { settings.saveHistory }
+        helper.listener = page.helperListener
+        cursor.popupTarget = {
+            val view = addons.popupView
+            if (view != null && addons.popup != null) view to addons.popupRect else null
+        }
+    }
+
+    /**
+     * The intro cards (what Holt Web is, add-ons and uBlock Origin, Holt Drop, history, the remote):
+     * on the first launch, and again whenever opened from Settings → About.
+     */
+    val welcomeShown: Boolean
+        get() = !settings.welcomeDone || nav.tour
+
+    fun showIntro() {
+        nav.tourPage = 0
+        nav.tour = true
+    }
+
+    fun answerWelcome(installAdBlock: Boolean) {
+        settings.finishWelcome()
+        nav.tour = false
+        nav.tourPage = 0
+        if (installAdBlock) addons.installAdBlock()
+    }
+
+    fun start() {
+        addons.start()
+        helper.install()
+        // Settings → Sites & data → When Holt Web starts.
+        if (settings.restoreSession && session.restore()) {
+            restored = true
+            if (browser.hasPage) nav.show(Screen.BROWSER)
+        }
+    }
+
+    /** The app goes to the background: keep the open tabs for the next start. */
+    fun saveSession() = session.saveNow()
+
+    fun close() = engine.close()
+
+    /** Another app asked us to open something (Holt Drop: a link or a photo). */
+    fun openFromOutside(uri: Uri, type: String?) {
+        if (uri.scheme == "content") {
+            pictures.open(uri, type)
+        } else if (restored && browser.hasPage) {
+            // Don't replace the page that was just brought back.
+            restored = false
+            browser.openInNewTab(uri.toString())
+        } else {
+            browser.open(uri.toString())
+        }
+    }
+
+    /** Runs a remote-button action (Settings → Remote buttons). */
+    fun perform(action: RemoteAction) {
+        cursor.cancelSelection()
+        val browsing = nav.browsing
+        when (action) {
+            RemoteAction.MENU -> {
+                if (!browsing && browser.hasPage) nav.show(Screen.BROWSER)
+                if (nav.browsing) nav.toggle(Overlay.MENU)
+            }
+            RemoteAction.TOP_BAR -> nav.enterTopBar(browser.fullScreen)
+            RemoteAction.ADDRESS -> if (browsing) nav.editAddress() else nav.searchFromHome()
+            RemoteAction.RELOAD -> browser.reload()
+            RemoteAction.LIKE -> browser.toggleLike()
+            RemoteAction.QUICK_HISTORY -> if (browsing) nav.showQuick() else nav.showHistory()
+            RemoteAction.HISTORY -> nav.showHistory()
+            RemoteAction.TABS -> browser.showTabs()
+            RemoteAction.NEW_TAB -> browser.newTab()
+            RemoteAction.HOME -> nav.show(Screen.HOME)
+            RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
+            RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
+            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) cursor.toggleScrollMode()
+            RemoteAction.PAGE_DOWN -> if (browsing) engine.scrollPage(0.85f)
+            RemoteAction.PAGE_UP -> if (browsing) engine.scrollPage(-0.85f)
+        }
+    }
+
+    /**
+     * The Back button, from the innermost thing outwards. Returns false when there's nothing left
+     * to close (the app should go to the background).
+     */
+    fun back(): Boolean {
+        when {
+            // Back on the intro: the previous card; on the first one, close it.
+            welcomeShown -> if (nav.tourPage > 0) nav.tourPage-- else answerWelcome(installAdBlock = false)
+            engine.stall != null -> engine.keepWaiting()
+            nav.showImagePicker -> nav.showImagePicker = false
+            nav.qr != null -> nav.qr = null
+            nav.license != null -> nav.license = null
+            cursor.selecting -> cursor.cancelSelection()
+            nav.barFocus -> nav.leaveTopBar()
+            nav.overlay == Overlay.CONTEXT -> page.closeMenu()
+            nav.overlay == Overlay.POPUP -> addons.closePopup()
+            nav.overlay == Overlay.TABS -> {
+                nav.overlay = Overlay.NONE
+                if (!browser.hasPage) nav.show(Screen.HOME)
+            }
+            nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
+            nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS -> nav.leaveSecondary()
+            nav.screen == Screen.BROWSER -> browser.back()
+            // From home: an empty extra tab closes; otherwise back to the open site.
+            browser.closeEmptyTab() -> Unit
+            browser.hasPage -> nav.show(Screen.BROWSER)
+            else -> return false
+        }
+        return true
+    }
+
+    private inner class EngineEvents : BrowserEngine.Events {
+        override fun onVisit(tab: Tab, url: String) {
+            if (tab === engine.current) {
+                addons.onNavigated()
+                page.onPageChanged(url)
+            }
+            library.recordVisit(url)
+        }
+
+        override fun onTabSwitched(tab: Tab) {
+            addons.onNavigated()
+            page.onPageChanged(tab.url)
+        }
+
+        override fun onTitle(tab: Tab, title: String) = library.recordTitle(tab.url, title)
+
+        override fun onExtensionLink(url: String) = addons.install(url)
+
+        override fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) = page.onContextMenu(element)
+
+        override fun onSelection(selection: GeckoSession.SelectionActionDelegate.Selection?) = page.onSelection(selection)
+
+        /** Liked pages keep their latest screenshot for the home screen. */
+        override fun onThumbnail(tab: Tab, bitmap: android.graphics.Bitmap) {
+            if (library.isLiked(tab.url)) library.thumbnails.save(tab.url, bitmap)
+        }
+
+        override fun onSessionCreated(session: GeckoSession) {
+            addons.onSessionCreated(session)
+            helper.attach(session)
+        }
+
+        override fun onTabsChanged() = session.scheduleSave()
+
+        /** A crashed page, or a frozen one the user chose to leave, was closed: go home. */
+        override fun onContentFailed(url: String, crashed: Boolean) {
+            nav.barFocus = false
+            nav.show(Screen.HOME)
+            if (!crashed) return
+            val host = url.substringAfter("://").substringBefore('/').removePrefix("www.")
+            toasts.show("${host.ifBlank { "The page" }} crashed, so Holt Web returned home.")
+        }
+    }
+
+    private inner class CursorEvents : CursorController.Callbacks {
+        private val pageRect get() = cursor.pageRect
+
+        override fun onLongPress() = page.onLongPress()
+
+        override fun onRightEdgePush() = nav.showQuick()
+
+        override fun onTopEdgePush() = nav.enterTopBar(browser.fullScreen, cursor.x)
+
+        override fun onSelectionMove(x: Float, y: Float) = page.extendSelection(x - pageRect.left, y - pageRect.top)
+
+        override fun onSelectionDone() = page.finishSelection()
+
+        override fun onSelectionCancel() = page.cancelSelection()
+    }
+}

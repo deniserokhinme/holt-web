@@ -1,0 +1,178 @@
+package dev.erokhin.holt.web.ui.browser
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.engine.Tab
+import dev.erokhin.holt.web.ui.components.*
+import dev.erokhin.holt.web.ui.theme.*
+import dev.erokhin.holt.web.util.hostOf
+
+@Composable
+fun TabsOverlay(app: HoltApp) {
+    val tabs = app.browser.tabs.toList()
+    val currentId = app.browser.currentTabId
+    val currentFocus = remember { FocusRequester() }
+    // Cards are shaped like the page (the tab list covers it, but it's laid out underneath).
+    val cardAspect = remember { app.engine.pageAspect }
+    Box(Modifier.fillMaxSize().background(C.Bg).padding(top = 27.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(horizontal = 58.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(HoltIcons.Tabs, null, tint = C.Text, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Tabs", color = C.Text, fontSize = 20.sp)
+                Spacer(Modifier.width(10.dp))
+                Text("${tabs.size} open", color = C.Muted, fontSize = 14.sp)
+                Spacer(Modifier.weight(1f))
+                Text("OK opens \u00B7 \u25BC then OK on \u00D7 closes \u00B7 Back returns", color = C.Muted, fontSize = 12.sp)
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(4),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // Room around the cards so a focused (grown) one isn't clipped.
+                contentPadding = PaddingValues(horizontal = 58.dp, vertical = 14.dp),
+            ) {
+                items(tabs, key = { it.id }) { tab ->
+                    val current = tab.id == currentId
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TabCard(tab, current, cardAspect, if (current) Modifier.focusRequester(currentFocus) else Modifier) {
+                            app.browser.switchTab(tab.id)
+                        }
+                        IconCircle(Icons.Filled.Close, "Close tab", onClick = { app.browser.closeTab(tab.id) }, size = 28.dp)
+                    }
+                }
+                item(key = "new") {
+                    FocusBox(
+                        onClick = { app.browser.newTab() },
+                        modifier = Modifier.fillMaxWidth().aspectRatio(cardAspect),
+                        shape = RoundedCornerShape(12.dp),
+                        color = C.Card.copy(alpha = 0.5f),
+                        focusedColor = C.Card,
+                        focusScale = 1.08f,
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(Icons.Filled.Add, null, tint = C.Text, modifier = Modifier.size(26.dp))
+                            Spacer(Modifier.height(6.dp))
+                            Text("New tab", color = C.Text, fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    FocusSoon(currentFocus)
+}
+
+/** A tab: a screenshot of its page (or a monogram until there is one) with the title over a gradient. */
+@Composable
+private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifier, onClick: () -> Unit) {
+    val empty = !tab.hasPage
+    val thumbnail = tab.thumbnail
+    FocusBox(
+        onClick = onClick,
+        // Shaped like the page, so its screenshot fits whole.
+        modifier = modifier.fillMaxWidth().aspectRatio(aspect),
+        shape = RoundedCornerShape(12.dp),
+        color = C.Card,
+        focusedColor = C.Card,
+        focusScale = 1.08f,
+    ) {
+        when {
+            thumbnail != null && !empty -> Image(
+                thumbnail,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopCenter,
+                modifier = Modifier.fillMaxSize(),
+            )
+            empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Search, null, tint = C.Muted, modifier = Modifier.size(26.dp))
+            }
+            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Monogram(tab.url, 40.dp)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))),
+        )
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Text(
+                if (empty) "New tab" else tab.title.ifBlank { hostOf(tab.url) },
+                color = Color(0xFFEFF1F6),
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!empty) {
+                Text(
+                    hostOf(tab.url).removePrefix("www."),
+                    color = Color(0xFFEFF1F6).copy(alpha = 0.6f),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (current) {
+            Text(
+                "Current",
+                color = C.OnAccent,
+                fontSize = 10.sp,
+                modifier = Modifier
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(C.Accent)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
