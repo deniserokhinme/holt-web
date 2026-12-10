@@ -83,6 +83,15 @@ The other way round, “Open on phone (QR)” in the page menus shows the curren
    Output: `app/build/outputs/apk/release/app-release.apk`
    (signed with the debug key, which is enough for your own TV).
 
+### Ready-made APK (GitHub Actions)
+Every push to `main` builds the APK: Actions → *Build APK* → the run → *Artifacts*.
+A `v*` tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`) also publishes a GitHub Release with the APK.
+
+To install new builds over old ones, they all need the same key. Add it as repository secrets
+(Settings → Secrets and variables → Actions): `HOLT_KEYSTORE_BASE64` (`base64 -i holt.jks`),
+`HOLT_KEYSTORE_PASSWORD`, `HOLT_KEY_ALIAS`, `HOLT_KEY_PASSWORD`. Without them each build is signed
+with a new debug key. Locally the same key is used if `HOLT_KEYSTORE` and the other variables are set.
+
 ## Install on the TV
 Turn on developer options and wireless debugging on the TV; it shows the IP address and port.
 ```bash

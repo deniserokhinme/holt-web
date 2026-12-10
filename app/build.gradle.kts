@@ -20,12 +20,25 @@ android {
         versionName = "1.0.0"
     }
 
+    // Release key from the environment (CI secrets): HOLT_KEYSTORE is the path to the keystore.
+    val keystore = System.getenv("HOLT_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { file(it) }
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = keystore
+                storePassword = System.getenv("HOLT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("HOLT_KEY_ALIAS")
+                keyPassword = System.getenv("HOLT_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // A personal build for my own TV: signed with the debug key,
+            // Without a release key it's signed with the debug key,
             // so `assembleRelease` gives an installable APK right away.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
