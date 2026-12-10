@@ -1,6 +1,35 @@
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/banner_img.png" alt="Holt Web" width="480">
+</p>
+
 # Holt Web — a TV browser on Firefox's engine
 
 Android TV / Google TV, GeckoView 161 engine, UI in Jetpack Compose.
+Made for the remote: a cursor, a top bar, Firefox add-ons, history that stays on the TV.
+
+## Screenshots
+Scroll sideways →
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home.png" alt="Home screen" width="560"></td>
+    <td><img src="docs/screenshots/browsing.png" alt="A site with the cursor" width="560"></td>
+    <td><img src="docs/screenshots/menu.png" alt="Browser menu" width="560"></td>
+    <td><img src="docs/screenshots/history.png" alt="History" width="560"></td>
+    <td><img src="docs/screenshots/settings-appearance.png" alt="Appearance settings" width="560"></td>
+    <td><img src="docs/screenshots/settings-remote.png" alt="Remote buttons" width="560"></td>
+    <td><img src="docs/screenshots/intro-holt-drop.png" alt="Holt Drop card in the intro" width="560"></td>
+  </tr>
+  <tr>
+    <td>Home: search, likes, recent sites (with the Christmas vibe on)</td>
+    <td>A site in its desktop version, the cursor and the top bar</td>
+    <td>The browser menu</td>
+    <td>History by day, with search and filters</td>
+    <td>Themes, fonts, home background</td>
+    <td>Any remote button can do something else</td>
+    <td>The intro on first launch: links from a phone with Holt Drop</td>
+  </tr>
+</table>
 
 ## Features
 - Home screen: search or address, likes, recent sites, History and Settings buttons.
@@ -20,8 +49,9 @@ Android TV / Google TV, GeckoView 161 engine, UI in Jetpack Compose.
   lumps break off the full drifts, roll to the bottom and build a snowman there.
 - Settings: search engine (6 built in + your own with `%s`), appearance, Firefox add-ons,
   cursor speed, site version, remote buttons.
-- On first launch the browser explains that Firefox add-ons work and offers uBlock Origin
-  (can be skipped). More add-ons: Settings → Add-ons → addons.mozilla.org.
+- On first launch a few intro cards: the engine, Firefox add-ons (with uBlock Origin to install),
+  Holt Drop, history, the remote and its buttons. They can be skipped and shown again from
+  Settings → About. More add-ons: Settings → Add-ons → addons.mozilla.org.
 
 Not yet: file downloads.
 
