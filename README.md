@@ -95,6 +95,12 @@ A `v*` tag (e.g. `git tag v1.1.0 && git push origin v1.1.0`) also publishes a Gi
 `holt-web-<version>-arm64-v8a.apk` and `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its
 updates there. Before tagging, raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 
+Every Monday *GeckoView update* checks for a newer Firefox engine. A newer build of the same Firefox
+version is released on its own (GeckoView and the app's patch version go up, e.g. 1.1.0 → 1.1.1),
+and TVs update themselves. A new Firefox version comes as a pull request with a test APK instead:
+those sometimes need code changes, so try it on a TV, then merge and tag by hand.
+It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
+
 To install new builds over old ones, they all need the same key. Add it as repository secrets
 (Settings → Secrets and variables → Actions): `HOLT_KEYSTORE_BASE64` (`base64 -i holt.jks`),
 `HOLT_KEYSTORE_PASSWORD`, `HOLT_KEY_ALIAS`, `HOLT_KEY_PASSWORD`. Without them each build is signed
