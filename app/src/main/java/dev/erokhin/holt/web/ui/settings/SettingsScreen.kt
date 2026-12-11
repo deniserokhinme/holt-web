@@ -322,7 +322,8 @@ private fun AboutSection(app: HoltApp) {
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
-    Heading("Holt Web $version", "A TV browser built on Firefox's engine (GeckoView).")
+    // The engine's own version (e.g. 162.0), so it follows GeckoView updates by itself.
+    Heading("Holt Web $version", "A TV browser built on Firefox's engine (GeckoView ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}).")
     Text("History and likes are stored only on this TV.", color = C.Text2, fontSize = 11.sp)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Source code:", color = C.Text2, fontSize = 11.sp)
