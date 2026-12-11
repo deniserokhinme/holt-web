@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,7 +99,7 @@ fun QuickHistoryPanel(app: HoltApp) {
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (app.nav.quickShowsLikes) "All likes" else "All history", color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.KeyboardArrowRight, null, tint = C.Text, modifier = Modifier.size(13.dp))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Text, modifier = Modifier.size(13.dp))
                 }
             }
             Spacer(Modifier.weight(1f))

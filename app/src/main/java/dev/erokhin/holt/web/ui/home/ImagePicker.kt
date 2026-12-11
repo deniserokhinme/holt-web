@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,7 +92,7 @@ fun ImagePicker(app: HoltApp) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.Filled.ArrowBack, "Back", onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
+            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
             Spacer(Modifier.width(12.dp))
             Text("Choose a home background", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }

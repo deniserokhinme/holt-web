@@ -21,7 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
@@ -87,7 +87,7 @@ fun SettingsScreen(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
-                IconCircle(Icons.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() }, size = 28.dp)
+                IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() }, size = 28.dp)
                 Spacer(Modifier.width(10.dp))
                 Text("Settings", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             }

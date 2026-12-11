@@ -69,7 +69,7 @@ class AddonsController(
             list.forEach { ext ->
                 engine.tabs.forEach { tab -> attach(ext, tab.session) }
                 if (ext.id !in icons) {
-                    ext.metaData.icon?.getBitmap(96)?.accept({ bmp ->
+                    ext.metaData.icon.getBitmap(96).accept({ bmp ->
                         if (bmp != null) icons[ext.id] = bmp.asImageBitmap()
                     }, { })
                 }
@@ -223,7 +223,7 @@ class AddonsController(
         val base = ext.metaData.baseUrl
         val page = if (ext.id == AddonManager.UBO_ID) "popup-fenix.html" else null
         when {
-            base != null && page != null -> newPopupSession(ext).loadUri(base.trimEnd('/') + "/" + page)
+            page != null -> newPopupSession(ext).loadUri(base.trimEnd('/') + "/" + page)
             ext.metaData.optionsPageUrl != null -> openOptions(ext)
             else -> toasts.show("${ext.metaData.name ?: "This add-on"} has no panel")
         }

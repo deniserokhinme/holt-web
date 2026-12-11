@@ -20,9 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.filled.Menu
@@ -154,8 +154,8 @@ private fun TopBar(app: HoltApp) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BarButton(app, "back", Icons.Filled.ArrowBack, "Back", enabled = app.browser.canGoBack) { app.browser.goBack() }
-        BarButton(app, "forward", Icons.Filled.ArrowForward, "Forward", enabled = app.browser.canGoForward) { app.browser.goForward() }
+        BarButton(app, "back", Icons.AutoMirrored.Filled.ArrowBack, "Back", enabled = app.browser.canGoBack) { app.browser.goBack() }
+        BarButton(app, "forward", Icons.AutoMirrored.Filled.ArrowForward, "Forward", enabled = app.browser.canGoForward) { app.browser.goForward() }
         BarButton(app, "reload", Icons.Filled.Refresh, "Reload") { app.browser.reload() }
         BarButton(app, "home", Icons.Outlined.Home, "Home") { app.nav.barFocus = false; app.nav.show(Screen.HOME) }
         Spacer(Modifier.width(10.dp))

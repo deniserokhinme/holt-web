@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
@@ -74,7 +74,7 @@ fun HistoryScreen(app: HoltApp) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() })
+            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() })
             Spacer(Modifier.width(12.dp))
             Text(if (range == Range.LIKES) "Likes" else "History", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))

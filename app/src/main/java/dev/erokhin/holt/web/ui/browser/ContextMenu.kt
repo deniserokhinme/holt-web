@@ -46,7 +46,7 @@ fun ContextMenu(app: HoltApp) {
     val el = app.page.contextElement
     val first = remember { FocusRequester() }
     val link = el?.linkUri?.takeIf { it.isNotBlank() }
-    val image = el?.srcUri?.takeIf { it.isNotBlank() && el?.type == org.mozilla.geckoview.GeckoSession.ContentDelegate.ContextElement.TYPE_IMAGE }
+    val image = el?.srcUri?.takeIf { it.isNotBlank() && el.type == org.mozilla.geckoview.GeckoSession.ContentDelegate.ContextElement.TYPE_IMAGE }
     val selected = app.page.selectedText
     val canPaste = app.page.canPaste
 
@@ -56,8 +56,8 @@ fun ContextMenu(app: HoltApp) {
     }
 
     val heading = when {
-        link != null -> (el?.linkText?.takeIf { it.isNotBlank() } ?: el?.title?.takeIf { it.isNotBlank() } ?: link)
-        image != null -> el?.altText?.takeIf { it.isNotBlank() } ?: "Image"
+        link != null -> (el.linkText?.takeIf { it.isNotBlank() } ?: el.title?.takeIf { it.isNotBlank() } ?: link)
+        image != null -> el.altText?.takeIf { it.isNotBlank() } ?: "Image"
         selected != null -> "\u201C" + selected.take(80) + "\u201D"
         else -> "Text field"
     }
@@ -85,8 +85,8 @@ fun ContextMenu(app: HoltApp) {
                     add(Triple("Open link", HoltIcons.Link) { done { app.browser.open(link) } })
                     add(Triple("Open in new tab", HoltIcons.Tabs) { done { app.browser.openInNewTab(link) } })
                     add(Triple("Copy link", HoltIcons.Copy) { done { app.page.copyText(link, "Link copied") } })
-                    el?.linkText?.takeIf { it.isNotBlank() }?.let { lt -> add(Triple("Copy link text", HoltIcons.Copy) { done { app.page.copyText(lt) } }) }
-                    add(Triple("Add link to likes", Icons.Filled.FavoriteBorder) { done { app.library.likeLink(link, el?.linkText ?: el?.title ?: "") } })
+                    el.linkText?.takeIf { it.isNotBlank() }?.let { lt -> add(Triple("Copy link text", HoltIcons.Copy) { done { app.page.copyText(lt) } }) }
+                    add(Triple("Add link to likes", Icons.Filled.FavoriteBorder) { done { app.library.likeLink(link, el.linkText ?: el.title ?: "") } })
                     add(Triple("Open on phone (QR)", HoltIcons.Phone) { done { app.nav.showQr(link) } })
                 }
                 if (image != null) {

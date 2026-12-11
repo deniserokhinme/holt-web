@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
@@ -64,10 +64,10 @@ fun MenuDrawer(app: HoltApp) {
                 Text(app.browser.title, color = C.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MenuAction("Back", Icons.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).focusRequester(first)) {
+                MenuAction("Back", Icons.AutoMirrored.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).focusRequester(first)) {
                     app.browser.goBack(); app.nav.overlay = Overlay.NONE
                 }
-                MenuAction("Forward", Icons.Filled.ArrowForward, app.browser.canGoForward, Modifier.weight(1f)) {
+                MenuAction("Forward", Icons.AutoMirrored.Filled.ArrowForward, app.browser.canGoForward, Modifier.weight(1f)) {
                     app.browser.goForward(); app.nav.overlay = Overlay.NONE
                 }
                 MenuAction("Reload", Icons.Filled.Refresh, true, Modifier.weight(1f)) {
