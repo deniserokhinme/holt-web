@@ -4,7 +4,7 @@ name: GeckoView update
 # - A newer build of the same Firefox version (security and bug fixes): bump it and the app's patch
 #   version, check that it builds, then commit, tag and release. TVs pick it up by themselves.
 # - A new Firefox version: open a pull request with a test APK. New versions sometimes need code
-#   changes, so that release is made by hand after trying it on a TV.
+#   changes, so it's tried on a TV first; merging it releases it (GeckoView release).
 on:
   schedule:
     - cron: "0 6 * * 1" # Mondays, 06:00 UTC
@@ -114,5 +114,5 @@ jobs:
             --title "GeckoView $latest (Firefox ${latest%%.*})" \
             --body "A new Firefox version: GeckoView ${{ steps.v.outputs.current }} → $latest. It builds; the test APK is in the Build APK run for this branch (Actions → Build APK → $branch → Artifacts).
 
-          Before releasing: try it on a TV, raise the minor version (versionName in app/build.gradle.kts, e.g. 2026.1.3 → 2026.2.0), merge, then tag v<version>."
+          Try it on a TV, then merge: *GeckoView release* raises the minor version (e.g. 2026.1.3 → 2026.2.0), tags it and publishes the release; TVs update themselves."
           gh workflow run build.yml --ref "$branch"

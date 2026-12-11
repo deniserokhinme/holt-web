@@ -1,0 +1,59 @@
+name: GeckoView release
+
+# A pull request with a new Firefox version (geckoview-* from "GeckoView update") was merged,
+# so it was tried on a TV: release it. The minor version goes up (2026.1.3 → 2026.2.0; in a new
+# year 2027.1.0) unless the version in main isn't released yet; then it's tagged and released.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write # commit the version and tag it
+  actions: write  # start the Build APK workflow
+
+concurrency:
+  group: geckoview-release
+
+jobs:
+  release:
+    if: github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'geckoview-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Version
+        id: v
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$name" > /dev/null; then
+            IFS=. read -r year minor patch <<< "$name"
+            now=$(date -u +%Y)
+            if [ "$year" = "$now" ]; then next="$year.$((minor + 1)).0"; else next="$now.1.0"; fi
+            sed -i "s/versionName = \"$name\"/versionName = \"$next\"/" app/build.gradle.kts
+            echo "v$name is already released: $name → $next"
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+          else
+            next=$name
+            echo "$name isn't released yet: releasing it"
+          fi
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and release
+        run: |
+          version=${{ steps.v.outputs.version }}
+          gecko=$(grep -oP 'org\.mozilla\.geckoview:geckoview:\K[0-9.]+' app/build.gradle.kts)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.v.outputs.bumped }}" = "true" ]; then
+            git commit -am "Version $version (GeckoView $gecko)"
+            git push origin HEAD:main
+          fi
+          git tag -a "v$version" -m "Holt Web $version (GeckoView $gecko)"
+          git push origin "v$version"
+          # A tag pushed from a workflow doesn't start other workflows by itself; this does.
+          gh workflow run build.yml --ref "v$version"

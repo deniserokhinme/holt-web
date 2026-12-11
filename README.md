@@ -102,8 +102,9 @@ Before tagging, raise `versionName` in `app/build.gradle.kts`; the version code 
 Every Monday *GeckoView update* checks for a newer Firefox engine. A newer build of the same Firefox
 version is released on its own (GeckoView and the patch go up, e.g. 2026.1.0 → 2026.1.1; the first
 one in a new year becomes 2027.1.0), and TVs update themselves. A new Firefox version comes as a
-pull request with a test APK instead: those sometimes need code changes, so try it on a TV, raise
-the minor version, then merge and tag by hand.
+pull request with a test APK instead: those sometimes need code changes, so try it on a TV first.
+Merging it is the release: *GeckoView release* raises the minor version (2026.1.3 → 2026.2.0),
+tags it and publishes it.
 It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
 
 To install new builds over old ones, they all need the same key. Add it as repository secrets
