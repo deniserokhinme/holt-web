@@ -78,7 +78,7 @@ android {
 }
 
 dependencies {
-    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
+    implementation("org.mozilla.geckoview:geckoview:162.0.20261204170453")
 
     implementation("androidx.core:core-ktx:1.16.0")
     // QR code for "Send from phone".
