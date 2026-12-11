@@ -3,6 +3,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+/**
+ * Versions are year.minor.patch: 2026.1.0, 2026.1.1 (a newer engine build), 2026.2.0, then 2027.1.0.
+ * The version code follows from it (2026.1.0 → 20260100), so only versionName is ever changed.
+ */
+fun versionCodeOf(name: String): Int {
+    val (year, minor, patch) = name.split('.').map(String::toInt)
+    require(minor in 0..99 && patch in 0..99) { "minor and patch go up to 99: $name" }
+    return year * 10000 + minor * 100 + patch
+}
+
 android {
     namespace = "dev.erokhin.holt.web"
     // GeckoView 161 requires the minor API version 37.2.
@@ -16,8 +26,8 @@ android {
         applicationId = "dev.erokhin.holt.web"
         minSdk = 26
         targetSdk = 35
-        versionCode = 110
-        versionName = "1.1.0"
+        versionName = "2026.1.0"
+        versionCode = versionCodeOf(versionName!!)
     }
 
     // Release key from the environment (CI secrets): HOLT_KEYSTORE is the path to the keystore.

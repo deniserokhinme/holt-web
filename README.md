@@ -91,14 +91,19 @@ The other way round, “Open on phone (QR)” in the page menus shows the curren
 
 ### Ready-made APK (GitHub Actions)
 Every push to `main` builds the APK: Actions → *Build APK* → the run → *Artifacts*.
-A `v*` tag (e.g. `git tag v1.1.0 && git push origin v1.1.0`) also publishes a GitHub Release with
+A `v*` tag (e.g. `git tag v2026.2.0 && git push origin v2026.2.0`) also publishes a GitHub Release with
 `holt-web-<version>-arm64-v8a.apk` and `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its
-updates there. Before tagging, raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+updates there.
+
+Versions are **year.minor.patch**: `2026.1.0`, `2026.1.1`, `2026.2.0`, then `2027.1.0` in a new year.
+Before tagging, raise `versionName` in `app/build.gradle.kts`; the version code follows from it
+(2026.1.0 → 20260100).
 
 Every Monday *GeckoView update* checks for a newer Firefox engine. A newer build of the same Firefox
-version is released on its own (GeckoView and the app's patch version go up, e.g. 1.1.0 → 1.1.1),
-and TVs update themselves. A new Firefox version comes as a pull request with a test APK instead:
-those sometimes need code changes, so try it on a TV, then merge and tag by hand.
+version is released on its own (GeckoView and the patch go up, e.g. 2026.1.0 → 2026.1.1; the first
+one in a new year becomes 2027.1.0), and TVs update themselves. A new Firefox version comes as a
+pull request with a test APK instead: those sometimes need code changes, so try it on a TV, raise
+the minor version, then merge and tag by hand.
 It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
 
 To install new builds over old ones, they all need the same key. Add it as repository secrets

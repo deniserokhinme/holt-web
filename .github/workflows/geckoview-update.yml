@@ -42,6 +42,12 @@ jobs:
             exit 0
           fi
           if [ "${current%%.*}" = "${latest%%.*}" ]; then kind=release; else kind=pr; fi
+          # A new Firefox version that already waits in an open pull request: nothing more to do.
+          if [ "$kind" = pr ] && [ -n "$(gh pr list --head "geckoview-$latest" --state open --json number --jq '.[].number')" ]; then
+            echo "GeckoView $latest is already proposed in a pull request"
+            echo "kind=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
@@ -56,11 +62,13 @@ jobs:
         id: app
         if: steps.v.outputs.kind == 'release'
         run: |
-          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          # year.minor.patch: a newer engine build is a patch; the first one in a new year starts it.
+          # (versionCode follows from versionName in app/build.gradle.kts.)
           name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          IFS=. read -r major minor patch <<< "$name"
-          next="$major.$minor.$((patch + 1))"
-          sed -i "s/versionCode = $code/versionCode = $((code + 1))/; s/versionName = \"$name\"/versionName = \"$next\"/" app/build.gradle.kts
+          IFS=. read -r year minor patch <<< "$name"
+          now=$(date -u +%Y)
+          if [ "$year" = "$now" ]; then next="$year.$minor.$((patch + 1))"; else next="$now.1.0"; fi
+          sed -i "s/versionName = \"$name\"/versionName = \"$next\"/" app/build.gradle.kts
           echo "Holt Web $name → $next"
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
@@ -94,18 +102,17 @@ jobs:
         run: |
           latest=${{ steps.v.outputs.latest }}
           branch="geckoview-$latest"
-          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
-            echo "$branch is already proposed"
-            exit 0
+          # The branch may be left from a run whose pull request couldn't be opened: reuse it.
+          if ! git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git commit -am "GeckoView $latest"
+            git push origin "$branch"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git commit -am "GeckoView $latest"
-          git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "GeckoView $latest (Firefox ${latest%%.*})" \
             --body "A new Firefox version: GeckoView ${{ steps.v.outputs.current }} → $latest. It builds; the test APK is in the Build APK run for this branch (Actions → Build APK → $branch → Artifacts).
 
-          Before releasing: try it on a TV, raise versionCode and versionName in app/build.gradle.kts, merge, then tag v<version>."
+          Before releasing: try it on a TV, raise the minor version (versionName in app/build.gradle.kts, e.g. 2026.1.3 → 2026.2.0), merge, then tag v<version>."
           gh workflow run build.yml --ref "$branch"
