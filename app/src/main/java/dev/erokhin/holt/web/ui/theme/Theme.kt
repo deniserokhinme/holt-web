@@ -213,6 +213,13 @@ object HoltIcons {
         moveTo(8f, 14f); lineTo(8.01f, 14f)
     }
 
+    /** An arrow down into a tray: a new version to download. */
+    val Download: ImageVector = stroke("download") {
+        moveTo(12f, 4f); lineTo(12f, 15f)
+        moveTo(7f, 10f); lineTo(12f, 15f); lineTo(17f, 10f)
+        moveTo(4f, 17f); lineTo(4f, 20f); lineTo(20f, 20f); lineTo(20f, 17f)
+    }
+
     val Tabs: ImageVector = stroke("tabs") {
         moveTo(7f, 7f); lineTo(20f, 7f); lineTo(20f, 20f); lineTo(7f, 20f); close()
         moveTo(4f, 16f); lineTo(4f, 4f); lineTo(16f, 4f)

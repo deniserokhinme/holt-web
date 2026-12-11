@@ -1,0 +1,163 @@
+package dev.erokhin.holt.web.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.state.Updater.State
+import dev.erokhin.holt.web.ui.components.FocusSoon
+import dev.erokhin.holt.web.ui.components.PillButton
+import dev.erokhin.holt.web.ui.theme.C
+import dev.erokhin.holt.web.ui.theme.HoltIcons
+
+/** Settings → About: check for a new version by hand, and whether to check by itself. */
+@Composable
+internal fun UpdatesBlock(app: HoltApp) {
+    val updates = app.updates
+    Label("Updates")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val state = updates.state
+        PillButton(
+            if (state is State.Checking) "Checking…" else "Check for updates",
+            onClick = { updates.check(manual = true) },
+            enabled = state !is State.Checking,
+        )
+        Spacer(Modifier.width(12.dp))
+        val release = updates.release
+        if (release != null && state !is State.Failed) {
+            PillButton("Holt Web ${release.version} is out", onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
+        } else {
+            Text(
+                when (state) {
+                    is State.UpToDate -> "You have the latest version."
+                    is State.Failed -> state.message
+                    else -> ""
+                },
+                color = C.Text2,
+                fontSize = 11.sp,
+            )
+        }
+    }
+    OptionRow(
+        "Check for new versions automatically",
+        "once a day, asks GitHub for the latest release",
+        updates.autoCheck,
+    ) { updates.changeAutoCheck(!updates.autoCheck) }
+}
+
+/** The new version: what's in it, and Update. Back or Later closes it. */
+@Composable
+fun UpdateDialog(app: HoltApp) {
+    val updates = app.updates
+    val release = updates.release ?: return
+    val state = updates.state
+    val main = remember { FocusRequester() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.55f))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
+                .width(480.dp)
+                .shadow(24.dp, RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(20.dp))
+                .background(C.Panel)
+                .border(1.dp, C.Border, RoundedCornerShape(20.dp))
+                .padding(horizontal = 24.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
+            Text("You have ${updates.current}$size", color = C.Muted, fontSize = 11.sp)
+            if (release.notes.isNotBlank()) {
+                Text(
+                    release.notes,
+                    color = C.Text2,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    maxLines = 8,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text("Your history, likes and settings stay.", color = C.Muted, fontSize = 10.5.sp)
+
+            when (state) {
+                is State.Downloading -> Progress("Downloading… ${(state.progress * 100).toInt()}%", state.progress)
+                is State.Installing -> Progress("Installing… Holt Web will restart.", null)
+                is State.Failed -> Text(state.message, color = C.Text, fontSize = 11.sp)
+                else -> Unit
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                when (state) {
+                    is State.Downloading -> PillButton("Cancel", onClick = { updates.cancel() }, modifier = Modifier.focusRequester(main))
+                    is State.Installing -> PillButton("Close", onClick = { updates.closeDialog() }, modifier = Modifier.focusRequester(main))
+                    else -> {
+                        PillButton("Later", onClick = { updates.closeDialog() })
+                        Spacer(Modifier.width(8.dp))
+                        PillButton(
+                            if (state is State.Failed) "Try again" else "Update",
+                            onClick = { updates.update() },
+                            modifier = Modifier.focusRequester(main),
+                            icon = HoltIcons.Download,
+                            primary = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+    // The buttons change with the state: keep the focus on the main one.
+    FocusSoon(main, key = state::class)
+}
+
+@Composable
+private fun Progress(label: String, fraction: Float?) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = C.Text, fontSize = 11.sp)
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fraction ?: 1f)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (fraction == null) C.Accent.copy(alpha = 0.5f) else C.Accent),
+            )
+        }
+    }
+}

@@ -345,6 +345,8 @@ private fun AboutSection(app: HoltApp) {
             )
         }
     }
+    UpdatesBlock(app)
+    Spacer(Modifier.height(2.dp))
     // Back from the intro, focus returns to the button that opened it.
     val introButton = remember { FocusRequester() }
     var introOpened by remember { mutableStateOf(false) }

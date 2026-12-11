@@ -53,6 +53,11 @@ Scroll sideways →
   Holt Drop, history, the remote and its buttons. They can be skipped and shown again from
   Settings → About. More add-ons: Settings → Add-ons → addons.mozilla.org.
 
+- Updates from the GitHub releases (Settings → About): a check by hand, and a check once a day
+  that can be turned off. A new version shows up on the home screen; the APK for the TV's processor
+  is downloaded, its SHA-256 checked, and Android installs it over the old one (the data stays).
+  The first time, the TV asks to allow Holt Web to install apps.
+
 Not yet: file downloads.
 
 ## Links and text from a phone — via Holt Drop
@@ -80,12 +85,15 @@ The other way round, “Open on phone (QR)” in the page menus shows the curren
    ```bash
    ./gradlew assembleRelease
    ```
-   Output: `app/build/outputs/apk/release/app-release.apk`
+   Output: one APK per processor in `app/build/outputs/apk/release/`:
+   `app-arm64-v8a-release.apk` (most TVs) and `app-armeabi-v7a-release.apk` (32-bit systems)
    (signed with the debug key, which is enough for your own TV).
 
 ### Ready-made APK (GitHub Actions)
 Every push to `main` builds the APK: Actions → *Build APK* → the run → *Artifacts*.
-A `v*` tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`) also publishes a GitHub Release with the APK.
+A `v*` tag (e.g. `git tag v1.1.0 && git push origin v1.1.0`) also publishes a GitHub Release with
+`holt-web-<version>-arm64-v8a.apk` and `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its
+updates there. Before tagging, raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 
 To install new builds over old ones, they all need the same key. Add it as repository secrets
 (Settings → Secrets and variables → Actions): `HOLT_KEYSTORE_BASE64` (`base64 -i holt.jks`),
@@ -97,7 +105,8 @@ Turn on developer options and wireless debugging on the TV; it shows the IP addr
 ```bash
 T=<ip:port>   # e.g. 192.168.1.50:5555
 adb connect $T
-adb -s $T install -r app/build/outputs/apk/release/app-release.apk
+adb -s $T shell getprop ro.product.cpu.abi   # arm64-v8a or armeabi-v7a
+adb -s $T install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ```
 The APK is large (~100 MB): it contains the whole Firefox engine. Holt Web appears in the app list
 and in Projectivy.
@@ -131,6 +140,7 @@ Layers from top to bottom; each one knows only about the layers below it.
   - `PageTools` — the long-press menu, text selection, clipboard, zoom;
   - `SharedPictures` — photos from other apps (Holt Drop): copies them to a temporary folder and opens them in a tab;
   - `SessionKeeper` — saves the open tabs and brings them back on the next start;
+  - `Updater` — new versions from the GitHub releases: check, download, install (`Relaunch` opens the new version);
   - `SettingsController`, `KeyBindings`, `Toaster` — settings, remote buttons, messages.
 - `engine/` — GeckoView without UI: `BrowserEngine` (tabs, navigation, recovery from frozen pages), `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper` (the built-in extension's protocol), `SiteData` (cookies).
 - `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments).

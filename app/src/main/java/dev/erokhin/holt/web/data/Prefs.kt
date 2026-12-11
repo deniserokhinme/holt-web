@@ -96,6 +96,21 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("restore_session", false)
         set(v) = sp.edit().putBoolean("restore_session", v).apply()
 
+    /** Ask GitHub once a day whether a newer Holt Web is out (Settings → About). */
+    var autoUpdate: Boolean
+        get() = sp.getBoolean("auto_update", true)
+        set(v) = sp.edit().putBoolean("auto_update", v).apply()
+
+    /** When GitHub was last asked about a new version (ms). */
+    var lastUpdateCheck: Long
+        get() = sp.getLong("last_update_check", 0L)
+        set(v) = sp.edit().putLong("last_update_check", v).apply()
+
+    /** A new version the user put off with "Later": the home screen stops offering it. */
+    var dismissedUpdate: String
+        get() = sp.getString("dismissed_update", "") ?: ""
+        set(v) = sp.edit().putString("dismissed_update", v).apply()
+
     val engineName: String
         get() = if (engineId == SearchEngines.CUSTOM) "your search engine"
         else SearchEngines.all.firstOrNull { it.id == engineId }?.name ?: "DuckDuckGo"

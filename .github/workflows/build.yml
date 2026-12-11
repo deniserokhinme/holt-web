@@ -50,24 +50,30 @@ jobs:
           HOLT_KEY_PASSWORD: ${{ secrets.HOLT_KEY_PASSWORD }}
         run: ./gradlew --no-daemon :app:assembleRelease
 
-      - name: Name the APK
+      # One APK per processor: holt-web-1.1.0-arm64-v8a.apk, holt-web-1.1.0-armeabi-v7a.apk.
+      # The app's updater picks its file by that suffix.
+      - name: Name the APKs
         id: apk
         run: |
           version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then suffix=""; else suffix="-${GITHUB_SHA::7}"; fi
-          name="holt-web-${version}${suffix}.apk"
-          mv app/build/outputs/apk/release/app-release.apk "$name"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          for f in app/build/outputs/apk/release/app-*-release.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-(.+)-release\.apk$/\1/')
+            mv "$f" "dist/holt-web-${version}${suffix}-${abi}.apk"
+          done
+          ls -la dist
+          echo "name=holt-web-${version}${suffix}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.apk.outputs.name }}
-          path: ${{ steps.apk.outputs.name }}
+          path: dist/*.apk
           compression-level: 0 # an APK is already compressed
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.apk.outputs.name }}
+          files: dist/*.apk
           generate_release_notes: true

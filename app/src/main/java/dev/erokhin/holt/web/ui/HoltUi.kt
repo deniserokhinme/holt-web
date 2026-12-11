@@ -103,6 +103,7 @@ private fun Panels(app: HoltApp) {
         if (nav.license != null && nav.screen == Screen.SETTINGS) LicensePanel(app)
         KeyCaptureOverlay(app)
         if (app.engine.stall != null) StallDialog(app)
+        if (app.updates.dialog) dev.erokhin.holt.web.ui.settings.UpdateDialog(app)
         if (app.welcomeShown) Welcome(app)
         Toast(app.toasts)
     }

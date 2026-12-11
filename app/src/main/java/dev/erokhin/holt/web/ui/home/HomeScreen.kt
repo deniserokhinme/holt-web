@@ -171,6 +171,12 @@ private fun Header(app: HoltApp) {
         Text("Holt Web", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         // Open tabs live behind the home screen; this is the way back to them.
+        // A newer Holt Web on GitHub (until "Later").
+        val update = app.updates.offered
+        if (update != null) {
+            PillButton("Update to ${update.version}", onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
+            Spacer(Modifier.width(14.dp))
+        }
         val tabs = app.browser.tabs.count { it.hasPage }
         if (tabs > 0) {
             PillButton(if (tabs == 1) "1 tab" else "$tabs tabs", onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)

@@ -16,8 +16,8 @@ android {
         applicationId = "dev.erokhin.holt.web"
         minSdk = 26
         targetSdk = 35
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = 110
+        versionName = "1.1.0"
     }
 
     // Release key from the environment (CI secrets): HOLT_KEYSTORE is the path to the keystore.
@@ -53,6 +53,17 @@ android {
 
     packaging {
         jniLibs.useLegacyPackaging = true
+    }
+
+    // One APK per processor: the engine for all of them in one file is ~260 MB, for one ~100 MB.
+    // TVs are ARM: arm64-v8a for the newer ones, armeabi-v7a for 32-bit systems.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
     }
 }
 

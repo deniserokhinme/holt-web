@@ -23,6 +23,7 @@ import dev.erokhin.holt.web.state.SessionKeeper
 import dev.erokhin.holt.web.state.SettingsController
 import dev.erokhin.holt.web.state.SharedPictures
 import dev.erokhin.holt.web.state.Toaster
+import dev.erokhin.holt.web.state.Updater
 import org.mozilla.geckoview.GeckoSession
 
 /**
@@ -45,6 +46,7 @@ class HoltApp(context: Context) {
     val keys = KeyBindings(prefs, toasts)
     val cursor = CursorController(engine, CursorEvents())
     private val session = SessionKeeper(engine, context.filesDir)
+    val updates = Updater(context, prefs, toasts)
 
     /** This start brought back the last session's tabs (a link from outside then gets its own tab). */
     private var restored = false
@@ -88,6 +90,8 @@ class HoltApp(context: Context) {
             restored = true
             if (browser.hasPage) nav.show(Screen.BROWSER)
         }
+        // Settings → About → Check for new versions automatically.
+        updates.checkIfDue()
     }
 
     /** The app goes to the background: keep the open tabs for the next start. */
@@ -143,6 +147,7 @@ class HoltApp(context: Context) {
             // Back on the intro: the previous card; on the first one, close it.
             welcomeShown -> if (nav.tourPage > 0) nav.tourPage-- else answerWelcome(installAdBlock = false)
             engine.stall != null -> engine.keepWaiting()
+            updates.dialog -> updates.closeDialog()
             nav.showImagePicker -> nav.showImagePicker = false
             nav.qr != null -> nav.qr = null
             nav.license != null -> nav.license = null
