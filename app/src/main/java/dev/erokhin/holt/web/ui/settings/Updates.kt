@@ -38,34 +38,43 @@ import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.HoltIcons
 
-/** Settings → About: check for a new version by hand, and whether to check by itself. */
+/** Settings → About: check for a new version by hand. */
 @Composable
-internal fun UpdatesBlock(app: HoltApp) {
+internal fun CheckForUpdatesButton(app: HoltApp) {
+    val state = app.updates.state
+    PillButton(
+        if (state is State.Checking) "Checking…" else "Check for updates",
+        onClick = { app.updates.check(manual = true) },
+        enabled = state !is State.Checking,
+    )
+}
+
+/** What the last check found: a newer version to open, "latest", or what went wrong. */
+@Composable
+internal fun UpdateStatus(app: HoltApp) {
     val updates = app.updates
-    Label("Updates")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        val state = updates.state
-        PillButton(
-            if (state is State.Checking) "Checking…" else "Check for updates",
-            onClick = { updates.check(manual = true) },
-            enabled = state !is State.Checking,
+    val state = updates.state
+    val release = updates.release
+    if (release != null && state !is State.Failed) {
+        PillButton("Holt Web ${release.version} is out", onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
+    } else {
+        Text(
+            when (state) {
+                is State.UpToDate -> "You have the latest version."
+                is State.Failed -> state.message
+                else -> ""
+            },
+            color = C.Text2,
+            fontSize = 11.sp,
+            maxLines = 2,
         )
-        Spacer(Modifier.width(12.dp))
-        val release = updates.release
-        if (release != null && state !is State.Failed) {
-            PillButton("Holt Web ${release.version} is out", onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
-        } else {
-            Text(
-                when (state) {
-                    is State.UpToDate -> "You have the latest version."
-                    is State.Failed -> state.message
-                    else -> ""
-                },
-                color = C.Text2,
-                fontSize = 11.sp,
-            )
-        }
     }
+}
+
+/** Whether to ask GitHub by itself once a day. */
+@Composable
+internal fun AutoCheckOption(app: HoltApp) {
+    val updates = app.updates
     OptionRow(
         "Check for new versions automatically",
         "once a day, asks GitHub for the latest release",

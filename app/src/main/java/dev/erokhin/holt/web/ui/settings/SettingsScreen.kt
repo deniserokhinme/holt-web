@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -329,32 +330,6 @@ private fun AboutSection(app: HoltApp) {
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
-    // The engine's own version (e.g. 162.0), so it follows GeckoView updates by itself.
-    Heading("Holt Web $version", "A TV browser built on Firefox's engine (GeckoView ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}).")
-    Text("History and likes are stored only on this TV.", color = C.Text2, fontSize = 11.sp)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Source code:", color = C.Text2, fontSize = 11.sp)
-        Spacer(Modifier.width(8.dp))
-        // Opens the repository in a tab.
-        FocusBox(
-            onClick = { app.browser.open("https://github.com/deniserokhinme/holt-web") },
-            shape = RoundedCornerShape(8.dp),
-            color = Color.Transparent,
-            focusedColor = C.Surface3,
-            grow = false,
-        ) {
-            Text(
-                "github.com/deniserokhinme/holt-web",
-                color = C.Accent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-            )
-        }
-    }
-    UpdatesBlock(app)
-    Spacer(Modifier.height(2.dp))
     // Back from the intro, focus returns to the button that opened it.
     val introButton = remember { FocusRequester() }
     var introOpened by remember { mutableStateOf(false) }
@@ -369,13 +344,42 @@ private fun AboutSection(app: HoltApp) {
             }
         }
     }
-    Row {
+    // Header: the name opens the source code on GitHub, the intro sits on the right.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FocusBox(
+            onClick = { app.browser.open("https://github.com/deniserokhinme/holt-web") },
+            modifier = Modifier.offset(x = (-8).dp),
+            shape = RoundedCornerShape(10.dp),
+            color = Color.Transparent,
+            focusedColor = C.Surface3,
+            grow = false,
+        ) {
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Holt Web $version", color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(8.dp))
+                Icon(HoltIcons.Link, "Source code on GitHub", tint = C.Accent, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("GitHub", color = C.Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Spacer(Modifier.weight(1f))
         PillButton(
-            "Show the intro again",
+            "Show the intro",
             onClick = { app.showIntro() },
             modifier = Modifier.focusRequester(introButton),
         )
     }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.offset(y = (-6).dp)) {
+        // The engine's own version (e.g. 162.0), so it follows GeckoView updates by itself.
+        Text("A TV browser built on Firefox's engine (GeckoView ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}).", color = C.Muted, fontSize = 11.sp)
+        Text("History and likes are stored only on this TV.", color = C.Muted, fontSize = 11.sp)
+    }
+    // Updates: the button and what it found, then whether to check by itself.
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        CheckForUpdatesButton(app)
+        UpdateStatus(app)
+    }
+    AutoCheckOption(app)
     Label("Open-source licenses")
     Text("Holt Web itself and what it's built with. Open a card to read its license.", color = C.Muted, fontSize = 10.sp)
     LicenseCards(app)
