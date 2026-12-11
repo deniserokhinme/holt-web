@@ -1,0 +1,111 @@
+name: GeckoView update
+
+# Once a week: is there a newer GeckoView (the Firefox engine) than the one Holt Web is built with?
+# - A newer build of the same Firefox version (security and bug fixes): bump it and the app's patch
+#   version, check that it builds, then commit, tag and release. TVs pick it up by themselves.
+# - A new Firefox version: open a pull request with a test APK. New versions sometimes need code
+#   changes, so that release is made by hand after trying it on a TV.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write      # commit and tag
+  actions: write       # start the Build APK workflow
+  pull-requests: write # a new Firefox version goes to a pull request
+
+concurrency:
+  group: geckoview-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare versions
+        id: v
+        run: |
+          current=$(grep -oP 'org\.mozilla\.geckoview:geckoview:\K[0-9.]+' app/build.gradle.kts)
+          # Release-channel builds only (beta and nightly are separate artifacts); the highest one.
+          latest=$(curl -fsSL https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml \
+            | grep -oP '<version>\K[0-9.]+(?=</version>)' | sort -V | tail -1)
+          echo "Holt Web uses GeckoView $current; the latest is $latest"
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)
+          if [ -z "$latest" ] || [ "$newest" = "$current" ]; then
+            echo "Nothing to do"
+            echo "kind=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${current%%.*}" = "${latest%%.*}" ]; then kind=release; else kind=pr; fi
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Bump GeckoView
+        if: steps.v.outputs.kind != 'none'
+        run: |
+          sed -i "s/org.mozilla.geckoview:geckoview:${{ steps.v.outputs.current }}/org.mozilla.geckoview:geckoview:${{ steps.v.outputs.latest }}/" app/build.gradle.kts
+          grep -n 'geckoview:geckoview' app/build.gradle.kts
+
+      - name: Bump the app version
+        id: app
+        if: steps.v.outputs.kind == 'release'
+        run: |
+          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          IFS=. read -r major minor patch <<< "$name"
+          next="$major.$minor.$((patch + 1))"
+          sed -i "s/versionCode = $code/versionCode = $((code + 1))/; s/versionName = \"$name\"/versionName = \"$next\"/" app/build.gradle.kts
+          echo "Holt Web $name → $next"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
+      # Make sure it builds before anything is committed (signed with a debug key: just a check).
+      - uses: actions/setup-java@v4
+        if: steps.v.outputs.kind != 'none'
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.v.outputs.kind != 'none'
+      - name: Build
+        if: steps.v.outputs.kind != 'none'
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Release
+        if: steps.v.outputs.kind == 'release'
+        run: |
+          version=${{ steps.app.outputs.version }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "GeckoView ${{ steps.v.outputs.latest }}, version $version"
+          git push origin HEAD:main
+          git tag -a "v$version" -m "Holt Web $version (GeckoView ${{ steps.v.outputs.latest }})"
+          git push origin "v$version"
+          # A tag pushed from a workflow doesn't start other workflows by itself; this does.
+          gh workflow run build.yml --ref "v$version"
+
+      - name: Pull request
+        if: steps.v.outputs.kind == 'pr'
+        run: |
+          latest=${{ steps.v.outputs.latest }}
+          branch="geckoview-$latest"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "$branch is already proposed"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "GeckoView $latest"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "GeckoView $latest (Firefox ${latest%%.*})" \
+            --body "A new Firefox version: GeckoView ${{ steps.v.outputs.current }} → $latest. It builds; the test APK is in the Build APK run for this branch (Actions → Build APK → $branch → Artifacts).
+
+          Before releasing: try it on a TV, raise versionCode and versionName in app/build.gradle.kts, merge, then tag v<version>."
+          gh workflow run build.yml --ref "$branch"
