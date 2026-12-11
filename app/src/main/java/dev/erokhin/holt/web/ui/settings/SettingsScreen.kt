@@ -293,18 +293,25 @@ private fun SpeedSlider(value: Float, onChange: (Float) -> Unit) {
 @Composable
 private fun SitesSection(app: HoltApp) {
     Heading("Sites & data", "The desktop version of sites usually works better on a big screen.")
-    OptionRow("Desktop sites", "recommended", app.settings.desktopMode) { app.settings.changeDesktopMode(true) }
-    OptionRow("Mobile sites", null, !app.settings.desktopMode) { app.settings.changeDesktopMode(false) }
+    // Each choice is a pair side by side, like the search engines.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OptionRow("Desktop sites", "recommended", app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(true) }
+        OptionRow("Mobile sites", null, !app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(false) }
+    }
     Label("When Holt Web starts")
-    OptionRow("Home screen", null, !app.settings.restoreSession) { app.settings.changeRestoreSession(false) }
-    OptionRow("Last session", "open tabs and their history", app.settings.restoreSession) { app.settings.changeRestoreSession(true) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OptionRow("Home screen", null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
+        OptionRow("Last session", "open tabs and their history", app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
+    }
     Label("History")
-    OptionRow("Save history", "visited pages show up in History", app.settings.saveHistory) { app.settings.changeSaveHistory(true) }
-    OptionRow("Don't save history", "also deletes what's saved", !app.settings.saveHistory) {
-        if (app.settings.saveHistory) {
-            app.settings.changeSaveHistory(false)
-            app.library.clearHistory()
-            app.toasts.show("History cleared and no longer saved")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OptionRow("Save history", "pages show up in History", app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }
+        OptionRow("Don't save history", "also deletes what's saved", !app.settings.saveHistory, Modifier.weight(1f)) {
+            if (app.settings.saveHistory) {
+                app.settings.changeSaveHistory(false)
+                app.library.clearHistory()
+                app.toasts.show("History cleared and no longer saved")
+            }
         }
     }
     Spacer(Modifier.height(6.dp))
