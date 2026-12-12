@@ -32,6 +32,14 @@ It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
 Merging the pull request of a new Firefox version is the release: it raises the minor version
 (2026.1.3 → 2026.2.0), tags it and publishes it.
 
+## Rules for `main`
+A ruleset (Settings → Rules → Rulesets → *main: unit tests required*) lets a pull request into
+`main` be merged only when **test / test** has passed; *build* runs too but isn't required.
+Two can push to `main` directly: the repository admin, and the deploy key the GeckoView workflows
+use for their version commits and tags (secret `HOLT_DEPLOY_KEY`, Settings → Deploy keys).
+The workflow's own token can't be allowed that on a personal repository; pushes with the deploy
+key also start other workflows, so a pushed tag starts *Build APK* by itself.
+
 ## Signing
 To install new builds over old ones, they all need the same key. Add it as repository secrets
 (Settings → Secrets and variables → Actions):
