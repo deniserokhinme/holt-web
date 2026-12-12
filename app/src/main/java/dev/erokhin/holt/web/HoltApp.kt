@@ -9,7 +9,6 @@ import dev.erokhin.holt.web.data.Thumbnails
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.Tab
-import dev.erokhin.holt.web.engine.scrollPage
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
@@ -135,8 +134,8 @@ class HoltApp(context: Context) {
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
             RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) cursor.toggleScrollMode()
-            RemoteAction.PAGE_DOWN -> if (browsing) engine.scrollPage(0.85f)
-            RemoteAction.PAGE_UP -> if (browsing) engine.scrollPage(-0.85f)
+            RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
+            RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
         }
     }
 

@@ -21,15 +21,6 @@ fun BrowserEngine.scrollBy(dx: Float, dy: Float) {
     )
 }
 
-/** Scrolls by a fraction of the visible page height (channel / page buttons). */
-fun BrowserEngine.scrollPage(fraction: Float) {
-    session.panZoomController.scrollBy(
-        ScreenLength.zero(),
-        ScreenLength.fromVisualViewportHeight(fraction.toDouble()),
-        PanZoomController.SCROLL_BEHAVIOR_SMOOTH,
-    )
-}
-
 /**
  * Mouse-wheel scroll at a point of the page (view coordinates). Unlike [scrollBy] this scrolls
  * whatever is under the point: a dialog, a side list, a popup that doesn't fit the screen.

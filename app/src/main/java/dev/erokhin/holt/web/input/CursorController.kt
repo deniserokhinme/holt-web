@@ -284,12 +284,27 @@ class CursorController(
      */
     private fun wheel(dx: Float, dy: Float) {
         val (view, rect) = targetAt() ?: run { engine.scrollBy(dx, dy); return }
+        // Not on the very edge: when the cursor pushes against it, what's under it is usually
+        // nothing that scrolls (a dialog's scrolling box stops short of the screen edge, e.g.
+        // YouTube's cookie window), so the wheel goes a little inwards.
+        val inset = EDGE_INSET_DP * view.resources.displayMetrics.density
+        val px = (x - rect.left).coerceIn(min(inset, rect.width / 2), max(rect.width - inset, rect.width / 2))
+        val py = (y - rect.top).coerceIn(min(inset, rect.height / 2), max(rect.height - inset, rect.height / 2))
         if (view === engine.view) {
-            engine.wheel(x - rect.left, y - rect.top, dx, dy)
+            engine.wheel(px, py, dx, dy)
             return
         }
-        val ev = wheelEvent(view.context, x - rect.left, y - rect.top, dx, dy)
+        val ev = wheelEvent(view.context, px, py, dx, dy)
         try { view.dispatchGenericMotionEvent(ev) } catch (_: Throwable) { } finally { ev.recycle() }
+    }
+
+    /**
+     * Page buttons (channel ▲▼ & co.): scrolls by a [fraction] of the page's height whatever is
+     * under the cursor (a dialog, a list), like the arrows do at the screen edge.
+     */
+    fun scrollPage(fraction: Float) {
+        touch()
+        wheel(0f, pageRect.height * fraction)
     }
 
     /** Starts selecting text from the word that the long press selected: move to extend, OK to finish. */
@@ -321,5 +336,8 @@ class CursorController(
 
     private companion object {
         const val LONG_PRESS_MS = 450L
+
+        /** How far from the page's edge the wheel scrolls when the cursor is at the edge. */
+        const val EDGE_INSET_DP = 24f
     }
 }
