@@ -38,7 +38,8 @@ The home screen, or the last session with all its tabs and their back / forward 
 
 ## Add-ons
 Firefox add-ons from addons.mozilla.org (Settings → Add-ons → addons.mozilla.org). uBlock Origin and
-Show my Password (a local password manager) are offered on first launch. Add-on buttons can be pinned to the top bar; their popups work with the cursor.
+Show my Password (a local password manager) are offered on first launch. Add-on buttons can be pinned to the top bar; their popups open over the whole screen
+and work with the cursor; Back closes them.
 
 ## Settings
 - Search engine: 6 built in, or your own with `%s`.

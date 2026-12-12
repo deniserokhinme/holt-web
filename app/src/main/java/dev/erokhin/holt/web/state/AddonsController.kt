@@ -56,6 +56,12 @@ class AddonsController(
     var popupView: android.view.View? = null
     var popupRect: Rect = Rect.Zero
 
+    /** The part of the screen the popup shows; its web view can be taller and scroll inside it. */
+    var popupArea: Rect = Rect.Zero
+
+    /** Scrolls the popup inside [popupArea] by px; returns how far it moved (0 at the end). */
+    var popupScroller: ((Float) -> Float)? = null
+
     fun start() {
         manager.setup()
         refresh()
@@ -194,6 +200,7 @@ class AddonsController(
         popup = null
         popupView = null
         popupRect = Rect.Zero
+        popupArea = Rect.Zero
         nav.close(Overlay.POPUP)
     }
 

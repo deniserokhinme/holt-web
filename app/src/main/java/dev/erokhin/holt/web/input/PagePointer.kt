@@ -27,6 +27,9 @@ internal class PagePointer(
     /** An add-on popup over the page: its view and where it is on screen. */
     var popupTarget: (() -> Pair<View, Rect>?)? = null
 
+    /** Scrolls the popup as a whole (when it's taller than the screen); returns how far it moved. */
+    var popupScroller: ((Float) -> Float)? = null
+
     /** The press being held: the view and where in it. */
     private var press: Press? = null
 
@@ -87,8 +90,14 @@ internal class PagePointer(
      * Mouse wheel at the cursor: scrolls whatever is under it (a dialog, a list, a popup),
      * not only the page itself.
      */
-    fun wheel(dx: Float, dy: Float) {
-        val (view, rect) = target() ?: run { engine.scrollBy(dx, dy); return }
+    fun wheel(dx: Float, wheelDy: Float) {
+        val (view, rect) = target() ?: run { engine.scrollBy(dx, wheelDy); return }
+        var dy = wheelDy
+        // A popup taller than the screen moves first, then what's inside it (uBlock's lists).
+        if (view !== engine.view && dy != 0f) {
+            dy -= popupScroller?.invoke(dy) ?: 0f
+            if (dx == 0f && dy == 0f) return
+        }
         // Not on the very edge: when the cursor pushes against it, what's under it is usually
         // nothing that scrolls (a dialog's scrolling box stops short of the screen edge, e.g.
         // YouTube's cookie window), so the wheel goes a little inwards.
