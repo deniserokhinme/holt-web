@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.input.CursorController
+import dev.erokhin.holt.web.util.OK_KEYS
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -45,7 +46,7 @@ class VideoControls(
 
     /** The buttons drive the video now (the cursor is hidden). */
     fun active(now: Long = SystemClock.uptimeMillis()): Boolean =
-        browser.fullScreen && nav.overlay == Overlay.NONE && !(cursorMode && !cursorResting(now))
+        browser.fullScreen && nav.overlay == Overlay.NONE && !(cursorMode && !cursor.idle(now))
 
     fun onFullScreen(fullScreen: Boolean) {
         cursorMode = false
@@ -59,12 +60,12 @@ class VideoControls(
         if (!browser.fullScreen || nav.overlay != Overlay.NONE) return false
         val now = SystemClock.uptimeMillis()
         if (cursorMode) {
-            if (!cursorResting(now)) return false
+            if (!cursor.idle(now)) return false
             cursorMode = false
         }
         val down = event.action == KeyEvent.ACTION_DOWN
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            in OK_KEYS,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
             -> if (down && event.repeatCount == 0) {
                 hintUntil = 0L
@@ -95,8 +96,6 @@ class VideoControls(
         }
         return true
     }
-
-    private fun cursorResting(now: Long) = now - cursor.lastActivity > CURSOR_REST_MS
 
     private fun onState(state: PageHelper.MediaState?) {
         if (state == null) {
@@ -129,7 +128,6 @@ class VideoControls(
     private companion object {
         const val SEEK_S = 10
         const val REPEAT_MS = 250L
-        const val CURSOR_REST_MS = 4000L
         const val STATUS_MS = 2500L
         const val HINT_MS = 6000L
     }

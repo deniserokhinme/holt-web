@@ -2,9 +2,8 @@ package dev.erokhin.holt.web.input
 
 import android.os.SystemClock
 import android.view.Choreographer
-import android.view.InputDevice
 import android.view.KeyEvent
-import android.view.MotionEvent
+import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -13,10 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import dev.erokhin.holt.web.engine.BrowserEngine
-import dev.erokhin.holt.web.engine.hoverEvent
-import dev.erokhin.holt.web.engine.scrollBy
-import dev.erokhin.holt.web.engine.wheel
-import dev.erokhin.holt.web.engine.wheelEvent
+import dev.erokhin.holt.web.util.OK_KEYS
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -32,7 +28,9 @@ import kotlin.math.sign
  * - OK is a finger tap; holding OK is a long press (Gecko's context menu, text selection).
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
  *
- * Coordinates are root-screen pixels; the page (GeckoView) occupies [pageRect].
+ * Coordinates are root-screen pixels; the page (GeckoView) occupies [pageRect]. What the cursor
+ * does to the page under it (press, hover, wheel) is [PagePointer]'s job; tap streaks are
+ * [TapStreak]'s, a phone's long press [PhoneLongPress]'s.
  */
 class CursorController(
     private val engine: BrowserEngine,
@@ -172,7 +170,7 @@ class CursorController(
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> direction(down, event.repeatCount, 0, 1)
 
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+            in OK_KEYS -> {
                 touch()
                 if (scrollMode) {
                     // In scroll mode OK brings the cursor back.
@@ -188,9 +186,9 @@ class CursorController(
                 if (down) {
                     if (event.repeatCount == 0) {
                         pressed = true
-                        if (touch != null) pressEnd() // a phone long press still being held
+                        pointer.up() // a phone long press still being held
                         phoneLongPress.down(event.eventTime, x, y)
-                        pressStart()
+                        pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
                     }
                 } else {
                     pressed = false
@@ -198,17 +196,17 @@ class CursorController(
                     // a second apart (one when the finger goes down, one when it's recognised):
                     // on the second one, the finger stays down long enough to be a long press.
                     if (phoneLongPress.up(event.eventTime, x, y)) {
-                        val t = touch
+                        val press = pointer.currentPress
                         engine.view.postDelayed({
-                            if (touch !== t) return@postDelayed
-                            pressEnd()
+                            if (pointer.currentPress !== press) return@postDelayed
+                            pointer.up()
                             // The page's selection may come a little later on a slow TV.
                             if (!callbacks.onLongPressReleased()) {
-                                engine.view.postDelayed({ if (touch == null) callbacks.onLongPressReleased() }, 400)
+                                engine.view.postDelayed({ if (!pointer.pressing) callbacks.onLongPressReleased() }, 400)
                             }
                         }, LONG_PRESS_MS + 250)
                     } else {
-                        pressEnd()
+                        pointer.up()
                     }
                 }
             }
@@ -248,7 +246,7 @@ class CursorController(
         y = pageRect.top + BELOW_BAR_DP * engine.view.resources.displayMetrics.density
         clamp()
         touch()
-        hover()
+        pointer.hover()
     }
 
     /** ▶❚❚ (or whatever button is assigned): arrows scroll the page instead of moving the cursor. */
@@ -373,7 +371,7 @@ class CursorController(
         x += dx
         y += dy
         clamp()
-        if (selecting) callbacks.onSelectionMove(x, y) else hover()
+        if (selecting) callbacks.onSelectionMove(x, y) else pointer.hover()
     }
 
     private fun clamp() {
@@ -384,69 +382,20 @@ class CursorController(
         y = min(max(y, top), screen.bottom - 1f)
     }
 
+    /** Presses, hover and the wheel for the web view under the cursor. */
+    private val pointer = PagePointer(engine, { Offset(x, y) }, { pageRect })
+
     /** An add-on popup over the page: its view and where it is on screen. */
-    var popupTarget: (() -> Pair<android.view.View, Rect>?)? = null
-
-    /** Which web view is under the cursor, and where it is. */
-    private fun targetAt(): Pair<android.view.View, Rect>? {
-        val point = Offset(x, y)
-        val popup = popupTarget?.invoke()
-        if (popup != null && popup.second.contains(point)) return popup
-        if (popup != null) return null // with a popup open, the page underneath is inactive
-        return if (pageRect.contains(point)) engine.view to pageRect else null
-    }
-
-    private var touch: Triple<android.view.View, Float, Float>? = null
-    private var touchDownTime = 0L
-
-    private fun pressStart() {
-        val (view, rect) = targetAt() ?: return
-        val px = x - rect.left
-        val py = y - rect.top
-        view.requestFocus()
-        touchDownTime = SystemClock.uptimeMillis()
-        val t = Triple(view, px, py)
-        touch = t
-        view.postDelayed({ if (touch === t) callbacks.onLongPress() }, LONG_PRESS_MS)
-        val downEv = MotionEvent.obtain(touchDownTime, touchDownTime, MotionEvent.ACTION_DOWN, px, py, 0).apply {
-            source = InputDevice.SOURCE_TOUCHSCREEN
+    var popupTarget: (() -> Pair<View, Rect>?)?
+        get() = pointer.popupTarget
+        set(value) {
+            pointer.popupTarget = value
         }
-        view.dispatchTouchEvent(downEv)
-        downEv.recycle()
-    }
 
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
-    val pressing: Boolean get() = touch != null
+    val pressing: Boolean get() = pointer.pressing
 
-    private fun pressEnd() {
-        val (view, px, py) = touch ?: return
-        touch = null
-        val upEv = MotionEvent.obtain(touchDownTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, px, py, 0).apply {
-            source = InputDevice.SOURCE_TOUCHSCREEN
-        }
-        view.dispatchTouchEvent(upEv)
-        upEv.recycle()
-    }
-
-    /**
-     * Mouse wheel at the cursor: scrolls whatever is under it (a dialog, a list, a popup),
-     * not only the page itself.
-     */
-    private fun wheel(dx: Float, dy: Float) {
-        val (view, rect) = targetAt() ?: run { engine.scrollBy(dx, dy); return }
-        // Not on the very edge: when the cursor pushes against it, what's under it is usually
-        // nothing that scrolls (a dialog's scrolling box stops short of the screen edge, e.g.
-        // YouTube's cookie window), so the wheel goes a little inwards.
-        val inset = EDGE_INSET_DP * view.resources.displayMetrics.density
-        val px = (x - rect.left).coerceIn(min(inset, rect.width / 2), max(rect.width - inset, rect.width / 2))
-        val py = (y - rect.top).coerceIn(min(inset, rect.height / 2), max(rect.height - inset, rect.height / 2))
-        if (view === engine.view) {
-            engine.wheel(px, py, dx, dy)
-            return
-        }
-        val ev = wheelEvent(view.context, px, py, dx, dy)
-        try { view.dispatchGenericMotionEvent(ev) } catch (_: Throwable) { } finally { ev.recycle() }
-    }
+    private fun wheel(dx: Float, dy: Float) = pointer.wheel(dx, dy)
 
     /**
      * Page buttons (channel ▲▼ & co.): scrolls by a [fraction] of the page's height whatever is
@@ -476,19 +425,13 @@ class CursorController(
         callbacks.onSelectionCancel()
     }
 
-    /** Mouse hover: sites highlight links and open hover menus. */
-    private fun hover() {
-        if (touch != null) return
-        val (view, rect) = targetAt() ?: return
-        val ev = hoverEvent(x - rect.left, y - rect.top)
-        try { view.dispatchGenericMotionEvent(ev) } catch (_: Throwable) { } finally { ev.recycle() }
-    }
+    /** No arrow or OK for a while: the cursor hides (and a full-screen video gets the buttons back). */
+    fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = now - lastActivity > IDLE_MS
 
     private companion object {
         const val LONG_PRESS_MS = 450L
 
-        /** How far from the page's edge the wheel scrolls when the cursor is at the edge. */
-        const val EDGE_INSET_DP = 24f
+        const val IDLE_MS = 4000L
 
         /** ▲ held this long in the top bar starts scrolling the page smoothly. */
         const val BAR_HOLD_MS = 300L

@@ -3,6 +3,7 @@ package dev.erokhin.holt.web.input
 import android.view.KeyEvent
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.state.Overlay
+import dev.erokhin.holt.web.util.isOkKey
 
 /**
  * Routes remote buttons, in this order: assigning a button in settings, finishing a long press, buttons assigned to actions (short or held), Back, and the cursor.
@@ -23,7 +24,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         }
 
         // The key-up of a held OK finishes the long press, even if a menu opened meanwhile.
-        if (!down && cursor.pressing && isOk(code)) {
+        if (!down && cursor.pressing && isOkKey(code)) {
             cursor.onKey(event)
             // A phone's long press is still held for a moment: the cursor reports its end itself.
             if (!cursor.pressing) app.startPendingSelection()
@@ -123,8 +124,5 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
 
     private companion object {
         const val HOLD_MS = 500L
-
-        fun isOk(code: Int) =
-            code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER
     }
 }

@@ -46,7 +46,7 @@ fun CursorLayer(app: HoltApp) {
             now = SystemClock.uptimeMillis()
         }
     }
-    val idle = now - cursor.lastActivity > 4000
+    val idle = cursor.idle(now)
     // A full-screen video the buttons drive: no cursor (▲ ▼ bring it back).
     val video = app.video
     val videoKeys = video.active(now) && !cursor.selecting

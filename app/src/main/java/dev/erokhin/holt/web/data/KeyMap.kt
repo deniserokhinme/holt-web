@@ -1,6 +1,7 @@
 package dev.erokhin.holt.web.data
 
 import android.view.KeyEvent
+import dev.erokhin.holt.web.util.OK_KEYS
 
 /** Things a remote button can do in the browser. */
 enum class RemoteAction(val label: String, val note: String) {
@@ -79,7 +80,7 @@ class KeyMap(private val prefs: Prefs) {
         /** Keys the browser needs for itself (arrows, OK) or the system keeps (Home). */
         fun reserved(code: Int, hold: Boolean): Boolean = when (code) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            in OK_KEYS,
             KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER -> true
             KeyEvent.KEYCODE_BACK -> !hold // a short Back stays Back
             else -> false
