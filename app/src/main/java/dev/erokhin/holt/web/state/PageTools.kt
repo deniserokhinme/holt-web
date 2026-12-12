@@ -45,13 +45,24 @@ class PageTools(
         private set
 
     /** A long press landed on plain text: once OK is released, the cursor starts selecting. */
-    var pendingTextSelection = false
+    private var pendingTextSelection = false
 
     private var longPressAt = 0L
 
     /** OK has been held on the page long enough to count as a long press. */
     fun onLongPress() {
         longPressAt = SystemClock.uptimeMillis()
+        pendingTextSelection = false
+    }
+
+    /**
+     * The long press that just ended selected plain text: true once, then it's used up (a later
+     * tap mustn't start selecting from an old long press).
+     */
+    fun takePendingSelection(): Boolean {
+        val pending = pendingTextSelection && recentLongPress()
+        pendingTextSelection = false
+        return pending
     }
 
     private fun recentLongPress() = SystemClock.uptimeMillis() - longPressAt < 2500

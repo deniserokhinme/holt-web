@@ -172,6 +172,18 @@ class HoltApp(context: Context) {
         return true
     }
 
+    /**
+     * A long press on the page just ended. If it selected plain text, the cursor starts selecting
+     * from there: moving extends the selection, OK finishes it. Returns true if it started.
+     */
+    fun startPendingSelection(): Boolean {
+        if (!page.takePendingSelection()) return false
+        val rect = cursor.pageRect
+        if (nav.overlay != Overlay.NONE || !page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) return false
+        cursor.beginSelection()
+        return true
+    }
+
     private inner class EngineEvents : BrowserEngine.Events {
         override fun onVisit(tab: Tab, url: String) {
             if (tab === engine.current) {
@@ -220,6 +232,8 @@ class HoltApp(context: Context) {
         private val pageRect get() = cursor.pageRect
 
         override fun onLongPress() = page.onLongPress()
+
+        override fun onLongPressReleased() = startPendingSelection()
 
         override fun onRightEdgePush() = nav.showQuick()
 

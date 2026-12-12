@@ -115,12 +115,14 @@ class Navigator(private val hasPage: () -> Boolean) {
     var barEntryX = Float.NEGATIVE_INFINITY
         private set
 
-    fun enterTopBar(fullScreen: Boolean, cursorX: Float = Float.NEGATIVE_INFINITY) {
-        if (screen != Screen.BROWSER || fullScreen) return
+    /** Returns false when there's no bar to go to (another screen, full screen). */
+    fun enterTopBar(fullScreen: Boolean, cursorX: Float = Float.NEGATIVE_INFINITY): Boolean {
+        if (screen != Screen.BROWSER || fullScreen) return false
         overlay = Overlay.NONE
         barEntryX = cursorX
         barFocusNonce++
         barFocus = true
+        return true
     }
 
     fun leaveTopBar() {

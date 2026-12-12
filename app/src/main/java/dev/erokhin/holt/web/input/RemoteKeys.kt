@@ -25,7 +25,8 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         // The key-up of a held OK finishes the long press, even if a menu opened meanwhile.
         if (!down && cursor.pressing && isOk(code)) {
             cursor.onKey(event)
-            startPendingSelection()
+            // A phone's long press is still held for a moment: the cursor reports its end itself.
+            if (!cursor.pressing) app.startPendingSelection()
             return true
         }
 
@@ -47,16 +48,6 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
 
     private fun back() {
         if (!app.back()) onExit()
-    }
-
-    /** A long press landed on plain text: now the cursor picks exactly what to select. */
-    private fun startPendingSelection() {
-        if (!app.page.pendingTextSelection) return
-        app.page.pendingTextSelection = false
-        val page = cursor.pageRect
-        if (nav.overlay == Overlay.NONE && app.page.beginSelection(cursor.x - page.left, cursor.y - page.top)) {
-            cursor.beginSelection()
-        }
     }
 
     // --- Assigned buttons ---

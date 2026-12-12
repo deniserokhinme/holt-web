@@ -88,6 +88,8 @@
       case "finish": {
         anchor = null;
         port.postMessage({ type: "selection", text: sel ? sel.toString() : "" });
+        // The text is ours now (the menu shows it): the page needn't stay highlighted.
+        if (sel) sel.removeAllRanges();
         break;
       }
       case "cancel": {

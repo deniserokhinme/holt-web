@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Holt Web helper",
-  "version": "1.7",
+  "version": "1.8",
   "description": "Built into Holt Web: text selection with the remote, page zoom, and finding videos to play in another app.",
   "browser_specific_settings": { "gecko": { "id": "helper@holtweb.dev" } },
   "background": { "scripts": ["background.js"] },

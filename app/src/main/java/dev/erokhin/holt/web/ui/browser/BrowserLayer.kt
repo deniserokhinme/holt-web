@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -70,6 +71,12 @@ private class BarTargets {
 
     val all = mutableMapOf<String, Target>()
 
+    /** The item with the focus (while the bar has it). */
+    var focusedId: String? = null
+
+    /** Middle of the focused item: going down from the bar, the cursor appears under it. */
+    fun focusedX(): Float? = focusedId?.let { all[it] }?.rect?.center?.x
+
     /**
      * The item under [x], or the closest one. Disabled buttons (e.g. Forward with no history)
      * can't take focus, so they're skipped instead of letting focus land somewhere random.
@@ -84,6 +91,9 @@ private class BarTargets {
                 }
             }?.focus
 }
+
+/** ▲ in the top bar scrolls the page up by this much of its height. */
+private const val BAR_UP_SCROLL = 0.3f
 
 private val LocalBarTargets = androidx.compose.runtime.staticCompositionLocalOf { BarTargets() }
 
@@ -147,7 +157,15 @@ private fun TopBar(app: HoltApp) {
             .background(C.Bg)
             .onPreviewKeyEvent { e ->
                 if (app.nav.barFocus && e.key == Key.DirectionDown) {
-                    if (e.type == KeyEventType.KeyUp) app.nav.leaveTopBar()
+                    if (e.type == KeyEventType.KeyUp) {
+                        targets.focusedX()?.let { app.cursor.placeBelowBar(it) }
+                        app.nav.leaveTopBar()
+                    }
+                    true
+                } else if (app.nav.barFocus && e.key == Key.DirectionUp) {
+                    // ▲ went on from the page into the bar: keep scrolling the page up
+                    // (a step per tap, smoothly while held).
+                    app.cursor.barUp(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount, BAR_UP_SCROLL)
                     true
                 } else false
             }
@@ -234,6 +252,7 @@ private fun BarFocusable(
         modifier
             .onGloballyPositioned { coords -> targets.all[id] = BarTargets.Target(coords.boundsInRoot(), focus) { enabledNow } }
             .focusRequester(focus)
+            .onFocusChanged { if (it.isFocused) targets.focusedId = id }
             // Only reachable with the D-pad while the bar has the focus (not while the cursor is on the page).
             .focusProperties { canFocus = app.nav.barFocus }
             .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onClick() },
