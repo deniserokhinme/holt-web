@@ -9,8 +9,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write # commit the version and tag it
-  actions: write  # start the Build APK workflow
+  contents: read # commits and tags are pushed with the deploy key
 
 concurrency:
   group: geckoview-release
@@ -22,9 +21,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # Pushes go with the deploy key (secret HOLT_DEPLOY_KEY): main requires the unit tests, and
+      # only it (and the repository admin) may push there directly.
       - uses: actions/checkout@v4
         with:
           ref: main
+          ssh-key: ${{ secrets.HOLT_DEPLOY_KEY }}
 
       - name: Version
         id: v
@@ -54,6 +56,5 @@ jobs:
             git push origin HEAD:main
           fi
           git tag -a "v$version" -m "Holt Web $version (GeckoView $gecko)"
+          # Pushed with the deploy key, the tag starts Build APK: tests, build, release.
           git push origin "v$version"
-          # A tag pushed from a workflow doesn't start other workflows by itself; this does.
-          gh workflow run build.yml --ref "v$version"

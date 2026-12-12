@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write      # commit and tag
-  actions: write       # start the Build APK workflow
+  contents: write      # push a geckoview-* branch for a pull request
+  actions: write       # start the Build APK workflow for that branch
   pull-requests: write # a new Firefox version goes to a pull request
 
 concurrency:
@@ -25,7 +25,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # Pushes go with the deploy key (secret HOLT_DEPLOY_KEY): main requires the unit tests, and
+      # only it (and the repository admin) may push there directly.
       - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.HOLT_DEPLOY_KEY }}
 
       - name: Compare versions
         id: v
@@ -72,7 +76,8 @@ jobs:
           echo "Holt Web $name → $next"
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
-      # Make sure it builds before anything is committed (signed with a debug key: just a check).
+      # Make sure it passes the tests and builds before anything is committed (signed with a debug
+      # key: just a check).
       - uses: actions/setup-java@v4
         if: steps.v.outputs.kind != 'none'
         with:
@@ -80,9 +85,9 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
         if: steps.v.outputs.kind != 'none'
-      - name: Build
+      - name: Test and build
         if: steps.v.outputs.kind != 'none'
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
       - name: Release
         if: steps.v.outputs.kind == 'release'
@@ -93,9 +98,8 @@ jobs:
           git commit -am "GeckoView ${{ steps.v.outputs.latest }}, version $version"
           git push origin HEAD:main
           git tag -a "v$version" -m "Holt Web $version (GeckoView ${{ steps.v.outputs.latest }})"
+          # Pushed with the deploy key, the tag starts Build APK: tests, build, release.
           git push origin "v$version"
-          # A tag pushed from a workflow doesn't start other workflows by itself; this does.
-          gh workflow run build.yml --ref "v$version"
 
       - name: Pull request
         if: steps.v.outputs.kind == 'pr'
@@ -115,4 +119,6 @@ jobs:
             --body "A new Firefox version: GeckoView ${{ steps.v.outputs.current }} → $latest. It builds; the test APK is in the Build APK run for this branch (Actions → Build APK → $branch → Artifacts).
 
           Try it on a TV, then merge: *GeckoView release* raises the minor version (e.g. 2026.1.3 → 2026.2.0), tags it and publishes the release; TVs update themselves."
+          # A pull request opened with the workflow's token starts no checks by itself: this run
+          # gives its commit the unit tests that main requires (and the test APK).
           gh workflow run build.yml --ref "$branch"
