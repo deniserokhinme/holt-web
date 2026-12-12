@@ -4,9 +4,12 @@
 
 ## Build APK — [`build.yml`](build.yml)
 Every push to `main` and every pull request builds the APKs: Actions → *Build APK* → the run → *Artifacts*.
-Two jobs: **test** runs the [unit tests](../../app/README.md#tests) (on failure their report is
-uploaded as *test-report*), then **build** builds and signs the APKs. A failing test stops the
-build and the release, also for the GeckoView workflows below, which start this one.
+First it runs *Unit tests* ([`test.yml`](test.yml)), then builds and signs the APKs. A failing test
+stops the build and the release, also for the GeckoView workflows below, which start this one.
+
+## Unit tests — [`test.yml`](test.yml)
+Runs the [unit tests](../../app/README.md#tests). Started by *Build APK*, or by hand: Actions →
+*Unit tests* → *Run workflow*. When a test fails, its report is uploaded as *test-report*.
 
 A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
 `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there.
