@@ -61,8 +61,24 @@ android {
         compose = true
     }
 
+    // Unit tests live next to the code they check, in a tests/ folder (input/tests/, state/tests/, …):
+    // the test source set reads them from src/main/java, and the app's own build leaves them out
+    // (see the compile tasks below).
+    sourceSets {
+        getByName("test").kotlin.directories.add("src/main/java")
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // Robolectric loads its native runtime with System.load: allow it (newer JDKs warn otherwise).
+        unitTests.all { it.jvmArgs("--enable-native-access=ALL-UNNAMED") }
+    }
+
     packaging {
         jniLibs.useLegacyPackaging = true
+        // The native libraries all come ready-made (GeckoView, androidx) with their debug symbols
+        // already stripped; there's nothing to strip, so don't try (it only warned and gave up).
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 
     // One APK per processor: the engine for all of them in one file is ~260 MB, for one ~100 MB.
@@ -90,4 +106,21 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+
+    val junit = "junit:junit:4.13.2"
+    val robolectric = "org.robolectric:robolectric:4.18.1"
+    val testCore = "androidx.test:core:1.7.0"
+    testImplementation(junit)
+    testImplementation(robolectric)
+    testImplementation(testCore)
+    // Android Studio sees the tests/ folders as app code: these let it resolve the test imports.
+    // compileOnly never reaches the APK, and the app's own build leaves tests/ out anyway.
+    compileOnly(junit)
+    compileOnly(robolectric)
+    compileOnly(testCore)
+}
+
+// tests/ folders: only in the unit tests, never in the app.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    if (name.contains("UnitTest")) include("**/tests/**") else exclude("**/tests/**")
 }
