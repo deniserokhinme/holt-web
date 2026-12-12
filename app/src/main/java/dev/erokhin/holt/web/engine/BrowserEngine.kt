@@ -74,6 +74,15 @@ class BrowserEngine(context: Context) {
 
     init {
         _tabs += current
+        markActive(current.session, true)
+    }
+
+    /**
+     * Tells add-ons which tab is on screen (tabs.query({active: true}), the tab of a toolbar button click).
+     * Without it they see no active tab: Bitwarden's button then fails with "nativeTab is null".
+     */
+    private fun markActive(session: GeckoSession, active: Boolean) {
+        runCatching { runtime.webExtensionController.setTabActive(session, active) }
     }
 
     // --- Tabs ---
@@ -93,10 +102,12 @@ class BrowserEngine(context: Context) {
         if (tab === current) return
         captureThumbnail()
         current.session.setActive(false)
+        markActive(current.session, false)
         view.releaseSession()
         current = tab
         view.setSession(tab.session)
         tab.session.setActive(true)
+        markActive(tab.session, true)
         loadIfRestored(tab)
         events.onTabSwitched(tab)
         events.onTabsChanged()
@@ -248,6 +259,7 @@ class BrowserEngine(context: Context) {
             current = replacement
             view.setSession(replacement.session)
             replacement.session.setActive(true)
+            markActive(replacement.session, true)
             events.onTabSwitched(replacement)
             // "Refresh" opens the same address again in a fresh content process; otherwise go home.
             if (reload) replacement.session.loadUri(url) else events.onContentFailed(url, crashed)
