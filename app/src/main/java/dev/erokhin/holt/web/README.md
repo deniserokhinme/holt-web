@@ -1,0 +1,33 @@
+[← Documentation](../../../../../../../README.md)
+
+# Code structure
+
+Layers from top to bottom; each one knows only about the layers below it.
+
+- [`MainActivity.kt`](MainActivity.kt) — just the host: creates `HoltApp`, passes remote buttons to
+  `RemoteKeys`, opens links and pictures from other apps.
+- [`HoltApp.kt`](HoltApp.kt) — the composition root: creates the engine and the controllers and wires
+  them together with events; remote-button actions (`perform`) and the Back button (`back`).
+- [`input/`](input/README.md) — the remote: `CursorController` (cursor, acceleration, clicks, long
+  press, wheel under the cursor, screen edges), `RemoteKeys` (the order buttons are handled in:
+  button assignment, holding, Back, full-screen video, cursor).
+- [`state/`](state/README.md) — UI state, one controller per topic:
+  - `Navigator` — the screen, the panel over it, focus in the top bar, the QR code;
+  - `BrowserController` — the open page and tabs, site version, cookies;
+  - `Library` — history and likes;
+  - `AddonsController` — add-ons, uBlock, add-on buttons and popups;
+  - `PageTools` — the long-press menu, text selection, clipboard, zoom;
+  - `VideoControls` — the remote drives a full-screen video (play / pause, seek, back to the cursor);
+  - `ExternalPlayer` — hands a page's video to another player app;
+  - `SharedPictures` — photos from other apps (Holt Drop): copies them to a temporary folder and opens them in a tab;
+  - `SessionKeeper` — saves the open tabs and brings them back on the next start;
+  - `Updater` — new versions from the GitHub releases: check, download, install (`Relaunch` opens the new version);
+  - `SettingsController`, `KeyBindings`, `Toaster` — settings, remote buttons and screen edges, messages.
+- `engine/` — GeckoView without UI: `BrowserEngine` (tabs, navigation, recovery from frozen pages),
+  `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`
+  (the built-in extension's protocol), `SiteData` (cookies).
+- `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments).
+- `ui/` — Compose: `HoltUi` (root), `theme/`, `components/`, `browser/` (top bar, cursor, menu, tabs,
+  address bar, panels), `home/`, `history/`, `settings/`.
+- `util/` — `Clip` (clipboard), `hostOf`.
+- [`assets/helper/`](../../../../../assets/helper/README.md) — the built-in extension.

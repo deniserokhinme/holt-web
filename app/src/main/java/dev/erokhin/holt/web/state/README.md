@@ -1,0 +1,59 @@
+[← Documentation](../../../../../../../../README.md)
+
+# Features
+
+What the browser does. The state behind each part lives in this folder, one controller per topic
+(see [Code structure](../README.md)).
+
+## Home screen
+Search or address, likes, recent sites, and the History and Settings buttons.
+Back on the home screen returns to the open site.
+
+## Sites
+- Desktop versions of sites by default; a tab can switch to the mobile one from the menu.
+- Zoom from the menu, video and full screen
+  ([remote buttons in full screen](../input/README.md#full-screen-videos)).
+- Tabs: links that open a new window open a new tab; the tabs button shows all of them.
+- Not yet: file downloads.
+
+## Top bar
+Back, home, reload, site info, address, pinned add-ons, tabs, history, like, menu.
+Reached with ▲ at the top of a page; ◀ ▶ move between buttons, ▼ goes back to the page.
+Hidden in full screen.
+
+## Menu
+Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with ◀ at the
+left edge of the screen. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
+likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
+
+## History and likes
+- The quick panel: ▶ at the right edge of the screen (Back or ◀ closes it).
+- The full history by day, with search and filters; delete entries, clear history, clear cookies
+  per site or all.
+- Saving history can be turned off (Settings → Sites & data), which also clears what's there.
+
+## On start
+The home screen, or the last session with all its tabs and their back / forward history
+(Settings → Sites & data → When Holt Web starts).
+
+## Add-ons
+Firefox add-ons from addons.mozilla.org (Settings → Add-ons → addons.mozilla.org). uBlock Origin is
+offered on first launch. Add-on buttons can be pinned to the top bar; their popups work with the cursor.
+
+## Settings
+- Search engine: 6 built in, or your own with `%s`.
+- Appearance: themes, fonts, home background, and the Christmas vibe — snow falls on the home screen
+  and piles up on the cards; lumps break off the full drifts, roll to the bottom and build a snowman.
+- Cursor: speed and size.
+- Remote buttons and screen edges: see [Remote buttons](../input/README.md).
+- Site version, and Sites & data: history, cookies, what opens on start.
+
+## Intro
+On first launch a few cards: the engine, Firefox add-ons (with uBlock Origin to install), Holt Drop,
+history, the remote and its buttons. They can be skipped, and shown again from Settings → About.
+
+## Updates
+From the GitHub releases (Settings → About): a check by hand, and a check once a day that can be
+turned off. A new version shows up on the home screen; the APK for the TV's processor is downloaded,
+its SHA-256 checked, and Android installs it over the old one (the data stays). The first time, the
+TV asks to allow Holt Web to install apps.

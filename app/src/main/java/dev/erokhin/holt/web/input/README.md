@@ -1,0 +1,63 @@
+[← Documentation](../../../../../../../../README.md)
+
+# Remote buttons
+
+The code here: [`CursorController`](CursorController.kt) (the cursor, acceleration, clicks, long press,
+the wheel under the cursor, screen edges) and [`RemoteKeys`](RemoteKeys.kt) (the order buttons are
+handled in: assigning a button, holding, Back, a full-screen video, the cursor).
+
+## On a site
+| Button | Action |
+|---|---|
+| Arrows | move the cursor: a short press moves a little, holding accelerates |
+| OK | click |
+| Hold OK | link menu / text selection / paste into a field |
+| Channel + / − | scroll the page |
+| ▲ at the top edge | top bar (◀ ▶ between buttons, ▼ back to the page) |
+| ◀ at the left edge | browser menu (can be changed) |
+| ▶ at the right edge | history and likes (can be changed) |
+| Back | back in page history; on the first page — home |
+| Menu, or hold Back | browser menu |
+
+At the top and bottom edges the cursor scrolls the page. After a few seconds without moving, the
+cursor hides; any arrow brings it back.
+
+## Screen edges
+Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the
+menu”. What each edge does is chosen in Settings → Remote buttons → Screen edges: the menu, history
+& likes, back, forward, tabs, the top bar, home, or nothing.
+
+The side panels close towards their edge: ◀ closes history & likes, ▶ closes the menu.
+
+## Full-screen videos
+| Button | Action |
+|---|---|
+| OK, Play/Pause | play / pause |
+| ◀ ▶, Rewind / Fast forward | seek 10 s back / forward (hold to keep going) |
+| ▲ ▼ | the cursor, for the player's own buttons: quality, subtitles, speed |
+| Back | leave full screen |
+
+A hint shows when a video goes full screen, and what happened (paused, the time after a seek) shows
+at the top for a moment. After ▲ ▼ the cursor works as usual; leave it for a few seconds and it hides,
+and OK and ◀ ▶ control the video again. If the full-screen player has no video that can be reached,
+the cursor stays.
+(Code: [`state/VideoControls`](../state/VideoControls.kt), and the
+[built-in extension](../../../../../../assets/helper/README.md) finds the video.)
+
+## Your own buttons
+Settings → Remote buttons: any button can be given an action, for a short press and for holding it.
+Choose the action, then press the button. In the address bar, letters and digits stay letters and
+digits.
+
+## The phone as a remote
+The Google TV app on a phone works as a remote:
+- in the button mode, like the remote above;
+- in the swipe mode, swipes move the cursor and a tap clicks; a long press on text starts selecting
+  it, the cursor extends the selection and a tap copies it. In the top bar, swipes move between buttons.
+
+## Elsewhere
+| Where | Button | Action |
+|---|---|---|
+| Home | Back | return to the open site |
+| Panels and menus | Back | close |
+| Settings fields | hold OK | paste |

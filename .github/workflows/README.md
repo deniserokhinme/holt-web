@@ -1,0 +1,33 @@
+[← Documentation](../../app/README.md)
+
+# Ready-made APKs and releases (GitHub Actions)
+
+## Build APK — [`build.yml`](build.yml)
+Every push to `main` builds the APKs: Actions → *Build APK* → the run → *Artifacts*.
+
+A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
+`holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there.
+```bash
+git tag v2026.2.0 && git push origin v2026.2.0
+```
+Before tagging, raise `versionName` in [`app/build.gradle.kts`](../../app/build.gradle.kts)
+(see [Versions](../../app/README.md#versions)).
+
+## GeckoView update — [`geckoview-update.yml`](geckoview-update.yml)
+Every Monday it checks for a newer Firefox engine:
+- **A newer build of the same Firefox version** is released on its own: GeckoView and the patch go
+  up (2026.1.0 → 2026.1.1; the first one in a new year becomes 2027.1.0), and TVs update themselves.
+- **A new Firefox version** comes as a pull request with a test APK instead: those sometimes need
+  code changes, so try it on a TV first.
+
+It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
+
+## GeckoView release — [`geckoview-release.yml`](geckoview-release.yml)
+Merging the pull request of a new Firefox version is the release: it raises the minor version
+(2026.1.3 → 2026.2.0), tags it and publishes it.
+
+## Signing
+To install new builds over old ones, they all need the same key. Add it as repository secrets
+(Settings → Secrets and variables → Actions):
+`HOLT_KEYSTORE_BASE64` (`base64 -i holt.jks`), `HOLT_KEYSTORE_PASSWORD`, `HOLT_KEY_ALIAS`,
+`HOLT_KEY_PASSWORD`. Without them each build is signed with a new debug key.
