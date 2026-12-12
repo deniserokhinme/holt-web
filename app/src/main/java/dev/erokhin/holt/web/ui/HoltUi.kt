@@ -60,6 +60,8 @@ fun HoltUi(app: HoltApp) {
 private fun Panels(app: HoltApp) {
     val nav = app.nav
     val cursor = app.cursor
+    val fullScreen = app.browser.fullScreen
+    LaunchedEffect(fullScreen) { app.video.onFullScreen(fullScreen) }
     Box(Modifier.fillMaxSize()) {
         if (nav.browsing) {
             when (nav.overlay) {

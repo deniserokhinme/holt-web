@@ -71,5 +71,20 @@ browser.runtime.onMessage.addListener((m, sender) => {
   } else if (m.type === "pause-all") {
     // The video goes to another player: stop it here, in every frame.
     browser.tabs.sendMessage(tabId, { type: "pause" }).catch(() => {});
+  } else if (m.type === "media") {
+    // The remote plays / pauses / seeks the full-screen video: every frame gets it, the one that
+    // shows it full screen answers. No answer: the full-screen thing has no video we can reach.
+    clearTimeout(mediaWait.get(tabId));
+    mediaWait.set(tabId, setTimeout(() => {
+      mediaWait.delete(tabId);
+      browser.tabs.sendMessage(tabId, { type: "media-state", none: true }, { frameId: 0 }).catch(() => {});
+    }, 600));
+    browser.tabs.sendMessage(tabId, { type: "media", action: m.action, delta: m.delta }).catch(() => {});
+  } else if (m.type === "media-state") {
+    clearTimeout(mediaWait.get(tabId));
+    mediaWait.delete(tabId);
+    browser.tabs.sendMessage(tabId, m, { frameId: 0 }).catch(() => {});
   }
 });
+
+const mediaWait = new Map();

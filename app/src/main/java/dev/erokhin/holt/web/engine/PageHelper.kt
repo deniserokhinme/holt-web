@@ -26,6 +26,9 @@ class PageHelper(private val engine: BrowserEngine) {
 
     var listener: Listener = object : Listener {}
 
+    /** Answers to [media]: the video's state, or null when nothing full screen has a video. */
+    var mediaListener: (MediaState?) -> Unit = {}
+
     private var extension: WebExtension? = null
     private val ports = WeakHashMap<GeckoSession, WebExtension.Port>()
     private val waiting = WeakHashMap<GeckoSession, Unit>()
@@ -92,6 +95,10 @@ class PageHelper(private val engine: BrowserEngine) {
     /** Pauses the videos on the page on screen (in every frame). */
     fun pauseVideo(): Boolean = send(message("pause"))
 
+    /** Plays / pauses ("toggle") or moves ("seek", by [delta] seconds) the full-screen video. */
+    fun media(action: String, delta: Double = 0.0): Boolean =
+        send(message("media").put("action", action).put("delta", delta))
+
     private fun onMessage(session: GeckoSession, msg: JSONObject) {
         when (msg.optString("type")) {
             "ready" -> listener.onPageReady(session, msg.optString("host"))
@@ -99,6 +106,10 @@ class PageHelper(private val engine: BrowserEngine) {
             "pasted" -> listener.onPasted(msg.optBoolean("ok"))
             "video" -> onVideo(session, msg)
             "has-video" -> engine.tabs.firstOrNull { it.session === session }?.hasVideo = true
+            "media-state" -> if (session === engine.session) mediaListener(
+                if (msg.optBoolean("none")) null
+                else MediaState(msg.optBoolean("paused"), msg.optDouble("time", 0.0), msg.optDouble("duration", 0.0)),
+            )
         }
     }
 
@@ -125,6 +136,9 @@ class PageHelper(private val engine: BrowserEngine) {
         val port = ports[session] ?: return false
         return runCatching { port.postMessage(json); true }.getOrDefault(false)
     }
+
+    /** The full-screen video after a [media] command; [duration] is 0 for live streams. */
+    data class MediaState(val paused: Boolean, val time: Double, val duration: Double)
 
     companion object {
         /** The helper's add-on id (hidden from the add-ons list). */

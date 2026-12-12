@@ -113,6 +113,11 @@
         browser.runtime.sendMessage({ type: "pause-all" }).catch(() => {});
         break;
       }
+      case "media": {
+        // The full-screen video, in whichever frame it is (video.js answers with media-state).
+        browser.runtime.sendMessage({ type: "media", action: m.action, delta: m.delta || 0 }).catch(() => {});
+        break;
+      }
     }
   });
 
@@ -124,6 +129,8 @@
       port.postMessage({ type: "video", url: m.url, kind: m.kind, title: document.title || "" });
     } else if (m.type === "has-video") {
       port.postMessage({ type: "has-video" });
+    } else if (m.type === "media-state") {
+      port.postMessage(m);
     }
   });
 

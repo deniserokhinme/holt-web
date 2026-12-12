@@ -24,6 +24,7 @@ import dev.erokhin.holt.web.state.SettingsController
 import dev.erokhin.holt.web.state.SharedPictures
 import dev.erokhin.holt.web.state.Toaster
 import dev.erokhin.holt.web.state.Updater
+import dev.erokhin.holt.web.state.VideoControls
 import org.mozilla.geckoview.GeckoSession
 
 /**
@@ -46,6 +47,7 @@ class HoltApp(context: Context) {
     private val pictures = SharedPictures(context, browser, toasts)
     val keys = KeyBindings(prefs, toasts)
     val cursor = CursorController(engine, CursorEvents())
+    val video = VideoControls(helper, browser, nav, cursor)
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
 

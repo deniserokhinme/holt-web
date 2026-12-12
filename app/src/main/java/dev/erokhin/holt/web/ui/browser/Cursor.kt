@@ -47,7 +47,10 @@ fun CursorLayer(app: HoltApp) {
         }
     }
     val idle = now - cursor.lastActivity > 4000
-    val alpha by animateFloatAsState(if (idle || cursor.scrollMode) 0f else 1f, label = "cursor")
+    // A full-screen video the buttons drive: no cursor (▲ ▼ bring it back).
+    val video = app.video
+    val videoKeys = video.active(now) && !cursor.selecting
+    val alpha by animateFloatAsState(if (idle || cursor.scrollMode || videoKeys) 0f else 1f, label = "cursor")
 
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -87,7 +90,16 @@ fun CursorLayer(app: HoltApp) {
                     .background(C.Bg.copy(alpha = 0.9f))
                     .padding(horizontal = 11.dp, vertical = 8.dp),
             )
-        } else if (!app.browser.fullScreen && !idle) {
+        } else if (app.browser.fullScreen) {
+            val status = video.status
+            if (status != null && now < video.statusUntil) {
+                VideoPill(status, Alignment.TopCenter, strong = true)
+            } else if (now < video.hintUntil) {
+                VideoPill("OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ cursor, for the player’s settings  ·  Back exits full screen", Alignment.TopCenter, strong = false)
+            } else if (video.cursorMode && !idle) {
+                VideoPill("Cursor · leave it for a few seconds and OK, ◀ ▶ control the video again", Alignment.BottomCenter, strong = false)
+            }
+        } else if (!idle) {
             if (nearLeft) {
                 EdgeHandle(Alignment.CenterStart, start = true)
                 EdgeHint("Press ◀ again ${edgeHint(left)}", Alignment.BottomStart)
@@ -143,6 +155,23 @@ private fun BoxScope.EdgeHint(text: String, alignment: Alignment) {
             .clip(RoundedCornerShape(9.dp))
             .background(C.Bg.copy(alpha = 0.9f))
             .padding(horizontal = 11.dp, vertical = 8.dp),
+    )
+}
+
+/** A note over a full-screen video. */
+@Composable
+private fun BoxScope.VideoPill(text: String, alignment: Alignment, strong: Boolean) {
+    Text(
+        text,
+        color = if (strong) Color.White else C.Text2,
+        fontSize = if (strong) 13.sp else 11.sp,
+        fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Medium,
+        modifier = Modifier
+            .align(alignment)
+            .padding(24.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.Black.copy(alpha = 0.72f))
+            .padding(horizontal = 14.dp, vertical = 9.dp),
     )
 }
 

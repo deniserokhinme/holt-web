@@ -37,7 +37,11 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return true
         }
 
-        if (cursorHasKeys()) return cursor.onKey(event)
+        if (cursorHasKeys()) {
+            // A full-screen video takes OK and ◀ ▶ (▲ ▼ give them back to the cursor).
+            if (app.video.onKey(event)) return true
+            return cursor.onKey(event)
+        }
         return false
     }
 
