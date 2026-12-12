@@ -115,6 +115,9 @@ class AddonManager(private val runtime: GeckoRuntime) {
         private const val TAG = "HoltAddons"
         const val UBO_ID = "uBlock0@raymondhill.net"
         const val UBO_URL = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+        /** Show my Password: a local password manager that works on Android; offered on the welcome screen. */
+        const val PASSWORDS_ID = "jid1-ytAaKUpYnPSfGA@jetpack"
+        const val PASSWORDS_URL = "https://addons.mozilla.org/firefox/downloads/latest/see-my-passwords/latest.xpi"
         const val STORE_URL = "https://addons.mozilla.org/android/"
 
         /** Human-readable install error, including GeckoView's error code. */

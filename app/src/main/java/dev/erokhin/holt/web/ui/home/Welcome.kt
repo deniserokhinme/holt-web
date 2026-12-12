@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.engine.AdBlockState
+import dev.erokhin.holt.web.engine.AddonManager
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.components.qrBitmap
 import dev.erokhin.holt.web.ui.theme.C
@@ -68,7 +69,8 @@ private const val HOLT_DROP = "https://github.com/deniserokhinme/holt-drop"
 /**
  * The intro: a few cards on what Holt Web is and how to use it, shown on the first launch (and
  * from Settings → About). Next / Back flip through them, Skip closes; Back on the remote goes to
- * the previous card. The add-ons card offers uBlock Origin; nothing is installed without asking.
+ * the previous card. The add-ons card offers uBlock Origin and a password manager; nothing is
+ * installed without asking.
  */
 @Composable
 fun Welcome(app: HoltApp) {
@@ -221,27 +223,45 @@ private fun AddonsPage(app: HoltApp) {
     Title("Firefox add-ons", HoltIcons.Puzzle)
     Body("Add-ons from addons.mozilla.org work here, just like in Firefox.")
     Note("Settings → Add-ons → Open addons.mozilla.org, pick one and click “Add to Firefox”. Pinned add-ons get a button in the top bar.")
-    Callout {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(HoltIcons.Shield, null, tint = C.Green, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text("uBlock Origin", color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "Blocks ads and trackers — pages load faster and videos start without ads.",
-                    color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            when (app.addons.adBlock) {
-                AdBlockState.NOT_INSTALLED, AdBlockState.FAILED ->
-                    PillButton("Install", onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
-                AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text("Installing…", color = C.Muted, fontSize = 11.sp)
-                AdBlockState.ACTIVE -> Text("Installed ✓", color = C.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                AdBlockState.DISABLED -> Text("Installed, off", color = C.Muted, fontSize = 11.sp)
-            }
+    Offer(HoltIcons.Shield, "uBlock Origin", "Blocks ads and trackers — pages load faster and videos start without ads.") {
+        when (app.addons.adBlock) {
+            AdBlockState.NOT_INSTALLED, AdBlockState.FAILED ->
+                PillButton("Install", onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
+            AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text("Installing…", color = C.Muted, fontSize = 11.sp)
+            AdBlockState.ACTIVE -> Installed()
+            AdBlockState.DISABLED -> Text("Installed, off", color = C.Muted, fontSize = 11.sp)
         }
     }
+    Offer(HoltIcons.Key, "Show my Password", "Remembers and fills in your logins. Kept encrypted on this TV, no account.") {
+        val id = AddonManager.PASSWORDS_ID
+        when {
+            app.addons.isInstalled(id) -> Installed()
+            id in app.addons.installing -> Text("Installing…", color = C.Muted, fontSize = 11.sp)
+            else -> PillButton("Install", onClick = { app.addons.installOffered(id, AddonManager.PASSWORDS_URL) }, icon = HoltIcons.Key)
+        }
+    }
+}
+
+/** An add-on Holt Web suggests: icon, name, what it does, and its install button or state. */
+@Composable
+private fun Offer(icon: ImageVector, name: String, about: String, action: @Composable () -> Unit) {
+    Callout {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = C.Green, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(about, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            action()
+        }
+    }
+}
+
+@Composable
+private fun Installed() {
+    Text("Installed ✓", color = C.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable
