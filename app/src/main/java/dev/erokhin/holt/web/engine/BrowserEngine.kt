@@ -414,6 +414,11 @@ class BrowserEngine(context: Context) {
             perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
             hasUserGesture: Boolean,
         ) {
+            // Another page: its video (if any) is still to be found.
+            if ((url ?: "").substringBefore('#') != tab.url.substringBefore('#')) {
+                tab.video = null
+                tab.hasVideo = false
+            }
             tab.url = url ?: ""
             tab.scrollY = 0
             events.onVisit(tab, tab.url)

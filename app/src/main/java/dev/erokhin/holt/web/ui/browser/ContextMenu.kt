@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,6 +48,10 @@ fun ContextMenu(app: HoltApp) {
     val first = remember { FocusRequester() }
     val link = el?.linkUri?.takeIf { it.isNotBlank() }
     val image = el?.srcUri?.takeIf { it.isNotBlank() && el.type == org.mozilla.geckoview.GeckoSession.ContentDelegate.ContextElement.TYPE_IMAGE }
+    // A video under the cursor: its own address if it has one (not blob:), else what the page played.
+    val onVideo = el?.type == org.mozilla.geckoview.GeckoSession.ContentDelegate.ContextElement.TYPE_VIDEO
+    val videoSrc = el?.srcUri?.takeIf { onVideo && it.startsWith("http") }
+    val video = videoSrc ?: app.player.video?.url?.takeIf { onVideo }
     val selected = app.page.selectedText
     val canPaste = app.page.canPaste
 
@@ -58,10 +63,11 @@ fun ContextMenu(app: HoltApp) {
     val heading = when {
         link != null -> (el.linkText?.takeIf { it.isNotBlank() } ?: el.title?.takeIf { it.isNotBlank() } ?: link)
         image != null -> el.altText?.takeIf { it.isNotBlank() } ?: "Image"
+        onVideo -> "Video"
         selected != null -> "\u201C" + selected.take(80) + "\u201D"
         else -> "Text field"
     }
-    val sub = link ?: image
+    val sub = link ?: image ?: video
 
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
         Column(
@@ -78,6 +84,7 @@ fun ContextMenu(app: HoltApp) {
             Spacer(Modifier.height(8.dp))
 
             val rows = buildList<Triple<String, ImageVector, () -> Unit>> {
+                if (video != null) add(Triple("Play in another app", Icons.Filled.PlayArrow) { done { app.player.play(url = videoSrc) } })
                 if (canPaste) add(Triple("Paste", HoltIcons.Paste) { done { app.page.pasteIntoPage() } })
                 if (selected != null) add(Triple("Copy text", HoltIcons.Copy) { done { app.page.copyText(selected) } })
                 if (selected != null && link == null) add(Triple("Search for it", Icons.Filled.Search) { done { app.browser.open(selected.trim()) } })
@@ -94,6 +101,7 @@ fun ContextMenu(app: HoltApp) {
                     add(Triple("Copy image address", HoltIcons.Copy) { done { app.page.copyText(image, "Image address copied") } })
                     add(Triple("Use as home background", HoltIcons.Palette) { done { app.settings.useImageAsWallpaper(image) } })
                 }
+                if (video != null) add(Triple("Copy video address", HoltIcons.Copy) { done { app.page.copyText(video, "Video address copied") } })
                 if (link == null && image == null && selected == null && !canPaste) {
                     add(Triple("Copy page address", HoltIcons.Copy) { done { app.page.copyText(app.browser.url, "Address copied") } })
                 }

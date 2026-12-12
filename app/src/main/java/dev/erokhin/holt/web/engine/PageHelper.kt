@@ -8,7 +8,7 @@ import org.mozilla.geckoview.WebExtension
 
 /**
  * Our own built-in add-on (assets/helper): text selection with the cursor, pasting into the
- * field the user was in, and page zoom. Each page's content script connects with a message port;
+ * field the user was in, page zoom, and finding the page's video for another player. Each page's content script connects with a message port;
  * this class speaks its protocol, so the rest of the app calls plain functions.
  */
 class PageHelper(private val engine: BrowserEngine) {
@@ -89,12 +89,29 @@ class PageHelper(private val engine: BrowserEngine) {
 
     fun isOnPage(): Boolean = ports[engine.session] != null
 
+    /** Pauses the videos on the page on screen (in every frame). */
+    fun pauseVideo(): Boolean = send(message("pause"))
+
     private fun onMessage(session: GeckoSession, msg: JSONObject) {
         when (msg.optString("type")) {
             "ready" -> listener.onPageReady(session, msg.optString("host"))
             "selection" -> listener.onSelectedText(msg.optString("text").trim())
             "pasted" -> listener.onPasted(msg.optBoolean("ok"))
+            "video" -> onVideo(session, msg)
+            "has-video" -> engine.tabs.firstOrNull { it.session === session }?.hasVideo = true
         }
+    }
+
+    /**
+     * The page played or downloaded a video. The tab keeps one: the first playlist found (players
+     * fetch the main one, with every quality, before the others), otherwise the latest file.
+     */
+    private fun onVideo(session: GeckoSession, msg: JSONObject) {
+        val tab = engine.tabs.firstOrNull { it.session === session } ?: return
+        val url = msg.optString("url").takeIf { it.startsWith("http") } ?: return
+        val found = FoundVideo(url, msg.optString("kind", "file"), msg.optString("title"), tab.url)
+        val old = tab.video
+        if (old == null || (!old.isPlaylist && (found.isPlaylist || found.url != old.url))) tab.video = found
     }
 
     private fun sendPoint(type: String, viewX: Float, viewY: Float): Boolean {

@@ -1,11 +1,16 @@
 {
   "manifest_version": 2,
   "name": "Holt Web helper",
-  "version": "1.4",
-  "description": "Built into Holt Web: text selection with the remote and page zoom.",
+  "version": "1.7",
+  "description": "Built into Holt Web: text selection with the remote, page zoom, and finding videos to play in another app.",
   "browser_specific_settings": { "gecko": { "id": "helper@holtweb.dev" } },
+  "background": { "scripts": ["background.js"] },
   "content_scripts": [
-    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_start" }
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_start" },
+    { "matches": ["<all_urls>"], "js": ["video.js"], "run_at": "document_start", "all_frames": true }
   ],
-  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"]
+  "permissions": [
+    "nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons",
+    "webRequest", "<all_urls>"
+  ]
 }

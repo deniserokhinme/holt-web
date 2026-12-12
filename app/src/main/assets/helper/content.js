@@ -106,6 +106,22 @@
         else document.addEventListener("DOMContentLoaded", () => setZoom(m.value), { once: true });
         break;
       }
+      case "pause": {
+        // Through the background script: the video may be in another frame.
+        browser.runtime.sendMessage({ type: "pause-all" }).catch(() => {});
+        break;
+      }
+    }
+  });
+
+  // A video found by the background script (background.js): tell the app, with the page title.
+  // "has-video": the page has a video at all (even one only its own player can play). Sent again
+  // on every video event: sites like YouTube change pages without reloading this script.
+  browser.runtime.onMessage.addListener((m) => {
+    if (m.type === "video-found") {
+      port.postMessage({ type: "video", url: m.url, kind: m.kind, title: document.title || "" });
+    } else if (m.type === "has-video") {
+      port.postMessage({ type: "has-video" });
     }
   });
 

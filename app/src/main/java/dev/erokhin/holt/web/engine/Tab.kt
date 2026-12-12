@@ -24,6 +24,13 @@ class Tab internal constructor(val id: Int, internal val session: GeckoSession) 
     var fullScreen by mutableStateOf(false)
         internal set
 
+    /** A video on this page that another player app can open (found by [PageHelper]). */
+    var video by mutableStateOf<FoundVideo?>(null)
+        internal set
+
+    /** This page has a video, even one only its own player can play (then an app may open the page). */
+    var hasVideo by mutableStateOf(false)
+        internal set
 
     // --- Saved session (see BrowserEngine.restoreTabs) ---
 
@@ -56,4 +63,13 @@ class Tab internal constructor(val id: Int, internal val session: GeckoSession) 
 
     /** A real page is open (not a blank or new tab). */
     val hasPage: Boolean get() = url.isNotBlank() && !url.startsWith("about:")
+}
+
+/**
+ * A video's own address, which another app can play. [kind]: "hls" (.m3u8), "dash" (.mpd) or
+ * "file" (.mp4 & co.). [page] is the page it was found on: some servers want it as the Referer.
+ */
+data class FoundVideo(val url: String, val kind: String, val title: String, val page: String) {
+    /** A playlist describes the whole stream (all qualities): better than a single file. */
+    val isPlaylist: Boolean get() = kind != "file"
 }

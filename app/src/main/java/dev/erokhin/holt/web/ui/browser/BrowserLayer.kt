@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -183,6 +184,13 @@ private fun TopBar(app: HoltApp) {
                 )
             }
         }
+        // The page plays a video another app can open: one press hands it over.
+        app.player.video?.let { video ->
+            BarButton(app, "video", Icons.Filled.PlayArrow, app.player.label(video), tint = C.Accent) {
+                app.nav.barFocus = false
+                app.player.play()
+            }
+        }
         TabsButton(app)
         Spacer(Modifier.width(10.dp))
         // Pinned add-ons (uBlock by default): icon, badge, click opens the add-on's popup.
@@ -307,6 +315,7 @@ private fun BarButton(
     icon: ImageVector,
     description: String,
     enabled: Boolean = true,
+    tint: Color? = null,
     action: () -> Unit,
 ) {
     BarFocusable(app, id, Modifier.size(32.dp), enabled = enabled, onClick = action) { focused ->
@@ -314,7 +323,7 @@ private fun BarButton(
             Icon(
                 icon,
                 contentDescription = description,
-                tint = if (focused) C.OnAccent else C.content(false, enabled).copy(alpha = 0.8f),
+                tint = if (focused) C.OnAccent else tint ?: C.content(false, enabled).copy(alpha = 0.8f),
                 modifier = Modifier.size(20.dp),
             )
         }

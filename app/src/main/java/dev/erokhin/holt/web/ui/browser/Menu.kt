@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -87,6 +88,13 @@ fun MenuDrawer(app: HoltApp) {
                 MenuAction("Zoom +", HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                // The page plays a video another app can open (VLC, MX Player, Kodi, …).
+                app.player.video?.let { video ->
+                    MenuRow(app.player.label(video), Icons.Filled.PlayArrow) {
+                        app.nav.overlay = Overlay.NONE
+                        app.player.play()
+                    }
+                }
                 MenuRow(if (app.browser.tabDesktop) "Request mobile site" else "Request desktop site", HoltIcons.Phone) { app.browser.toggleTabDesktop() }
                 MenuRow("Home", Icons.Filled.Home) { app.nav.show(Screen.HOME) }
                 MenuRow("Tabs (${app.browser.tabs.size})", HoltIcons.Tabs) { app.browser.showTabs() }

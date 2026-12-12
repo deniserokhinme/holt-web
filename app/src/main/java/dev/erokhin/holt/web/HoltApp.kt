@@ -13,6 +13,7 @@ import dev.erokhin.holt.web.engine.scrollPage
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
+import dev.erokhin.holt.web.state.ExternalPlayer
 import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
 import dev.erokhin.holt.web.state.Navigator
@@ -41,6 +42,7 @@ class HoltApp(context: Context) {
     val addons = AddonsController(engine, nav, toasts, prefs)
     private val helper = PageHelper(engine)
     val page = PageTools(engine, helper, nav, toasts, closePopup = addons::closePopup)
+    val player = ExternalPlayer(context, engine, helper, toasts)
     val settings = SettingsController(prefs, engine, toasts, context.filesDir)
     private val pictures = SharedPictures(context, browser, toasts)
     val keys = KeyBindings(prefs, toasts)

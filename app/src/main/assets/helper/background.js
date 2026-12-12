@@ -1,0 +1,75 @@
+// Holt Web helper, background: finds the video a page plays, so the app can hand it to another
+// player. Streaming players (hls.js, dash.js, …) give <video> a blob: address that no other app can
+// open, but they download a playlist (.m3u8 / .mpd) first, and that one can be opened.
+// What's found goes to the page's top frame (content.js), which tells the app.
+
+const PLAYLISTS = {
+  "application/vnd.apple.mpegurl": "hls",
+  "application/x-mpegurl": "hls",
+  "audio/mpegurl": "hls",
+  "audio/x-mpegurl": "hls",
+  "application/dash+xml": "dash",
+};
+
+// Sites whose video addresses only work inside their own player (pieces, signed per request).
+// (A YouTube page itself goes to an app that opens its address: the app decides, not this list.)
+const SKIP_HOSTS = /(^|\.)(googlevideo\.com|youtube\.com|ytimg\.com|doubleclick\.net)$/;
+
+function kindOf(url, type) {
+  type = (type || "").split(";")[0].trim().toLowerCase();
+  if (PLAYLISTS[type]) return PLAYLISTS[type];
+  const path = url.split(/[?#]/)[0].toLowerCase();
+  if (path.endsWith(".m3u8")) return "hls";
+  if (path.endsWith(".mpd")) return "dash";
+  if (type.startsWith("video/") || /\.(mp4|m4v|webm|mkv|mov)$/.test(path)) return "file";
+  return null;
+}
+
+function usable(url) {
+  if (!/^https?:/i.test(url)) return false;
+  try { return !SKIP_HOSTS.test(new URL(url).hostname); } catch (e) { return false; }
+}
+
+// A YouTube video embedded in another site: its own page address, which an app may open
+// (the app checks that: see ExternalPlayer).
+function youtubeId(url) {
+  const m = url.match(/^https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+function send(tabId, url, kind) {
+  browser.tabs.sendMessage(tabId, { type: "video-found", url, kind }, { frameId: 0 }).catch(() => {});
+}
+
+function report(tabId, url, kind) {
+  if (tabId < 0 || !kind || !usable(url)) return;
+  send(tabId, url, kind);
+}
+
+browser.webRequest.onHeadersReceived.addListener(
+  (d) => {
+    if (d.statusCode >= 400) return;
+    if (d.type === "sub_frame") {
+      const id = youtubeId(d.url);
+      if (id && d.tabId >= 0) send(d.tabId, "https://www.youtube.com/watch?v=" + id, "link");
+      return;
+    }
+    const header = (d.responseHeaders || []).find((h) => h.name.toLowerCase() === "content-type");
+    report(d.tabId, d.url, kindOf(d.url, header && header.value));
+  },
+  { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "other", "sub_frame"] },
+  ["responseHeaders"],
+);
+
+browser.runtime.onMessage.addListener((m, sender) => {
+  const tabId = sender.tab ? sender.tab.id : -1;
+  if (tabId < 0) return;
+  if (m.type === "video-element") {
+    // A <video> in any frame: the page has a video (an app may open the page); its address, if real.
+    browser.tabs.sendMessage(tabId, { type: "has-video" }, { frameId: 0 }).catch(() => {});
+    if (m.url) report(tabId, m.url, kindOf(m.url, "") || "file");
+  } else if (m.type === "pause-all") {
+    // The video goes to another player: stop it here, in every frame.
+    browser.tabs.sendMessage(tabId, { type: "pause" }).catch(() => {});
+  }
+});
