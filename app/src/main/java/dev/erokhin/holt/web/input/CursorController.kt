@@ -18,7 +18,6 @@ import dev.erokhin.holt.web.engine.scrollBy
 import dev.erokhin.holt.web.engine.wheel
 import dev.erokhin.holt.web.engine.wheelEvent
 import kotlin.math.abs
-import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
@@ -82,12 +81,8 @@ class CursorController(
         private set
     private var lastTopPress = 0L
 
-    // Phone remote long press (swipe mode): two instant OK taps about a second apart.
-    private var okDown = 0L
-    private var lastInstantOk = 0L
-    private var instantX = 0f
-    private var instantY = 0f
-    private var phoneLongPress = false
+    /** Phone remote long press (swipe mode): two instant OK taps about a second apart. */
+    private val phoneLongPress = PhoneLongPress()
 
     /** When ▲ went down at the top edge (0 = not), to tell a tap from a hold. */
     private var topTap = 0L
@@ -107,62 +102,9 @@ class CursorController(
     private var dirY = 0
     private var holdStart = 0L
 
-    /**
-     * Tap streaks, one per axis (a diagonal swipe on a phone remote comes as ▶▼▶▼…).
-     * A streak turns the taps into a speed; the cursor moves at it until the next tap is due.
-     */
-    private class Axis {
-        var sign = 0
-        var lastTap = 0L
-        var streak = 0
-        /** px/s, with its sign. */
-        var speed = 0f
-        /** Until when [speed] holds; then it eases off. */
-        var until = 0L
-        /** Average gap between the streak's taps (ms). */
-        var interval = 0f
-
-        fun streaking(s: Int, now: Long) = s == sign && now - lastTap < STREAK_MS
-
-        /** A tap towards [s]; returns true if it continues a streak. */
-        fun tap(s: Int, now: Long, factor: Float): Boolean {
-            val going = streaking(s, now)
-            // Phone remotes don't tap evenly (250–350 ms, now and then 40–120 ms): the speed
-            // follows an average, not the last gap, or it jerks.
-            val gap = (now - lastTap).coerceIn(MIN_INTERVAL_MS, STREAK_MS).toFloat()
-            sign = s
-            lastTap = now
-            if (!going) {
-                streak = 0
-                speed = 0f
-                return false
-            }
-            interval = if (streak == 0) gap else interval * 0.6f + gap * 0.4f
-            streak++
-            val step = STREAK_STEPS[min(streak, STREAK_STEPS.size - 1)] * factor
-            speed = s * step * 1000f / interval
-            until = now + (interval * 1.3f).toLong()
-            return true
-        }
-
-        /** Distance for this frame. */
-        fun advance(now: Long, dt: Float): Float {
-            if (speed == 0f) return 0f
-            if (now > until) {
-                speed *= exp(-dt / EASE_S)
-                if (abs(speed) < 30f) speed = 0f
-            }
-            return speed * dt
-        }
-
-        fun stop() {
-            speed = 0f
-            streak = 0
-        }
-    }
-
-    private val axisX = Axis()
-    private val axisY = Axis()
+    /** Tap streaks, one per axis (see [TapStreak]). */
+    private val axisX = TapStreak()
+    private val axisY = TapStreak()
     private var lastFrameNanos = 0L
     private var running = false
     private var initialized = false
@@ -247,10 +189,7 @@ class CursorController(
                     if (event.repeatCount == 0) {
                         pressed = true
                         if (touch != null) pressEnd() // a phone long press still being held
-                        okDown = event.eventTime
-                        phoneLongPress = lastInstantOk != 0L &&
-                            event.eventTime - lastInstantOk in PHONE_LONG_PRESS_MS &&
-                            abs(x - instantX) < 2f && abs(y - instantY) < 2f
+                        phoneLongPress.down(event.eventTime, x, y)
                         pressStart()
                     }
                 } else {
@@ -258,10 +197,7 @@ class CursorController(
                     // Phone remotes in swipe mode send a long press as two instant OK taps
                     // a second apart (one when the finger goes down, one when it's recognised):
                     // on the second one, the finger stays down long enough to be a long press.
-                    val instant = event.eventTime - okDown < INSTANT_MS
-                    if (instant && phoneLongPress) {
-                        phoneLongPress = false
-                        lastInstantOk = 0L
+                    if (phoneLongPress.up(event.eventTime, x, y)) {
                         val t = touch
                         engine.view.postDelayed({
                             if (touch !== t) return@postDelayed
@@ -272,9 +208,6 @@ class CursorController(
                             }
                         }, LONG_PRESS_MS + 250)
                     } else {
-                        lastInstantOk = if (instant) event.eventTime else 0L
-                        instantX = x
-                        instantY = y
                         pressEnd()
                     }
                 }
@@ -557,12 +490,6 @@ class CursorController(
         /** How far from the page's edge the wheel scrolls when the cursor is at the edge. */
         const val EDGE_INSET_DP = 24f
 
-        /** An OK press shorter than this is "instant" (down and up sent together, as phone remotes do). */
-        const val INSTANT_MS = 30L
-
-        /** Gap between a phone remote's two instant OK taps that make a long press (swipe mode). */
-        val PHONE_LONG_PRESS_MS = 850L..1200L
-
         /** ▲ held this long in the top bar starts scrolling the page smoothly. */
         const val BAR_HOLD_MS = 300L
 
@@ -571,18 +498,5 @@ class CursorController(
 
         /** Where the cursor appears under the top bar when coming down from it. */
         const val BELOW_BAR_DP = 16f
-
-        /**
-         * Presses on one axis closer than this are a streak. Phone remotes send ~4 a second,
-         * and a diagonal swipe alternates the axes, so each axis sees about half of them.
-         */
-        const val STREAK_MS = 650L
-        const val MIN_INTERVAL_MS = 150L
-
-        /** Distance (px) per press for the 1st, 2nd, … press of a streak; the last one repeats. */
-        val STREAK_STEPS = floatArrayOf(8f, 20f, 44f, 80f, 120f, 170f, 220f, 260f)
-
-        /** How fast the speed fades once the taps stop (time constant, s). */
-        const val EASE_S = 0.06f
     }
 }

@@ -10,7 +10,7 @@ Each document lives next to the code it describes.
 - [Phone, copy & paste](src/main/assets/helper/README.md) — links and photos from a phone via Holt Drop, copying and pasting text, and the built-in extension behind it.
 
 ### Making it
-- [Build](#build) · [Ready-made APKs and releases](../.github/workflows/README.md) · [Licenses](#licenses) — on this page and next to the workflows.
+- [Build](#build) · [Tests](#tests) · [Ready-made APKs and releases](../.github/workflows/README.md) · [Licenses](#licenses) — on this page and next to the workflows.
 - [Code structure](src/main/java/dev/erokhin/holt/web/README.md) — the layers and what each part does.
 
 ## Build
@@ -43,6 +43,24 @@ adb connect $T
 adb -s $T shell getprop ro.product.cpu.abi   # arm64-v8a or armeabi-v7a
 adb -s $T install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ```
+
+## Tests
+Unit tests live next to the code they check, in a `tests/` folder: `input/tests/`, `state/tests/`,
+`data/tests/`, `util/tests/`. They run on the computer, without a TV:
+```bash
+./gradlew testDebugUnitTest
+```
+The report: `app/build/reports/tests/testDebugUnitTest/index.html`. GitHub Actions runs them before
+every build, and a failing test stops the build and the release.
+
+- Plain JUnit for logic without Android (the cursor's tap streaks, the phone's long press, versions).
+- [Robolectric](https://robolectric.org) for code that needs Android: settings, button assignments,
+  the history database, addresses.
+
+How it's wired ([`build.gradle.kts`](build.gradle.kts)): the test source set reads `src/main/java`
+but compiles only the `tests/` folders, and the app's own build leaves them out, so they never reach
+the APK. Android Studio sees them as app code: JUnit and Robolectric are `compileOnly` for it, and
+tests are run with Gradle (the command above, or the Gradle panel) rather than the gutter icons.
 
 ## Licenses
 [MIT](../LICENSE). The GeckoView engine it's built on is Mozilla's, under the [MPL 2.0](https://www.mozilla.org/MPL/2.0/).

@@ -29,6 +29,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Unit tests (the tests/ folders next to the code): a failing test stops the build and the release.
+      - name: Unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: Test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+
       # Optional release key. Without these secrets the APK is signed with a debug key
       # that changes on every run, so each build has to be installed fresh.
       - name: Release key

@@ -328,8 +328,8 @@ class Updater(
          * The APK for this device: the one for its processor (holt-web-1.1.0-arm64-v8a.apk),
          * otherwise one built for every processor (holt-web-1.0.0.apk).
          */
-        fun <T> pickApk(apks: List<T>, name: (T) -> String): T? =
-            Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi -> apks.firstOrNull { name(it).endsWith("-$abi.apk") } }
+        fun <T> pickApk(apks: List<T>, abis: List<String> = Build.SUPPORTED_ABIS.toList(), name: (T) -> String): T? =
+            abis.firstNotNullOfOrNull { abi -> apks.firstOrNull { name(it).endsWith("-$abi.apk") } }
                 ?: apks.firstOrNull { apk -> ABIS.none { name(apk).endsWith("-$it.apk") } }
 
         /** 1.10.0 is newer than 1.9.2; "v" and anything after "-" don't count. */
@@ -346,7 +346,7 @@ class Updater(
         }
 
         /** GitHub's release notes without the Markdown and the "Full Changelog" link. */
-        private fun cleanNotes(body: String): String =
+        internal fun cleanNotes(body: String): String =
             body.lines()
                 .map { it.trim() }
                 .filterNot { it.startsWith("**Full Changelog**") || it.startsWith("<!--") }
