@@ -81,6 +81,10 @@ class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 1)
     fun clearHistory(since: Long = 0L): Int =
         writableDatabase.delete("history", "time >= ?", arrayOf(since.toString()))
 
+    /** Deletes the visits older than [before] (auto clear). Returns how many there were. */
+    fun clearHistoryBefore(before: Long): Int =
+        writableDatabase.delete("history", "time < ?", arrayOf(before.toString()))
+
     /** How many visits there are since [since]. */
     fun countHistory(since: Long): Int =
         DatabaseUtils.queryNumEntries(readableDatabase, "history", "time >= ?", arrayOf(since.toString())).toInt()

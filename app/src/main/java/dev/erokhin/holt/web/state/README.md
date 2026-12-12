@@ -31,6 +31,8 @@ likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
 - The full history by day, with search and filters; delete entries, clear history, clear cookies
   per site or all.
 - Saving history can be turned off (Settings → Sites & data), which also clears what's there.
+- Clear automatically (Settings → Sites & data, or the Clear history window): when Holt Web
+  closes, or visits older than a day, 7 or 30 days. Hidden while history isn't saved.
 
 ## On start
 The home screen, or the last session with all its tabs and their back / forward history

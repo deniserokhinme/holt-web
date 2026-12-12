@@ -59,6 +59,8 @@ class HoltApp(context: Context) {
         engine.setDefaultDesktop(prefs.desktopMode)
         engine.events = EngineEvents()
         library.keepHistory = { settings.saveHistory }
+        library.autoClearRule = { settings.autoClear }
+        library.autoClear(sessionEnd = true)
         helper.listener = page.helperListener
         cursor.popupTarget = {
             val view = addons.popupView
@@ -102,7 +104,10 @@ class HoltApp(context: Context) {
     /** The app goes to the background: keep the open tabs for the next start. */
     fun saveSession() = session.saveNow()
 
-    fun close() = engine.close()
+    fun close() {
+        library.autoClear(sessionEnd = true)
+        engine.close()
+    }
 
     /** Another app asked us to open something (Holt Drop: a link or a photo). */
     fun openFromOutside(uri: Uri, type: String?) {

@@ -70,6 +70,15 @@ class SettingsController(
         saveHistory = save
     }
 
+    /** History older than this is deleted by itself. */
+    var autoClear by mutableStateOf(AutoClear.of(prefs.autoClearHistory))
+        private set
+
+    fun changeAutoClear(rule: AutoClear) {
+        prefs.autoClearHistory = rule.name
+        autoClear = rule
+    }
+
     /** On start: the last session's tabs, or the home screen. */
     var restoreSession by mutableStateOf(prefs.restoreSession)
         private set

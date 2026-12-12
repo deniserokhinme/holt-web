@@ -76,6 +76,16 @@ class StoreTest {
     }
 
     @Test
+    fun autoClearDeletesOnlyOlderVisits() {
+        store.addVisit("https://a.com", "A")
+        store.addVisit("https://b.com", "B")
+        assertEquals(0, store.clearHistoryBefore(0))
+        assertEquals(2, store.countHistory(0))
+        assertEquals(2, store.clearHistoryBefore(System.currentTimeMillis() + 60_000))
+        assertTrue(urls().isEmpty())
+    }
+
+    @Test
     fun deletingOneVisit() {
         store.addVisit("https://a.com", "A")
         store.addVisit("https://b.com", "B")
