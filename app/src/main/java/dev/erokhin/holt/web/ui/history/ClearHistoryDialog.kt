@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.state.AutoClear
 import dev.erokhin.holt.web.state.HistorySpan
 import dev.erokhin.holt.web.ui.components.FocusBox
 import dev.erokhin.holt.web.ui.components.FocusSoon
@@ -60,6 +61,42 @@ fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
         modifier = Modifier.focusRequester(self),
         icon = if (icon) Icons.Filled.Delete else null,
     )
+}
+
+/**
+ * Clear automatically: Never / when Holt Web closes / older than a day, 7 or 30 days, two per
+ * row. Picking an age rule deletes what's already older at once.
+ */
+@Composable
+fun AutoClearChoice(app: HoltApp) {
+    fun pick(rule: AutoClear) {
+        if (rule == app.settings.autoClear) return
+        app.settings.changeAutoClear(rule)
+        val deleted = app.library.autoClear()
+        app.toasts.show(
+            when {
+                rule == AutoClear.OFF -> "History is kept until you clear it"
+                rule == AutoClear.ON_CLOSE -> "History will be deleted when Holt Web closes"
+                deleted > 0 -> "${pages(deleted)} ${rule.label.lowercase()} deleted; this now happens by itself"
+                else -> "History ${rule.label.lowercase()} will be deleted by itself"
+            },
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        AutoClear.entries.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { rule ->
+                    OptionRow(
+                        rule.label,
+                        if (rule == AutoClear.OFF) "keep it" else null,
+                        selected = rule == app.settings.autoClear,
+                        modifier = Modifier.weight(1f),
+                    ) { pick(rule) }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 /**
@@ -112,6 +149,11 @@ fun ClearHistoryDialog(app: HoltApp) {
                     selected = s == span,
                     modifier = if (s == span) Modifier.focusRequester(selectedRow) else Modifier,
                 ) { span = s }
+            }
+            if (app.settings.saveHistory) {
+                Spacer(Modifier.height(10.dp))
+                Text("Clear automatically", color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                AutoClearChoice(app)
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

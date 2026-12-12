@@ -28,9 +28,23 @@ enum class HistorySpan(val label: String) {
         MONTH -> now - 30 * DAY_MS
         ALL -> 0L
     }
+}
 
-    private companion object {
-        const val DAY_MS = 24 * 60 * 60 * 1000L
+private const val DAY_MS = 24 * 60 * 60 * 1000L
+
+/**
+ * Auto clear: history older than [days] goes by itself (Settings → Sites & data, Clear history).
+ * [ON_CLOSE] deletes all of it when Holt Web closes.
+ */
+enum class AutoClear(val label: String, val days: Int) {
+    OFF("Never", 0),
+    ON_CLOSE("When Holt Web closes", 0),
+    DAY("Older than a day", 1),
+    WEEK("Older than 7 days", 7),
+    MONTH("Older than 30 days", 30);
+
+    companion object {
+        fun of(name: String) = entries.firstOrNull { it.name == name } ?: OFF
     }
 }
 
@@ -44,6 +58,28 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
 
     /** Settings → Sites & data → Save history; when false, visits aren't written down. */
     var keepHistory: () -> Boolean = { true }
+
+    /** Settings → Sites & data → Clear automatically. */
+    var autoClearRule: () -> AutoClear = { AutoClear.OFF }
+
+    /** When [autoClear] last ran (ms); it runs at start, on a change, and then at most hourly. */
+    private var lastAutoClear = 0L
+
+    /**
+     * Deletes the visits older than the auto clear rule allows. Returns how many went.
+     * [sessionEnd]: Holt Web is closing, or starting after it was closed (a TV often kills it
+     * without a proper close), which is when [AutoClear.ON_CLOSE] clears everything.
+     */
+    fun autoClear(now: Long = System.currentTimeMillis(), sessionEnd: Boolean = false): Int {
+        lastAutoClear = now
+        val deleted = when (val rule = autoClearRule()) {
+            AutoClear.OFF -> return 0
+            AutoClear.ON_CLOSE -> if (sessionEnd) store.clearHistory() else return 0
+            else -> store.clearHistoryBefore(now - rule.days * DAY_MS)
+        }
+        if (deleted > 0) version++
+        return deleted
+    }
 
     fun history(query: String = "", since: Long = 0L): List<PageEntry> {
         version
@@ -107,6 +143,8 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
         // The title arrives later in recordTitle.
         store.addVisit(url, "")
         version++
+        // The TV may stay on for days: keep the rule going while browsing too.
+        if (System.currentTimeMillis() - lastAutoClear > 60 * 60 * 1000L) autoClear()
     }
 
     fun recordTitle(url: String, title: String) {
