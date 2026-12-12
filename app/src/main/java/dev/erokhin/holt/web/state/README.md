@@ -37,8 +37,8 @@ The home screen, or the last session with all its tabs and their back / forward 
 (Settings → Sites & data → When Holt Web starts).
 
 ## Add-ons
-Firefox add-ons from addons.mozilla.org (Settings → Add-ons → addons.mozilla.org). uBlock Origin is
-offered on first launch. Add-on buttons can be pinned to the top bar; their popups work with the cursor.
+Firefox add-ons from addons.mozilla.org (Settings → Add-ons → addons.mozilla.org). uBlock Origin and
+Show my Password (a local password manager) are offered on first launch. Add-on buttons can be pinned to the top bar; their popups work with the cursor.
 
 ## Settings
 - Search engine: 6 built in, or your own with `%s`.
@@ -49,7 +49,7 @@ offered on first launch. Add-on buttons can be pinned to the top bar; their popu
 - Site version, and Sites & data: history, cookies, what opens on start.
 
 ## Intro
-On first launch a few cards: the engine, Firefox add-ons (with uBlock Origin to install), Holt Drop,
+On first launch a few cards: the engine, Firefox add-ons (with uBlock Origin and Show my Password to install), Holt Drop,
 history, the remote and its buttons. They can be skipped, and shown again from Settings → About.
 
 ## Updates

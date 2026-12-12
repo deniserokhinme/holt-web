@@ -296,6 +296,20 @@ object HoltIcons {
         lineTo(15.5f, 9.5f)
     }
 
+    /** A key: passwords. */
+    val Key: ImageVector = stroke("key") {
+        moveTo(12f, 8f)
+        arcTo(4f, 4f, 0f, true, true, 4f, 8f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 8f)
+        close()
+        moveTo(10.8f, 10.8f)
+        lineTo(20f, 20f)
+        moveTo(16f, 16f)
+        lineTo(18f, 14f)
+        moveTo(18.5f, 18.5f)
+        lineTo(20.5f, 16.5f)
+    }
+
     val Couch: ImageVector = stroke("couch") {
         moveTo(4f, 18f)
         lineTo(4f, 12f)

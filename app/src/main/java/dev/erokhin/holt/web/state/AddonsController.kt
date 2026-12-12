@@ -109,6 +109,29 @@ class AddonsController(
         }
     }
 
+    /** Add-ons offered by Holt Web (welcome screen) that are being installed, by id. */
+    var installing by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    fun isInstalled(id: String) = extensions.any { it.id == id }
+
+    /** Installs an add-on offered by Holt Web and pins its button to the top bar. */
+    fun installOffered(id: String, url: String) {
+        if (id in installing) return
+        installing = installing + id
+        manager.install(url) { result ->
+            installing = installing - id
+            result.fold(
+                { ext ->
+                    if (ext.id !in pinned) togglePin(ext)
+                    toasts.show("Installed ${ext.metaData.name ?: "add-on"}")
+                },
+                { toasts.show("Couldn't install add-on: ${AddonManager.describe(it)}") },
+            )
+            refresh()
+        }
+    }
+
     fun setEnabled(ext: WebExtension, enabled: Boolean) = manager.setEnabled(ext, enabled) { refresh() }
 
     fun uninstall(ext: WebExtension) = manager.uninstall(ext) {
