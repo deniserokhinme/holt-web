@@ -335,6 +335,11 @@ private fun SitesSection(app: HoltApp) {
             }
         }
     }
+    // Nothing is saved, so there is nothing to clear by itself.
+    if (app.settings.saveHistory) {
+        Label("Clear automatically")
+        dev.erokhin.holt.web.ui.history.AutoClearChoice(app)
+    }
     Spacer(Modifier.height(6.dp))
     dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, "Clear history…")
 }

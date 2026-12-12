@@ -105,6 +105,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("save_history", true)
         set(v) = sp.edit().putBoolean("save_history", v).apply()
 
+    /** Auto clear: visits older than this are deleted (an AutoClear name; OFF keeps everything). */
+    var autoClearHistory: String
+        get() = sp.getString("auto_clear_history", "OFF") ?: "OFF"
+        set(v) = sp.edit().putString("auto_clear_history", v).apply()
+
     /** On start: bring back the last session's tabs (true) or show the home screen (false). */
     var restoreSession: Boolean
         get() = sp.getBoolean("restore_session", false)
