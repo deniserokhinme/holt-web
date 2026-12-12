@@ -90,6 +90,15 @@ class SettingsController(
         cursorSpeed = v
     }
 
+    var cursorSize by mutableFloatStateOf(prefs.cursorSize)
+        private set
+
+    fun changeCursorSize(size: Float) {
+        val v = (Math.round(size * 10f) / 10f).coerceIn(CURSOR_SIZE_MIN, CURSOR_SIZE_MAX)
+        prefs.cursorSize = v
+        cursorSize = v
+    }
+
     // --- Appearance ---
 
     /** Applies the saved theme, accent and font (call once at start). */
@@ -168,5 +177,10 @@ class SettingsController(
     fun changeChristmas(on: Boolean) {
         prefs.christmas = on
         christmas = on
+    }
+
+    companion object {
+        const val CURSOR_SIZE_MIN = 0.6f
+        const val CURSOR_SIZE_MAX = 2.5f
     }
 }

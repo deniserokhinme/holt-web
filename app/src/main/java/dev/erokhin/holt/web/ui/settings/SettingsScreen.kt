@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.data.SearchEngines
+import dev.erokhin.holt.web.state.SettingsController
+import dev.erokhin.holt.web.ui.browser.CursorPreview
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
@@ -237,9 +239,14 @@ private fun SearchSection(app: HoltApp) {
 
 @Composable
 private fun CursorSection(app: HoltApp) {
-    Heading("Cursor", "How fast the cursor speeds up while you hold an arrow. A short press always moves it 8 pixels.")
+    Heading("Cursor", "How fast the cursor speeds up while you hold an arrow (a short press always moves it 8 pixels), and how big it is.")
     Label("Speed")
-    SpeedSlider(app.settings.cursorSpeed) { app.settings.changeCursorSpeed(it) }
+    ValueSlider(app.settings.cursorSpeed, 0.3f, 3f, "Slow", "Fast") { app.settings.changeCursorSpeed(it) }
+    Label("Size")
+    ValueSlider(
+        app.settings.cursorSize, SettingsController.CURSOR_SIZE_MIN, SettingsController.CURSOR_SIZE_MAX, "Small", "Large",
+        preview = { CursorPreview(it) },
+    ) { app.settings.changeCursorSize(it) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -254,13 +261,19 @@ private fun CursorSection(app: HoltApp) {
     }
 }
 
-/** A slider for the remote: focus it, then ◀ ▶ change the value. */
+/** A slider for the remote: focus it, then ◀ ▶ change the value in steps of 0.1. */
 @Composable
-private fun SpeedSlider(value: Float, onChange: (Float) -> Unit) {
+private fun ValueSlider(
+    value: Float,
+    min: Float,
+    max: Float,
+    lowLabel: String,
+    highLabel: String,
+    preview: (@Composable (Float) -> Unit)? = null,
+    onChange: (Float) -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val min = 0.3f
-    val max = 3f
     val fraction = ((value - min) / (max - min)).coerceIn(0f, 1f)
     Column(
         Modifier
@@ -281,11 +294,15 @@ private fun SpeedSlider(value: Float, onChange: (Float) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Slow", color = C.Muted, fontSize = 10.sp)
+            Text(lowLabel, color = C.Muted, fontSize = 10.sp)
             Spacer(Modifier.weight(1f))
+            if (preview != null) {
+                preview(value)
+                Spacer(Modifier.width(10.dp))
+            }
             Text("×" + String.format(java.util.Locale.ENGLISH, "%.1f", value), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Text("Fast", color = C.Muted, fontSize = 10.sp)
+            Text(highLabel, color = C.Muted, fontSize = 10.sp)
         }
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
             Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(50)).background(C.Accent))

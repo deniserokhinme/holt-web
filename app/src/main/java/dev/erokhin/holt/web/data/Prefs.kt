@@ -40,6 +40,11 @@ class Prefs(context: Context) {
         get() = sp.getFloat("cursor_speed_f", 1f)
         set(v) = sp.edit().putFloat("cursor_speed_f", v).apply()
 
+    /** Cursor size multiplier, 0.6 … 2.5. */
+    var cursorSize: Float
+        get() = sp.getFloat("cursor_size", 1f)
+        set(v) = sp.edit().putFloat("cursor_size", v).apply()
+
     var themeId: String
         get() = sp.getString("theme", "holt") ?: "holt"
         set(v) = sp.edit().putString("theme", v).apply()

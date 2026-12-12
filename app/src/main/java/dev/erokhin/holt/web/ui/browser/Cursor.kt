@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -50,15 +51,9 @@ fun CursorLayer(app: HoltApp) {
 
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val radius = with(density) { (if (cursor.pressed) 13.dp else 10.dp).toPx() }
-        val ringColor = if (cursor.pressed) C.Accent else Color.White
+        val scale = app.settings.cursorSize
         Canvas(Modifier.fillMaxSize().alpha(alpha)) {
-            val c = Offset(cursor.x, cursor.y)
-            drawCircle(Color.Black.copy(alpha = 0.55f), radius + 2.5f, c, style = Stroke(width = 3f))
-            drawCircle(ringColor.copy(alpha = 0.35f), radius, c)
-            drawCircle(ringColor, radius, c, style = Stroke(width = with(density) { 1.5.dp.toPx() }))
-            drawCircle(Color.White, with(density) { 1.5.dp.toPx() }, c)
-            if (cursor.pressed) drawCircle(C.Accent.copy(alpha = 0.22f), radius + with(density) { 4.dp.toPx() }, c)
+            drawCursor(Offset(cursor.x, cursor.y), scale, cursor.pressed)
         }
 
         // Settings → Remote buttons → Screen edges: near an edge that does something, a handle
@@ -103,6 +98,23 @@ fun CursorLayer(app: HoltApp) {
             }
         }
     }
+}
+
+/** The cursor at [c], [scale] times its normal size (Settings → Cursor → Size). */
+private fun DrawScope.drawCursor(c: Offset, scale: Float, pressed: Boolean) {
+    val radius = (if (pressed) 13.dp else 10.dp).toPx() * scale
+    val ringColor = if (pressed) C.Accent else Color.White
+    drawCircle(Color.Black.copy(alpha = 0.55f), radius + 2.5f * scale, c, style = Stroke(width = 3f * scale))
+    drawCircle(ringColor.copy(alpha = 0.35f), radius, c)
+    drawCircle(ringColor, radius, c, style = Stroke(width = 1.5.dp.toPx() * scale))
+    drawCircle(Color.White, 1.5.dp.toPx() * scale, c)
+    if (pressed) drawCircle(C.Accent.copy(alpha = 0.22f), radius + 4.dp.toPx() * scale, c)
+}
+
+/** The cursor at a given size, for the setting that changes it. */
+@Composable
+fun CursorPreview(scale: Float) {
+    Canvas(Modifier.size(56.dp)) { drawCursor(center, scale, pressed = false) }
 }
 
 /** The strip on an edge of the screen that does something when the cursor pushes against it. */
