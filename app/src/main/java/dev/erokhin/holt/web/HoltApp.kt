@@ -64,6 +64,8 @@ class HoltApp(context: Context) {
             val view = addons.popupView
             if (view != null && addons.popup != null) view to addons.popupRect else null
         }
+        cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
+        cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
     }
 
     /**

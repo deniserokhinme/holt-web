@@ -141,7 +141,7 @@ class CursorController(
                 direction(down, event.repeatCount, 1, 0)
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
-                if (down && event.repeatCount == 0 && !scrollMode && !selecting && y <= pageRect.top + 2f) {
+                if (down && event.repeatCount == 0 && !scrollMode && !selecting && !inPopup && y <= pageRect.top + 2f) {
                     val now = SystemClock.uptimeMillis()
                     val atTop = engine.current.scrollY <= 0
                     // At the top of the page (or ▲ twice quickly) the top bar takes over.
@@ -334,12 +334,26 @@ class CursorController(
         }
     }
 
-    /** The cursor pushes against the top or bottom of the page: scroll it. */
+    /** The cursor pushes against the top or bottom of the page (or of an add-on popup): scroll it. */
     private fun edgeScroll(step: Float, dy: Int = dirY) {
         if (dy > 0 && y >= screen.bottom - 2f) wheel(0f, step * 1.2f)
         // Up against the top: into the top bar (where ▲ goes on scrolling the page); only
-        // without one (full screen, selecting text) the page scrolls from here.
-        if (dy < 0 && y <= pageRect.top + 2f && !intoBar()) wheel(0f, -step * 1.2f)
+        // without one (full screen, selecting text) the page scrolls from here. A popup covers
+        // the top bar, so there the popup scrolls.
+        if (dy < 0 && y <= top() + 2f && (inPopup || !intoBar())) wheel(0f, -step * 1.2f)
+    }
+
+    /** An add-on popup is open: the cursor stays inside it. */
+    private val inPopup: Boolean get() = popupTarget?.invoke() != null
+
+    /** The highest the cursor goes: the top of the page, or of an open popup. */
+    private fun top(): Float {
+        val popup = popupArea?.invoke()
+        return when {
+            popup != null && popup.height > 0f -> popup.top
+            pageRect.height > 0f -> pageRect.top
+            else -> screen.top
+        }
     }
 
     /**
@@ -378,8 +392,7 @@ class CursorController(
         if (screen.width <= 0f) return
         x = min(max(x, screen.left), screen.right - 1f)
         // The cursor stays on the page; the top bar is reached with ▲ at the top (D-pad focus there).
-        val top = if (pageRect.height > 0f) pageRect.top else screen.top
-        y = min(max(y, top), screen.bottom - 1f)
+        y = min(max(y, top()), screen.bottom - 1f)
     }
 
     /** Presses, hover and the wheel for the web view under the cursor. */
@@ -390,6 +403,16 @@ class CursorController(
         get() = pointer.popupTarget
         set(value) {
             pointer.popupTarget = value
+        }
+
+    /** The part of the screen an open popup shows (its view may be taller and scroll in it). */
+    var popupArea: (() -> Rect?)? = null
+
+    /** Scrolls an open popup as a whole; returns how far it moved. */
+    var popupScroller: ((Float) -> Float)?
+        get() = pointer.popupScroller
+        set(value) {
+            pointer.popupScroller = value
         }
 
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
