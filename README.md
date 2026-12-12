@@ -6,7 +6,8 @@
   <a href="https://github.com/deniserokhinme/holt-web/releases/latest"><b>Download</b></a> ·
   <a href="app/README.md"><b>Documentation</b></a> ·
   <a href="app/src/main/java/dev/erokhin/holt/web/input/README.md">Remote buttons</a> ·
-  <a href="app/README.md#build">Build</a>
+  <a href="app/README.md#build">Build</a> ·
+  <a href="#donations">Donations</a>
 </p>
 
 # Holt Web — a TV browser on Firefox's engine
@@ -90,6 +91,10 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
 The APK is large (~100 MB): it contains the whole Firefox engine.
 
 To build it yourself, see [Build](app/README.md#build).
+
+## Donations
+I don't ask for any money: I made Holt Web for myself in the first place, and it stays free.
+If you'd like to donate anyway, please give the money to your local animal shelter instead.
 
 ## License
 [MIT](LICENSE). The GeckoView engine is Mozilla's, under the [MPL 2.0](https://www.mozilla.org/MPL/2.0/).
