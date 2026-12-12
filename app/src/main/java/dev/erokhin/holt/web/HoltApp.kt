@@ -152,6 +152,7 @@ class HoltApp(context: Context) {
             nav.showImagePicker -> nav.showImagePicker = false
             nav.qr != null -> nav.qr = null
             nav.license != null -> nav.license = null
+            nav.clearHistory -> nav.clearHistory = false
             cursor.selecting -> cursor.cancelSelection()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()

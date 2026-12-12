@@ -316,12 +316,7 @@ private fun SitesSection(app: HoltApp) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    var confirm by remember { mutableStateOf(false) }
-    PillButton(
-        if (confirm) "Press again to delete all history" else "Clear history",
-        onClick = { if (confirm) { app.library.clearHistory(); confirm = false } else confirm = true },
-        primary = confirm,
-    )
+    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, "Clear history…")
 }
 
 @Composable

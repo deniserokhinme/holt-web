@@ -2,6 +2,7 @@ package dev.erokhin.holt.web.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
@@ -76,9 +77,13 @@ class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 1)
         writableDatabase.delete("history", "url = ? AND time = ?", arrayOf(entry.url, entry.time.toString()))
     }
 
-    fun clearHistory() {
-        writableDatabase.delete("history", null, null)
-    }
+    /** Deletes the visits since [since] (0: all of them). Returns how many there were. */
+    fun clearHistory(since: Long = 0L): Int =
+        writableDatabase.delete("history", "time >= ?", arrayOf(since.toString()))
+
+    /** How many visits there are since [since]. */
+    fun countHistory(since: Long): Int =
+        DatabaseUtils.queryNumEntries(readableDatabase, "history", "time >= ?", arrayOf(since.toString())).toInt()
 
     fun likes(query: String = ""): List<PageEntry> {
         val q = "%${query.trim()}%"

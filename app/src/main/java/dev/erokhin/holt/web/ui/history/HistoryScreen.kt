@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
@@ -59,7 +58,6 @@ private sealed interface HistoryItem {
 fun HistoryScreen(app: HoltApp) {
     var query by remember { mutableStateOf("") }
     var range by remember { mutableStateOf(if (app.nav.historyLikesOnly) Range.LIKES else Range.ALL) }
-    var confirmClear by remember { mutableStateOf(false) }
     var confirmCookies by remember { mutableStateOf(false) }
     val version = app.library.version
     val firstRow = remember { FocusRequester() }
@@ -85,7 +83,7 @@ fun HistoryScreen(app: HoltApp) {
             Range.entries.forEach { r ->
                 val active = r == range
                 FocusBox(
-                    onClick = { range = r; confirmClear = false },
+                    onClick = { range = r },
                     shape = RoundedCornerShape(50),
                     color = if (active) C.Text else C.Surface2,
                     focusedColor = if (active) C.Text else C.Surface3,
@@ -114,18 +112,7 @@ fun HistoryScreen(app: HoltApp) {
                 primary = confirmCookies,
             )
             Spacer(Modifier.width(6.dp))
-            PillButton(
-                if (confirmClear) "Press again to clear all history" else "Clear history…",
-                onClick = {
-                    if (confirmClear) {
-                        app.library.clearHistory(); confirmClear = false
-                    } else {
-                        confirmClear = true
-                    }
-                },
-                icon = Icons.Filled.Delete,
-                primary = confirmClear,
-            )
+            ClearHistoryButton(app, "Clear history…", icon = true)
         }
 
         if (items.isEmpty()) {

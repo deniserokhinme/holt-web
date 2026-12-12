@@ -44,6 +44,9 @@ class Navigator(private val hasPage: () -> Boolean) {
     /** The license open over About (an id from the list there), or null. */
     var license by mutableStateOf<String?>(null)
 
+    /** The Clear history window: how far back (from History and Settings → Sites & data). */
+    var clearHistory by mutableStateOf(false)
+
     /** The intro cards, opened again from Settings → About (the first launch shows them anyway). */
     var tour by mutableStateOf(false)
 
@@ -58,6 +61,7 @@ class Navigator(private val hasPage: () -> Boolean) {
         }
         overlay = Overlay.NONE
         barFocus = false
+        clearHistory = false
         screen = next
     }
 
@@ -73,6 +77,7 @@ class Navigator(private val hasPage: () -> Boolean) {
 
     /** Back from the history and settings screens. */
     fun leaveSecondary() {
+        clearHistory = false
         screen = if (returnTo == Screen.BROWSER && !hasPage()) Screen.HOME else returnTo
     }
 
