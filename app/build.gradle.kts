@@ -70,10 +70,15 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Robolectric loads its native runtime with System.load: allow it (newer JDKs warn otherwise).
+        unitTests.all { it.jvmArgs("--enable-native-access=ALL-UNNAMED") }
     }
 
     packaging {
         jniLibs.useLegacyPackaging = true
+        // The native libraries all come ready-made (GeckoView, androidx) with their debug symbols
+        // already stripped; there's nothing to strip, so don't try (it only warned and gave up).
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 
     // One APK per processor: the engine for all of them in one file is ~260 MB, for one ~100 MB.
