@@ -9,8 +9,29 @@ import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
 
 /** Settings → Remote buttons: which button does what, and assigning a new one. */
-class KeyBindings(prefs: Prefs, private val toasts: Toaster) {
+class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
     val map = KeyMap(prefs)
+
+    /** ◀ pushed against the left edge of the screen (null = nothing). */
+    var leftEdge: RemoteAction?
+        get() = left
+        set(v) {
+            left = v
+            prefs.leftEdge = v?.name.orEmpty()
+        }
+
+    /** ▶ pushed against the right edge of the screen (null = nothing). */
+    var rightEdge: RemoteAction?
+        get() = right
+        set(v) {
+            right = v
+            prefs.rightEdge = v?.name.orEmpty()
+        }
+
+    private var left by mutableStateOf(edgeAction(prefs.leftEdge))
+    private var right by mutableStateOf(edgeAction(prefs.rightEdge))
+
+    private fun edgeAction(name: String) = RemoteAction.entries.firstOrNull { it.name == name }
 
     /** Bumped on changes, so the settings list redraws. */
     var version by mutableIntStateOf(0)

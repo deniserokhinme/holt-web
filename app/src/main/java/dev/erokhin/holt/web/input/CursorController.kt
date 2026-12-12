@@ -49,8 +49,11 @@ class CursorController(
          */
         fun onLongPressReleased(): Boolean = false
 
-        /** The cursor is at the right edge and ▶ was pressed again. */
-        fun onRightEdgePush()
+        /** The cursor is at the right edge and ▶ was pressed again. Returns true if that did something. */
+        fun onRightEdgePush(): Boolean = false
+
+        /** The cursor is at the left edge and ◀ was pressed again. Returns true if that did something. */
+        fun onLeftEdgePush(): Boolean = false
 
         /** ▲ at the top of the page: go to the top bar. False if there's none (full screen). */
         fun onTopEdgePush(): Boolean = false
@@ -188,14 +191,13 @@ class CursorController(
             barHold = false
         }
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> direction(down, event.repeatCount, -1, 0)
+            // ◀ / ▶ again at the screen's edge: Settings → Remote buttons → Screen edges.
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                if (edgePush(down, event.repeatCount, x <= screen.left + 1f, -1) && callbacks.onLeftEdgePush()) return true
+                direction(down, event.repeatCount, -1, 0)
+            }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (down && event.repeatCount == 0 && !scrollMode && x >= screen.right - 2f &&
-                    !axisX.streaking(1, SystemClock.uptimeMillis())
-                ) {
-                    callbacks.onRightEdgePush()
-                    return true
-                }
+                if (edgePush(down, event.repeatCount, x >= screen.right - 2f, 1) && callbacks.onRightEdgePush()) return true
                 direction(down, event.repeatCount, 1, 0)
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -408,6 +410,14 @@ class CursorController(
         // without one (full screen, selecting text) the page scrolls from here.
         if (dy < 0 && y <= pageRect.top + 2f && !intoBar()) wheel(0f, -step * 1.2f)
     }
+
+    /**
+     * A fresh ◀ / ▶ press with the cursor already at that edge of the screen. Not while a phone
+     * swipe is still gliding the cursor there, nor while scrolling or selecting text.
+     */
+    private fun edgePush(down: Boolean, repeat: Int, atEdge: Boolean, dx: Int): Boolean =
+        down && repeat == 0 && atEdge && !scrollMode && !selecting &&
+            !axisX.streaking(dx, SystemClock.uptimeMillis())
 
     /** The cursor ran into the top of the page: the top bar takes over, and a held ▲ scrolls on. */
     private fun intoBar(): Boolean {

@@ -49,6 +49,15 @@ class Prefs(context: Context) {
         get() = sp.getString("key_bindings", null)
         set(v) = sp.edit().putString("key_bindings", v).apply()
 
+    /** What ◀ / ▶ pushing against the screen's edge does: a RemoteAction name, or "" for nothing. */
+    var leftEdge: String
+        get() = sp.getString("edge_left", "MENU") ?: ""
+        set(v) = sp.edit().putString("edge_left", v).apply()
+
+    var rightEdge: String
+        get() = sp.getString("edge_right", "QUICK_HISTORY") ?: ""
+        set(v) = sp.edit().putString("edge_right", v).apply()
+
     /** The first-launch welcome (add-ons, uBlock Origin) was shown and answered. */
     /** Snow on the home screen and a hat on the logo (Settings → Appearance). */
     var christmas: Boolean

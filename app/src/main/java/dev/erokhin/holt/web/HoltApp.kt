@@ -235,7 +235,15 @@ class HoltApp(context: Context) {
 
         override fun onLongPressReleased() = startPendingSelection()
 
-        override fun onRightEdgePush() = nav.showQuick()
+        override fun onRightEdgePush() = edge(keys.rightEdge)
+
+        override fun onLeftEdgePush() = edge(keys.leftEdge)
+
+        /** Settings → Remote buttons → Screen edges; nothing chosen lets the cursor just stop there. */
+        private fun edge(action: RemoteAction?): Boolean {
+            perform(action ?: return false)
+            return true
+        }
 
         override fun onTopEdgePush() = nav.enterTopBar(browser.fullScreen, cursor.x)
 

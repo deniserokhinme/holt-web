@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
@@ -37,7 +38,7 @@ internal fun RemoteSection(app: HoltApp) {
         color = C.Muted, fontSize = 10.sp, lineHeight = 14.sp,
     )
     val version = app.keys.version
-    dev.erokhin.holt.web.data.RemoteAction.entries.forEach { action ->
+    RemoteAction.entries.forEach { action ->
         val keys = remember(version) { app.keys.keysFor(action).joinToString(", ") { it.label } }
         val assignFocus = remember { androidx.compose.ui.focus.FocusRequester() }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -61,6 +62,31 @@ internal fun RemoteSection(app: HoltApp) {
     }
     Spacer(Modifier.height(6.dp))
     PillButton("Reset to defaults", onClick = { app.keys.reset() })
+
+    Spacer(Modifier.height(10.dp))
+    Heading("Screen edges", "With the cursor already at the edge of the screen, pressing ◀ or ▶ once more does this.")
+    EdgeChoice("◀ at the left edge", app.keys.leftEdge) { app.keys.leftEdge = it }
+    EdgeChoice("▶ at the right edge", app.keys.rightEdge) { app.keys.rightEdge = it }
+}
+
+/** What pushing against one edge can do (null = nothing, the cursor just stops). */
+private val edgeActions: List<RemoteAction?> = listOf(
+    RemoteAction.MENU, RemoteAction.QUICK_HISTORY,
+    RemoteAction.BACK, RemoteAction.FORWARD,
+    RemoteAction.TABS, RemoteAction.TOP_BAR,
+    RemoteAction.HOME, null,
+)
+
+@Composable
+private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (RemoteAction?) -> Unit) {
+    Label(title)
+    edgeActions.chunked(2).forEach { pair ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            pair.forEach { action ->
+                OptionRow(action?.label ?: "Nothing", null, action == selected, Modifier.weight(1f)) { onSelect(action) }
+            }
+        }
+    }
 }
 
 /** Waiting for a button press to assign (see MainActivity.dispatchKeyEvent). */

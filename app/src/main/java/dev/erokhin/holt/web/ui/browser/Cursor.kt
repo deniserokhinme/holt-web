@@ -29,7 +29,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.BoxScope
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -59,16 +61,13 @@ fun CursorLayer(app: HoltApp) {
             if (cursor.pressed) drawCircle(C.Accent.copy(alpha = 0.22f), radius + with(density) { 4.dp.toPx() }, c)
         }
 
-        val edgeNear = cursor.x > cursor.pageRect.right - with(density) { 40.dp.toPx() }
-        if (!app.browser.fullScreen) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(width = if (edgeNear) 9.dp else 5.dp, height = 120.dp)
-                    .clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp))
-                    .background(Color.Black.copy(alpha = if (edgeNear) 0.7f else 0.35f)),
-            )
-        }
+        // Settings → Remote buttons → Screen edges: near an edge that does something, a handle
+        // on that edge and a hint saying what pushing on does.
+        val near = with(density) { 40.dp.toPx() }
+        val left = app.keys.leftEdge
+        val right = app.keys.rightEdge
+        val nearLeft = left != null && cursor.x < cursor.pageRect.left + near
+        val nearRight = right != null && cursor.x > cursor.pageRect.right - near
 
         if (cursor.selecting) {
             Text(
@@ -94,19 +93,55 @@ fun CursorLayer(app: HoltApp) {
                     .padding(horizontal = 11.dp, vertical = 8.dp),
             )
         } else if (!app.browser.fullScreen && !idle) {
-            if (edgeNear && !cursor.scrollMode) {
-                Text(
-                    "Press ▶ again for history & likes",
-                    color = C.Text2,
-                    fontSize = 10.sp,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(20.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(C.Bg.copy(alpha = 0.9f))
-                        .padding(horizontal = 11.dp, vertical = 8.dp),
-                )
+            if (nearLeft) {
+                EdgeHandle(Alignment.CenterStart, start = true)
+                EdgeHint("Press ◀ again ${edgeHint(left)}", Alignment.BottomStart)
+            }
+            if (nearRight) {
+                EdgeHandle(Alignment.CenterEnd, start = false)
+                EdgeHint("Press ▶ again ${edgeHint(right)}", Alignment.BottomEnd)
             }
         }
     }
+}
+
+/** The strip on an edge of the screen that does something when the cursor pushes against it. */
+@Composable
+private fun BoxScope.EdgeHandle(alignment: Alignment, start: Boolean) {
+    val shape = if (start) RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+    else RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp)
+    Box(
+        Modifier
+            .align(alignment)
+            .size(width = 9.dp, height = 120.dp)
+            .clip(shape)
+            .background(Color.Black.copy(alpha = 0.7f)),
+    )
+}
+
+@Composable
+private fun BoxScope.EdgeHint(text: String, alignment: Alignment) {
+    Text(
+        text,
+        color = C.Text2,
+        fontSize = 10.sp,
+        modifier = Modifier
+            .align(alignment)
+            .padding(20.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(C.Bg.copy(alpha = 0.9f))
+            .padding(horizontal = 11.dp, vertical = 8.dp),
+    )
+}
+
+/** "Press ◀ again …" — what the edge does. */
+private fun edgeHint(action: RemoteAction): String = when (action) {
+    RemoteAction.MENU -> "for the menu"
+    RemoteAction.QUICK_HISTORY -> "for history & likes"
+    RemoteAction.BACK -> "to go back"
+    RemoteAction.FORWARD -> "to go forward"
+    RemoteAction.TABS -> "for the tabs"
+    RemoteAction.TOP_BAR -> "for the top bar"
+    RemoteAction.HOME -> "for the home screen"
+    else -> "· ${action.label.lowercase()}"
 }

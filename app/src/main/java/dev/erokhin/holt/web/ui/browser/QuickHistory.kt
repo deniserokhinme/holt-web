@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import dev.erokhin.holt.web.util.hostOf
@@ -52,6 +54,7 @@ fun QuickHistoryPanel(app: HoltApp) {
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
                 .width(340.dp)
+                .closesTowards(FocusDirection.Left) { app.nav.close(Overlay.QUICK) }
                 .background(C.Panel)
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -103,7 +106,7 @@ fun QuickHistoryPanel(app: HoltApp) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("Back closes the panel", color = C.Muted, fontSize = 10.sp)
+            Text("Back or ◀ closes the panel", color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(first, app.nav.quickShowsLikes)

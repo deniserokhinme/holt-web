@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -55,6 +56,7 @@ fun MenuDrawer(app: HoltApp) {
             Modifier
                 .fillMaxHeight()
                 .width(300.dp)
+                .closesTowards(FocusDirection.Right) { app.nav.close(Overlay.MENU) }
                 .background(C.Panel)
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 20.dp),
@@ -65,13 +67,16 @@ fun MenuDrawer(app: HoltApp) {
                 Text(app.browser.title, color = C.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MenuAction("Back", Icons.AutoMirrored.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).focusRequester(first)) {
+                // Focus starts on Back, or on Reload when there's nowhere to go back to (a
+                // disabled button can't take focus, and the menu would be left without any).
+                val backFirst = app.browser.canGoBack
+                MenuAction("Back", Icons.AutoMirrored.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).then(if (backFirst) Modifier.focusRequester(first) else Modifier)) {
                     app.browser.goBack(); app.nav.overlay = Overlay.NONE
                 }
                 MenuAction("Forward", Icons.AutoMirrored.Filled.ArrowForward, app.browser.canGoForward, Modifier.weight(1f)) {
                     app.browser.goForward(); app.nav.overlay = Overlay.NONE
                 }
-                MenuAction("Reload", Icons.Filled.Refresh, true, Modifier.weight(1f)) {
+                MenuAction("Reload", Icons.Filled.Refresh, true, Modifier.weight(1f).then(if (backFirst) Modifier else Modifier.focusRequester(first))) {
                     app.browser.reload(); app.nav.overlay = Overlay.NONE
                 }
                 MenuAction(
@@ -108,7 +113,7 @@ fun MenuDrawer(app: HoltApp) {
 
                 MenuRow("Settings", Icons.Filled.Settings) { app.nav.showSettings() }
             }
-            Text("Back closes the menu", color = C.Muted, fontSize = 10.sp)
+            Text("Back or ▶ closes the menu", color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(first)

@@ -278,6 +278,7 @@ private fun ControlsPage() {
         "OK" to "click · hold for the link menu, text selection, paste",
         "CH + / CH −" to "scroll the page",
         "▲ at the top" to "the top bar: address, tabs, add-ons",
+        "◀ at the left edge" to "the browser menu",
         "▶ at the right edge" to "history and likes",
         "Menu or hold Back" to "the browser menu",
         "Back" to "the previous page; on the first one, home",

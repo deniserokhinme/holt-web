@@ -247,7 +247,10 @@ private fun CursorSection(app: HoltApp) {
         Text("Remote buttons on a website", color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text("OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page", color = C.Text2, fontSize = 10.sp)
         Text("CH + / CH − — scroll a page up / down · Menu — browser menu", color = C.Text2, fontSize = 10.sp)
-        Text("Cursor at the top or bottom edge scrolls the page · ▶ at the right edge opens history", color = C.Text2, fontSize = 10.sp)
+        Text("Cursor at the bottom edge scrolls the page · ▲ at the top goes to the top bar", color = C.Text2, fontSize = 10.sp)
+        val left = app.keys.leftEdge?.label ?: "nothing"
+        val right = app.keys.rightEdge?.label ?: "nothing"
+        Text("◀ at the left edge — ${left.lowercase()} · ▶ at the right edge — ${right.lowercase()}", color = C.Text2, fontSize = 10.sp)
     }
 }
 
