@@ -89,7 +89,8 @@ private fun Panels(app: HoltApp) {
 
         // The page can take focus only while it is on screen.
         SideEffect {
-            val pageActive = nav.browsing && nav.overlay == Overlay.NONE && !nav.barFocus && app.engine.stall == null
+            val pageActive = nav.browsing && nav.overlay == Overlay.NONE && !nav.barFocus && app.engine.stall == null &&
+                app.controllers.asking == null
             val view = app.engine.view
             // Hand the focus back to our UI, or the D-pad keeps going to the page.
             if (!pageActive && view.hasFocus()) view.clearFocus()
@@ -105,6 +106,7 @@ private fun Panels(app: HoltApp) {
         if (nav.license != null && nav.screen == Screen.SETTINGS) LicensePanel(app)
         if (nav.clearHistory) dev.erokhin.holt.web.ui.history.ClearHistoryDialog(app)
         KeyCaptureOverlay(app)
+        if (app.controllers.asking != null) dev.erokhin.holt.web.ui.settings.ControllerQuestion(app)
         if (app.engine.stall != null) StallDialog(app)
         if (app.updates.dialog) dev.erokhin.holt.web.ui.settings.UpdateDialog(app)
         if (app.welcomeShown) Welcome(app)

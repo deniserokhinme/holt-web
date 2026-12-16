@@ -64,6 +64,9 @@ internal fun RemoteSection(app: HoltApp) {
     PillButton("Reset to defaults", onClick = { app.keys.reset() })
 
     Spacer(Modifier.height(10.dp))
+    ControllersList(app)
+
+    Spacer(Modifier.height(10.dp))
     Heading("Screen edges", "With the cursor already at the edge of the screen, pressing ◀ or ▶ once more does this.")
     EdgeChoice("◀ at the left edge", app.keys.leftEdge) { app.keys.leftEdge = it }
     EdgeChoice("▶ at the right edge", app.keys.rightEdge) { app.keys.rightEdge = it }

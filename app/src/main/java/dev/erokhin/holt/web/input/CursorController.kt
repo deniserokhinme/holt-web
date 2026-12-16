@@ -22,8 +22,9 @@ import kotlin.math.sign
  * The cursor on web pages, driven by the remote's arrows and OK.
  *
  * - A short press moves 8 px (to hit small links); holding accelerates across the screen in about a second.
- * - Quick presses in a row (phone remote apps: their D-pad and swipes send only taps, never a hold)
- *   take bigger and bigger steps, and the cursor glides between them.
+ * - Quick taps in a row from a phone remote app (its D-pad and swipes send only instant taps, never
+ *   a hold) take bigger and bigger steps, and the cursor glides between them. A real remote's
+ *   quick presses stay small steps: that's aiming, holding is for speed.
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
  * - OK is a finger tap; holding OK is a long press (Gecko's context menu, text selection).
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
@@ -92,6 +93,9 @@ class CursorController(
     /** Speed multiplier from settings (0.3 … 3.0). */
     var speedFactor = 1f
 
+    /** Whether a key came from a phone app (true), a remote (false) or isn't known (null). */
+    var fromPhone: (KeyEvent) -> Boolean? = { null }
+
     private var screen = Rect.Zero
     var pageRect = Rect.Zero
         private set
@@ -134,11 +138,11 @@ class CursorController(
             // ◀ / ▶ again at the screen's edge: Settings → Remote buttons → Screen edges.
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (edgePush(down, event.repeatCount, x <= screen.left + 1f, -1) && callbacks.onLeftEdgePush()) return true
-                direction(down, event.repeatCount, -1, 0)
+                direction(down, event.repeatCount, -1, 0, held(event), fromPhone(event))
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (edgePush(down, event.repeatCount, x >= screen.right - 2f, 1) && callbacks.onRightEdgePush()) return true
-                direction(down, event.repeatCount, 1, 0)
+                direction(down, event.repeatCount, 1, 0, held(event), fromPhone(event))
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (down && event.repeatCount == 0 && !scrollMode && !selecting && !inPopup && y <= pageRect.top + 2f) {
@@ -166,9 +170,9 @@ class CursorController(
                         return true
                     }
                 }
-                direction(down, event.repeatCount, 0, -1)
+                direction(down, event.repeatCount, 0, -1, held(event), fromPhone(event))
             }
-            KeyEvent.KEYCODE_DPAD_DOWN -> direction(down, event.repeatCount, 0, 1)
+            KeyEvent.KEYCODE_DPAD_DOWN -> direction(down, event.repeatCount, 0, 1, held(event), fromPhone(event))
 
             in OK_KEYS -> {
                 touch()
@@ -261,7 +265,11 @@ class CursorController(
         lastActivity = SystemClock.uptimeMillis()
     }
 
-    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int) {
+    /** How long the key has been pressed (on its release: the whole press). */
+    private fun held(event: KeyEvent) = event.eventTime - event.downTime
+
+    /** An arrow went down or up; [heldMs]: how long it was pressed (see [TapStreak.release]). */
+    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, heldMs: Long = 0L, phone: Boolean? = null) {
         touch()
         if (down) {
             if (repeat > 0) return // holding is handled by the frame loop
@@ -270,12 +278,13 @@ class CursorController(
             val now = SystemClock.uptimeMillis()
             holdStart = now
             val axis = if (dx != 0) axisX else axisY
-            if (!axis.tap(dx + dy, now, speedFactor)) {
+            if (!axis.tap(dx + dy, now, speedFactor, phone)) {
                 // A first press: an immediate small step, for precision.
                 if (scrollMode) wheel(dx * 120f, dy * 160f) else moveBy(dx * 8f, dy * 8f)
             }
             startLoop()
         } else {
+            (if (dx != 0) axisX else axisY).release(heldMs)
             if (dx != 0 && dirX == dx) dirX = 0
             if (dy != 0 && dirY == dy) dirY = 0
         }
