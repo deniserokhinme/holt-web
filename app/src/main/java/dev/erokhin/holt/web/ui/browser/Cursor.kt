@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.BoxScope
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.ui.theme.*
+import dev.erokhin.holt.web.util.clockText
 import kotlinx.coroutines.delay
 
 @Composable
@@ -104,7 +105,7 @@ fun CursorLayer(app: HoltApp) {
             } else if (video.cursorMode && !idle) {
                 VideoPill("Cursor · leave it for a few seconds and OK, ◀ ▶ control the video again", Alignment.BottomCenter, strong = false)
             }
-        } else if (!idle) {
+        } else if (!idle && app.watching.offerShown(now) == null) {
             if (nearLeft) {
                 EdgeHandle(Alignment.CenterStart, start = true)
                 EdgeHint("Press ◀ again ${edgeHint(left)}", Alignment.BottomStart)
@@ -113,6 +114,12 @@ fun CursorLayer(app: HoltApp) {
                 EdgeHandle(Alignment.CenterEnd, start = false)
                 EdgeHint("Press ▶ again ${edgeHint(right)}", Alignment.BottomEnd)
             }
+        }
+
+        // Continue watching: the video started earlier than where it stopped last time.
+        val offer = app.watching.offerShown(now)
+        if (offer != null && !cursor.selecting) {
+            VideoPill("Continue from ${clockText(offer.position)}?  ·  OK: yes  ·  Back: no", Alignment.BottomCenter, strong = true)
         }
     }
 }

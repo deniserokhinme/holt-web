@@ -105,6 +105,11 @@ class Prefs(context: Context) {
         get() = sp.getString("wallpaper_file", "") ?: ""
         set(v) = sp.edit().putString("wallpaper_file", v).apply()
 
+    /** Continue watching: remember where long videos stopped (on by default). */
+    var rememberVideos: Boolean
+        get() = sp.getBoolean("remember_videos", true)
+        set(v) = sp.edit().putBoolean("remember_videos", v).apply()
+
     /** Write visited pages to the history (on by default). */
     var saveHistory: Boolean
         get() = sp.getBoolean("save_history", true)

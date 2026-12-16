@@ -118,6 +118,11 @@
         browser.runtime.sendMessage({ type: "media", action: m.action, delta: m.delta || 0, full: !!m.full }).catch(() => {});
         break;
       }
+      case "resume": {
+        // Continue watching: the video that reported its progress jumps to m.time.
+        browser.runtime.sendMessage({ type: "resume", time: m.time }).catch(() => {});
+        break;
+      }
     }
   });
 
@@ -129,7 +134,7 @@
       port.postMessage({ type: "video", url: m.url, kind: m.kind, title: document.title || "" });
     } else if (m.type === "has-video") {
       port.postMessage({ type: "has-video" });
-    } else if (m.type === "media-state") {
+    } else if (m.type === "media-state" || m.type === "video-progress") {
       port.postMessage(m);
     }
   });

@@ -70,6 +70,15 @@ class SettingsController(
         saveHistory = save
     }
 
+    /** Continue watching: remember where long videos stopped. */
+    var rememberVideos by mutableStateOf(prefs.rememberVideos)
+        private set
+
+    fun changeRememberVideos(remember: Boolean) {
+        prefs.rememberVideos = remember
+        rememberVideos = remember
+    }
+
     /** History older than this is deleted by itself. */
     var autoClear by mutableStateOf(AutoClear.of(prefs.autoClearHistory))
         private set

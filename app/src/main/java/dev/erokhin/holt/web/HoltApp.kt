@@ -27,6 +27,7 @@ import dev.erokhin.holt.web.state.SharedPictures
 import dev.erokhin.holt.web.state.Toaster
 import dev.erokhin.holt.web.state.Updater
 import dev.erokhin.holt.web.state.VideoControls
+import dev.erokhin.holt.web.state.Watching
 import org.mozilla.geckoview.GeckoSession
 
 /**
@@ -39,7 +40,9 @@ class HoltApp(context: Context) {
     val toasts = Toaster()
     val engine = BrowserEngine(context)
     val nav = Navigator(hasPage = { engine.current.hasPage })
-    val library = Library(Store(context), toasts, Thumbnails(context.filesDir))
+    private val store = Store(context)
+    val library = Library(store, toasts, Thumbnails(context.filesDir))
+    val watching = Watching(store)
     val browser = BrowserController(engine, nav, library, toasts, prefs)
     val addons = AddonsController(engine, nav, toasts, prefs)
     private val helper = PageHelper(engine)
@@ -65,6 +68,14 @@ class HoltApp(context: Context) {
         library.autoClearRule = { settings.autoClear }
         library.autoClear(sessionEnd = true)
         helper.listener = page.helperListener
+        // Part of the history: off with it.
+        watching.enabled = { settings.saveHistory && settings.rememberVideos }
+        watching.seek = { helper.resume(it) }
+        helper.progressListener = { session, progress ->
+            engine.tabs.firstOrNull { it.session === session }?.let { tab ->
+                watching.onProgress(tab.url, tab.title, tab.incognito, tab === engine.current, progress)
+            }
+        }
         cursor.popupTarget = {
             val view = addons.popupView
             if (view != null && addons.popup != null) view to addons.popupRect else null
@@ -202,6 +213,8 @@ class HoltApp(context: Context) {
             nav.license != null -> nav.license = null
             nav.clearHistory -> nav.clearHistory = false
             nav.openLink != null -> nav.openLink = null
+            // "Continue from …?" — no: the video goes on from where it is.
+            nav.overlay == Overlay.NONE && watching.dismiss() -> Unit
             cursor.selecting -> cursor.cancelSelection()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()
@@ -240,12 +253,14 @@ class HoltApp(context: Context) {
                 addons.onNavigated()
                 page.onPageChanged(url)
                 video.stop()
+                watching.onPageChanged()
             }
             if (!tab.incognito) library.recordVisit(url)
         }
 
         override fun onTabSwitched(tab: Tab) {
             video.stop()
+            watching.onPageChanged()
             addons.onNavigated()
             page.onPageChanged(tab.url)
         }

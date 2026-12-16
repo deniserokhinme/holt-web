@@ -51,6 +51,8 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         }
 
         if (cursorHasKeys()) {
+            // "Continue from …?" takes OK while it's up.
+            if (nav.overlay == Overlay.NONE && !cursor.selecting && app.watching.onKey(event)) return true
             // A full-screen video takes OK and ◀ ▶ (▲ ▼ give them back to the cursor).
             if (app.video.onKey(event)) return true
             return cursor.onKey(event)
