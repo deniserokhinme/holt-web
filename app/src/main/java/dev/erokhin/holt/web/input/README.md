@@ -55,6 +55,13 @@ Settings → Remote buttons: any button can be given an action, for a short pres
 Choose the action, then press the button. In the address bar, letters and digits stay letters and
 digits.
 
+## Remote or phone?
+The first press from a new device asks what it is: a remote or a phone app (the likely answer is
+picked: a device that held a button is a remote, one that only sends instant taps is a phone). On a
+remote, quick presses are small steps for aiming and holding speeds up; a phone app can't hold, so
+its quick taps and swipes speed the cursor up. Settings → Remote buttons → Remotes and phones
+changes or forgets the answer.
+
 ## The phone as a remote
 The Google TV app on a phone works as a remote:
 - in the button mode, like the remote above;
