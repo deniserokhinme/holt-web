@@ -193,6 +193,10 @@ private fun TopBar(app: HoltApp) {
                     .padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (app.browser.incognito) {
+                    Icon(HoltIcons.Incognito, "Incognito tab", tint = if (focused) C.OnAccent else C.Text, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
+                }
                 Text(
                     displayUrl(app.browser.url),
                     color = if (focused) C.OnAccent else C.Text2,

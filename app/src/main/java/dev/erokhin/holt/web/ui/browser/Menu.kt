@@ -111,6 +111,7 @@ fun MenuDrawer(app: HoltApp) {
                 MenuRow("Home", Icons.Filled.Home) { app.nav.show(Screen.HOME) }
                 MenuRow("Tabs (${app.browser.tabs.size})", HoltIcons.Tabs) { app.browser.showTabs() }
                 MenuRow("New tab", HoltIcons.Tabs) { app.browser.newTab() }
+                MenuRow("New incognito tab", HoltIcons.Incognito) { app.browser.newIncognitoTab() }
                 MenuRow("Edit address", Icons.Filled.Search) { app.nav.editAddress() }
                 MenuRow("Site info & cookies", HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
                 MenuRow("History", HoltIcons.Clock) { app.nav.showHistory() }

@@ -31,6 +31,10 @@ likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
 - The full history by day, with search and filters; delete entries, clear history, clear cookies
   per site or all.
 - Saving history can be turned off (Settings → Sites & data), which also clears what's there.
+- Incognito tabs (menu, the tab list): nothing goes to history, they aren't kept for the next start,
+  and their cookies and cache go once they close. Links from them open incognito too.
+- Links from other apps (Holt Drop) open in a normal tab, incognito, or ask each time (with “Don't
+  ask again”); Settings → Sites & data.
 - Clear automatically (Settings → Sites & data, or the Clear history window): when Holt Web
   closes, or visits older than a day, 7 or 30 days. Hidden while history isn't saved.
 

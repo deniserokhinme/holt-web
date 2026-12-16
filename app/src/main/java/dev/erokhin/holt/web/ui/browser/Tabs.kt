@@ -82,29 +82,37 @@ fun TabsOverlay(app: HoltApp) {
                     }
                 }
                 item(key = "new") {
-                    FocusBox(
-                        onClick = { app.browser.newTab() },
-                        modifier = Modifier.fillMaxWidth().aspectRatio(cardAspect),
-                        shape = RoundedCornerShape(12.dp),
-                        color = C.Card.copy(alpha = 0.5f),
-                        focusedColor = C.Card,
-                        focusScale = 1.08f,
-                    ) {
-                        Column(
-                            Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(Icons.Filled.Add, null, tint = C.Text, modifier = Modifier.size(26.dp))
-                            Spacer(Modifier.height(6.dp))
-                            Text("New tab", color = C.Text, fontSize = 16.sp)
-                        }
-                    }
+                    NewTabCard(Icons.Filled.Add, "New tab", cardAspect) { app.browser.newTab() }
+                }
+                item(key = "new-incognito") {
+                    NewTabCard(HoltIcons.Incognito, "New incognito tab", cardAspect) { app.browser.newIncognitoTab() }
                 }
             }
         }
     }
     FocusSoon(currentFocus)
+}
+
+@Composable
+private fun NewTabCard(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aspect: Float, onClick: () -> Unit) {
+    FocusBox(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().aspectRatio(aspect),
+        shape = RoundedCornerShape(12.dp),
+        color = C.Card.copy(alpha = 0.5f),
+        focusedColor = C.Card,
+        focusScale = 1.08f,
+    ) {
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, null, tint = C.Text, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(label, color = C.Text, fontSize = 16.sp)
+        }
+    }
 }
 
 /** A tab: a screenshot of its page (or a monogram until there is one) with the title over a gradient. */
@@ -160,6 +168,22 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+        if (tab.incognito) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+                Row(
+                    Modifier
+                        .padding(8.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.75f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(HoltIcons.Incognito, null, tint = Color.White, modifier = Modifier.size(13.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Incognito", color = Color.White, fontSize = 10.sp)
+                }
             }
         }
         if (current) {

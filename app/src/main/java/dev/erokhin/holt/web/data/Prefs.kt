@@ -115,6 +115,11 @@ class Prefs(context: Context) {
         get() = sp.getString("auto_clear_history", "OFF") ?: "OFF"
         set(v) = sp.edit().putString("auto_clear_history", v).apply()
 
+    /** Links from other apps (Holt Drop): "NORMAL", "INCOGNITO" or "ASK" (see LinkOpening). */
+    var outsideLinks: String
+        get() = sp.getString("outside_links", "ASK") ?: "ASK"
+        set(v) = sp.edit().putString("outside_links", v).apply()
+
     /** On start: bring back the last session's tabs (true) or show the home screen (false). */
     var restoreSession: Boolean
         get() = sp.getBoolean("restore_session", false)

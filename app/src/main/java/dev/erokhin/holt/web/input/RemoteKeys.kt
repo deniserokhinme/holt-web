@@ -61,6 +61,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
     /** The cursor drives the page: browser on screen, no panel but an add-on popup, top bar not focused. */
     private fun cursorHasKeys(): Boolean =
         nav.browsing && !app.welcomeShown && app.engine.stall == null && !nav.showImagePicker && nav.qr == null && !nav.barFocus &&
+            nav.openLink == null &&
             (nav.overlay == Overlay.NONE || nav.overlay == Overlay.POPUP)
 
     private fun back() {

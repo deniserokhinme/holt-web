@@ -289,10 +289,12 @@ private fun SearchBar(app: HoltApp, modifier: Modifier) {
             Modifier.fillMaxSize().padding(horizontal = 17.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Search, null, tint = C.content(focused), modifier = Modifier.size(20.dp))
+            // In an incognito tab the search opens there too: say so.
+            val incognito = app.browser.incognito
+            Icon(if (incognito) HoltIcons.Incognito else Icons.Filled.Search, null, tint = C.content(focused), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(13.dp))
             Text(
-                "Search ${app.settings.engineName} or type an address",
+                (if (incognito) "Incognito · " else "") + "Search ${app.settings.engineName} or type an address",
                 color = C.content(focused),
                 fontSize = 16.sp,
                 maxLines = 1,

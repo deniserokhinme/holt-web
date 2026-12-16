@@ -87,9 +87,12 @@ class BrowserEngine(context: Context) {
 
     // --- Tabs ---
 
-    /** Opens a new tab (blank when [url] is null) next to the current one and shows it. */
-    fun newTab(url: String? = null): Tab {
-        val tab = createTab()
+    /**
+     * Opens a new tab (blank when [url] is null) next to the current one and shows it. An
+     * [incognito] tab keeps no history, cookies or cache once the last incognito tab closes.
+     */
+    fun newTab(url: String? = null, incognito: Boolean = false): Tab {
+        val tab = createTab(incognito)
         _tabs.add(_tabs.indexOf(current) + 1, tab)
         switchTo(tab.id)
         if (!url.isNullOrBlank()) tab.session.loadUri(url)
@@ -116,6 +119,16 @@ class BrowserEngine(context: Context) {
     /** Closes a tab; the last tab is never closed, only emptied. */
     fun closeTab(id: Int) {
         val tab = _tabs.firstOrNull { it.id == id } ?: return
+        if (_tabs.size == 1 && tab.incognito) {
+            // The last tab is incognito: a normal empty one takes its place.
+            val fresh = createTab()
+            _tabs.add(fresh)
+            switchTo(fresh.id)
+            _tabs.remove(tab)
+            tab.session.close()
+            events.onTabsChanged()
+            return
+        }
         if (_tabs.size == 1) {
             tab.session.loadUri("about:blank")
             tab.url = ""
@@ -135,9 +148,9 @@ class BrowserEngine(context: Context) {
     /** What a tab looked like when the app was last used. */
     class SavedTab(val url: String, val title: String, val desktop: Boolean?, val state: String?)
 
-    /** Tabs with a page (empty ones aren't worth keeping) and which of them is on screen. */
+    /** Tabs with a page (empty and incognito ones aren't kept) and which of them is on screen. */
     fun savedTabs(): Pair<List<SavedTab>, Int> {
-        val kept = _tabs.filter { it.hasPage }
+        val kept = _tabs.filter { it.hasPage && !it.incognito }
         val tabs = kept.map { SavedTab(it.url, it.title, it.desktop, it.state?.toString()) }
         return tabs to kept.indexOf(current).coerceAtLeast(0)
     }
@@ -250,7 +263,7 @@ class BrowserEngine(context: Context) {
         tab.recovering = true
         tab.loadToken++
         tab.probeToken++
-        val replacement = createTab()
+        val replacement = createTab(tab.incognito)
         _tabs[_tabs.indexOf(tab)] = replacement
         val visible = tab === current
         runCatching { tab.session.close() }
@@ -376,9 +389,9 @@ class BrowserEngine(context: Context) {
 
     // --- Sessions ---
 
-    private fun createTab(): Tab {
-        val session = GeckoSession(settingsFor(desktopByDefault))
-        val tab = Tab(nextId++, session)
+    private fun createTab(incognito: Boolean = false): Tab {
+        val session = GeckoSession(settingsFor(desktopByDefault, incognito))
+        val tab = Tab(nextId++, session, incognito)
         session.navigationDelegate = NavigationDelegate(tab)
         session.contentDelegate = ContentDelegate(tab)
         session.selectionActionDelegate = SelectionDelegate(tab)
@@ -455,9 +468,9 @@ class BrowserEngine(context: Context) {
             return null
         }
 
-        // target=_blank links and window.open: a new tab, like a normal browser.
+        // target=_blank links and window.open: a new tab, like a normal browser (incognito stays incognito).
         override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-            view.post { newTab(uri) }
+            view.post { newTab(uri, tab.incognito) }
             return null
         }
     }
@@ -542,10 +555,11 @@ class BrowserEngine(context: Context) {
         fun viewportMode(desktop: Boolean) =
             if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
 
-        fun settingsFor(desktop: Boolean): GeckoSessionSettings =
+        fun settingsFor(desktop: Boolean, incognito: Boolean = false): GeckoSessionSettings =
             GeckoSessionSettings.Builder()
                 .userAgentMode(userAgentMode(desktop))
                 .viewportMode(viewportMode(desktop))
+                .usePrivateMode(incognito)
                 .build()
 
         fun isExtensionUrl(uri: String): Boolean {

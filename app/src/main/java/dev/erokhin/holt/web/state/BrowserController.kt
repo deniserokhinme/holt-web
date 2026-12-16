@@ -61,17 +61,30 @@ class BrowserController(
     val currentTabId: Int get() = tab.id
 
     /** New empty tab: the home screen with its search opens in it. */
+    val incognito: Boolean get() = tab.incognito
+
     fun newTab() {
         engine.newTab()
         nav.show(Screen.HOME)
     }
 
-    fun openInNewTab(input: String) {
+    /** A new incognito tab, on the home screen to search or type an address. */
+    fun newIncognitoTab() {
+        engine.newTab(incognito = true)
+        nav.show(Screen.HOME)
+        toasts.show("Incognito tab: no history, cookies gone when it closes")
+    }
+
+    /** Opens [input] in a new tab, incognito if the tab on screen is (a link from an incognito page stays private). */
+    fun openInNewTab(input: String, incognito: Boolean = tab.incognito, quiet: Boolean = false) {
         val target = prefs.toUrl(input)
         if (target.isEmpty()) return
-        engine.newTab(target)
+        // An empty tab on screen (a fresh start, a new tab) gives way to the new one.
+        val empty = tab.takeIf { !it.hasPage }
+        engine.newTab(target, incognito)
+        if (empty != null && empty !== tab && tabs.size > 1) engine.closeTab(empty.id)
         nav.show(Screen.BROWSER)
-        toasts.show("Opened in a new tab")
+        if (!quiet) toasts.show(if (incognito) "Opened in an incognito tab" else "Opened in a new tab")
     }
 
     fun showTabs() {

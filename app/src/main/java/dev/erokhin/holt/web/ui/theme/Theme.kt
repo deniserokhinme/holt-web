@@ -296,6 +296,26 @@ object HoltIcons {
         lineTo(15.5f, 9.5f)
     }
 
+    /** A hat and glasses: incognito tabs. */
+    val Incognito: ImageVector = stroke("incognito") {
+        moveTo(3f, 11f)
+        lineTo(21f, 11f)
+        moveTo(6f, 11f)
+        lineTo(7.5f, 5.5f)
+        curveTo(8f, 4f, 16f, 4f, 16.5f, 5.5f)
+        lineTo(18f, 11f)
+        moveTo(10f, 16.5f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 5f, 16.5f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 10f, 16.5f)
+        close()
+        moveTo(19f, 16.5f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 14f, 16.5f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 19f, 16.5f)
+        close()
+        moveTo(10f, 16f)
+        curveTo(11f, 15.3f, 13f, 15.3f, 14f, 16f)
+    }
+
     /** A key: passwords. */
     val Key: ImageVector = stroke("key") {
         moveTo(12f, 8f)
