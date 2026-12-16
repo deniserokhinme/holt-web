@@ -2,6 +2,7 @@ package dev.erokhin.holt.web
 
 import android.content.Context
 import android.net.Uri
+import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.data.Store
@@ -12,6 +13,7 @@ import dev.erokhin.holt.web.engine.Tab
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
+import dev.erokhin.holt.web.state.Controllers
 import dev.erokhin.holt.web.state.ExternalPlayer
 import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
@@ -46,6 +48,7 @@ class HoltApp(context: Context) {
     val settings = SettingsController(prefs, engine, toasts, context.filesDir)
     private val pictures = SharedPictures(context, browser, toasts)
     val keys = KeyBindings(prefs, toasts)
+    val controllers = Controllers(prefs)
     val cursor = CursorController(engine, CursorEvents())
     val video = VideoControls(helper, browser, nav, cursor)
     private val session = SessionKeeper(engine, context.filesDir)
@@ -68,6 +71,13 @@ class HoltApp(context: Context) {
         }
         cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
+        cursor.fromPhone = { e -> controllers.kindOrGuess(Controllers.keyOf(e))?.let { it == ControllerKind.PHONE } }
+        // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
+        controllers.canAsk = {
+            !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
+                !nav.clearHistory && !nav.showImagePicker && nav.qr == null && !browser.fullScreen &&
+                nav.overlay != Overlay.ADDRESS
+        }
     }
 
     /**
@@ -158,6 +168,7 @@ class HoltApp(context: Context) {
             // Back on the intro: the previous card; on the first one, close it.
             welcomeShown -> if (nav.tourPage > 0) nav.tourPage-- else answerWelcome(installAdBlock = false)
             engine.stall != null -> engine.keepWaiting()
+            controllers.asking != null -> controllers.askLater()
             updates.dialog -> updates.closeDialog()
             nav.showImagePicker -> nav.showImagePicker = false
             nav.qr != null -> nav.qr = null

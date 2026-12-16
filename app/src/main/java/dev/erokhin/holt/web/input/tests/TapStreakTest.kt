@@ -25,6 +25,36 @@ class TapStreakTest {
     }
 
     @Test
+    fun aRealRemotesQuickPressesStaySmallSteps() {
+        axis.tap(1, 1_000, 1f)
+        axis.release(90) // a button pressed for 90 ms, not a phone's instant tap
+        assertFalse(axis.tap(1, 1_300, 1f))
+        assertEquals(0f, axis.speed)
+        axis.release(80)
+        assertFalse(axis.tap(1, 1_600, 1f))
+        assertFalse(axis.streaking(1, 1_700))
+    }
+
+    @Test
+    fun phoneTapsStillMakeAStreak() {
+        axis.tap(1, 1_000, 1f)
+        axis.release(3)
+        assertTrue(axis.tap(1, 1_300, 1f))
+    }
+
+    @Test
+    fun aKnownRemoteNeverStreaksAKnownPhoneAlwaysDoes() {
+        val remote = TapStreak()
+        remote.tap(1, 1_000, 1f, phone = false)
+        remote.release(1) // instant, but it's a remote
+        assertFalse(remote.tap(1, 1_300, 1f, phone = false))
+        val phone = TapStreak()
+        phone.tap(1, 1_000, 1f, phone = true)
+        phone.release(200)
+        assertTrue(phone.tap(1, 1_300, 1f, phone = true))
+    }
+
+    @Test
     fun theSpeedHasTheTapsDirection() {
         axis.tap(-1, 1_000, 1f)
         axis.tap(-1, 1_300, 1f)

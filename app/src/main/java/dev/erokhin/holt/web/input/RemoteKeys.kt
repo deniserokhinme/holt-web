@@ -23,6 +23,18 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return true
         }
 
+        // "What is this device?": its buttons answer it. Checked before observing, so the key-up
+        // that brings the question up still reaches the cursor (or it would keep moving).
+        val asking = app.controllers.asking != null
+        app.controllers.observe(event)
+        if (asking) {
+            if (code == KeyEvent.KEYCODE_BACK) {
+                if (!down) back()
+                return true
+            }
+            return false
+        }
+
         // The key-up of a held OK finishes the long press, even if a menu opened meanwhile.
         if (!down && cursor.pressing && isOkKey(code)) {
             cursor.onKey(event)

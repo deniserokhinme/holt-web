@@ -54,6 +54,11 @@ class Prefs(context: Context) {
         get() = sp.getString("key_bindings", null)
         set(v) = sp.edit().putString("key_bindings", v).apply()
 
+    /** The remotes and phone apps that drove the cursor, each with its kind (see ControllerList). */
+    var controllers: String
+        get() = sp.getString("controllers", "[]") ?: "[]"
+        set(v) = sp.edit().putString("controllers", v).apply()
+
     /** What ◀ / ▶ pushing against the screen's edge does: a RemoteAction name, or "" for nothing. */
     var leftEdge: String
         get() = sp.getString("edge_left", "MENU") ?: ""
