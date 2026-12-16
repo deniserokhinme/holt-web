@@ -143,6 +143,7 @@ class HoltApp(context: Context) {
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
             RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) cursor.toggleScrollMode()
+            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) video.toggle()
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
         }
@@ -172,6 +173,7 @@ class HoltApp(context: Context) {
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS -> nav.leaveSecondary()
+            video.pageMode && nav.screen == Screen.BROWSER -> video.stop()
             nav.screen == Screen.BROWSER -> browser.back()
             // From home: an empty extra tab closes; otherwise back to the open site.
             browser.closeEmptyTab() -> Unit
@@ -198,11 +200,13 @@ class HoltApp(context: Context) {
             if (tab === engine.current) {
                 addons.onNavigated()
                 page.onPageChanged(url)
+                video.stop()
             }
             library.recordVisit(url)
         }
 
         override fun onTabSwitched(tab: Tab) {
+            video.stop()
             addons.onNavigated()
             page.onPageChanged(tab.url)
         }

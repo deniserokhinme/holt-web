@@ -90,10 +90,15 @@ fun CursorLayer(app: HoltApp) {
                     .background(C.Bg.copy(alpha = 0.9f))
                     .padding(horizontal = 11.dp, vertical = 8.dp),
             )
-        } else if (app.browser.fullScreen) {
+        } else if (app.browser.fullScreen || video.pageMode || now < video.statusUntil) {
             val status = video.status
             if (status != null && now < video.statusUntil) {
                 VideoPill(status, Alignment.TopCenter, strong = true)
+            } else if (video.pageMode && !app.browser.fullScreen) {
+                // Video controls on a normal page: stays up while they're on.
+                VideoPill("Video controls  ·  OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ or Back: the cursor", Alignment.TopCenter, strong = false)
+            } else if (!app.browser.fullScreen) {
+                // Only a status was left to show.
             } else if (now < video.hintUntil) {
                 VideoPill("OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ cursor, for the player’s settings  ·  Back exits full screen", Alignment.TopCenter, strong = false)
             } else if (video.cursorMode && !idle) {

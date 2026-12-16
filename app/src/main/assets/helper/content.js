@@ -114,8 +114,8 @@
         break;
       }
       case "media": {
-        // The full-screen video, in whichever frame it is (video.js answers with media-state).
-        browser.runtime.sendMessage({ type: "media", action: m.action, delta: m.delta || 0 }).catch(() => {});
+        // The video, in whichever frame it is (video.js answers with media-state).
+        browser.runtime.sendMessage({ type: "media", action: m.action, delta: m.delta || 0, full: !!m.full }).catch(() => {});
         break;
       }
     }

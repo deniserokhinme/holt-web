@@ -26,7 +26,7 @@ class PageHelper(private val engine: BrowserEngine) {
 
     var listener: Listener = object : Listener {}
 
-    /** Answers to [media]: the video's state, or null when nothing full screen has a video. */
+    /** Answers to [media]: the video's state, or null when there's no video it can drive. */
     var mediaListener: (MediaState?) -> Unit = {}
 
     private var extension: WebExtension? = null
@@ -95,9 +95,12 @@ class PageHelper(private val engine: BrowserEngine) {
     /** Pauses the videos on the page on screen (in every frame). */
     fun pauseVideo(): Boolean = send(message("pause"))
 
-    /** Plays / pauses ("toggle") or moves ("seek", by [delta] seconds) the full-screen video. */
-    fun media(action: String, delta: Double = 0.0): Boolean =
-        send(message("media").put("action", action).put("delta", delta))
+    /**
+     * Plays / pauses ("toggle"), moves ("seek", by [delta] seconds) or just asks about ("state")
+     * a video: the full-screen one when [full], else the biggest one on screen, playing first.
+     */
+    fun media(action: String, delta: Double = 0.0, full: Boolean = true): Boolean =
+        send(message("media").put("action", action).put("delta", delta).put("full", full))
 
     private fun onMessage(session: GeckoSession, msg: JSONObject) {
         when (msg.optString("type")) {
@@ -137,7 +140,7 @@ class PageHelper(private val engine: BrowserEngine) {
         return runCatching { port.postMessage(json); true }.getOrDefault(false)
     }
 
-    /** The full-screen video after a [media] command; [duration] is 0 for live streams. */
+    /** The video after a [media] command; [duration] is 0 for live streams. */
     data class MediaState(val paused: Boolean, val time: Double, val duration: Double)
 
     companion object {

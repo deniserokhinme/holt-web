@@ -100,6 +100,13 @@ fun MenuDrawer(app: HoltApp) {
                         app.player.play()
                     }
                 }
+                // The remote plays, pauses and seeks the video without full screen (e.g. to skip an ad).
+                if (app.engine.current.hasVideo || app.video.pageMode) {
+                    MenuRow(if (app.video.pageMode) "Turn off video controls" else "Video controls", Icons.Filled.PlayArrow) {
+                        app.nav.overlay = Overlay.NONE
+                        app.video.toggle()
+                    }
+                }
                 MenuRow(if (app.browser.tabDesktop) "Request mobile site" else "Request desktop site", HoltIcons.Phone) { app.browser.toggleTabDesktop() }
                 MenuRow("Home", Icons.Filled.Home) { app.nav.show(Screen.HOME) }
                 MenuRow("Tabs (${app.browser.tabs.size})", HoltIcons.Tabs) { app.browser.showTabs() }

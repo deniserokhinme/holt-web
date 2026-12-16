@@ -84,6 +84,7 @@ fun ContextMenu(app: HoltApp) {
             Spacer(Modifier.height(8.dp))
 
             val rows = buildList<Triple<String, ImageVector, () -> Unit>> {
+                if (onVideo && !app.video.pageMode) add(Triple("Video controls", Icons.Filled.PlayArrow) { done { app.video.toggle() } })
                 if (video != null) add(Triple("Play in another app", Icons.Filled.PlayArrow) { done { app.player.play(url = videoSrc) } })
                 if (canPaste) add(Triple("Paste", HoltIcons.Paste) { done { app.page.pasteIntoPage() } })
                 if (selected != null) add(Triple("Copy text", HoltIcons.Copy) { done { app.page.copyText(selected) } })

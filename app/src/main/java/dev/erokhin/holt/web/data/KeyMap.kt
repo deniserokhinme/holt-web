@@ -18,6 +18,7 @@ enum class RemoteAction(val label: String, val note: String) {
     BACK("Back", ""),
     FORWARD("Forward", ""),
     SCROLL_MODE("Cursor / scroll mode", "arrows scroll the page"),
+    VIDEO_CONTROLS("Cursor / video controls", "OK, ◀ ▶ play, pause and seek the video, even not full screen"),
     PAGE_DOWN("Page down", ""),
     PAGE_UP("Page up", ""),
     ;
