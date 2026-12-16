@@ -89,8 +89,20 @@ browser.runtime.onMessage.addListener((m, sender) => {
     clearTimeout(mediaWait.get(tabId));
     mediaWait.delete(tabId);
     browser.tabs.sendMessage(tabId, m, { frameId: 0 }).catch(() => {});
+  } else if (m.type === "video-progress") {
+    // Continue watching: the app hears it from the top frame; "resume" goes back to this frame.
+    progressFrames.set(tabId, sender.frameId);
+    browser.tabs.sendMessage(tabId, m, { frameId: 0 }).catch(() => {});
+  } else if (m.type === "resume") {
+    const frameId = progressFrames.get(tabId);
+    if (frameId !== undefined) {
+      browser.tabs.sendMessage(tabId, { type: "resume", time: m.time }, { frameId }).catch(() => {});
+    }
   }
 });
+
+// The frame whose video last reported its progress, per tab.
+const progressFrames = new Map();
 
 const probes = new Map();
 let probeSeq = 0;

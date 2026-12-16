@@ -76,8 +76,54 @@
     }).catch(() => {});
   }
 
+  // Continue watching: how far the main video got, so the app can offer to go on from there
+  // after a restart. Only long ones (not ads or previews): right away when it starts playing,
+  // every few seconds while it plays, and when it pauses or ends.
+  const MIN_LENGTH = 180;
+  const EVERY_MS = 5000;
+  let main = null;
+  let sentAt = 0;
+
+  function progress(e, force) {
+    const v = e.target;
+    if (!(v instanceof HTMLVideoElement)) return;
+    if (!isFinite(v.duration) || v.duration < MIN_LENGTH) return;
+    if (v !== main && !document.fullscreenElement && visibleArea(v) < 200 * 112) return;
+    const now = Date.now();
+    if (!force && v === main && now - sentAt < EVERY_MS) return;
+    main = v;
+    sentAt = now;
+    browser.runtime.sendMessage({
+      type: "video-progress",
+      time: v.currentTime,
+      duration: v.duration,
+      playing: !v.paused && !v.ended,
+    }).catch(() => {});
+  }
+
+  document.addEventListener("timeupdate", (e) => progress(e, false), true);
+  document.addEventListener("playing", (e) => progress(e, true), true);
+  document.addEventListener("pause", (e) => progress(e, true), true);
+  document.addEventListener("ended", (e) => progress(e, true), true);
+
+  // "Continue from …": the video that reported its progress goes there.
+  function resume(time) {
+    const v = main;
+    if (!v || !v.isConnected) return;
+    v.currentTime = Math.max(0, Math.min(time, isFinite(v.duration) ? v.duration - 1 : time));
+    if (v.paused) v.play().catch(() => {});
+    browser.runtime.sendMessage({
+      type: "media-state",
+      paused: v.paused,
+      time: v.currentTime,
+      duration: isFinite(v.duration) ? v.duration : 0,
+    }).catch(() => {});
+  }
+
   browser.runtime.onMessage.addListener((m) => {
-    if (m.type === "pause") {
+    if (m.type === "resume") {
+      try { resume(m.time); } catch (e) {}
+    } else if (m.type === "pause") {
       for (const v of document.querySelectorAll("video, audio")) {
         try { v.pause(); } catch (e) {}
       }

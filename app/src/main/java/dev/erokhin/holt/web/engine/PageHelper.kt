@@ -29,6 +29,9 @@ class PageHelper(private val engine: BrowserEngine) {
     /** Answers to [media]: the video's state, or null when there's no video it can drive. */
     var mediaListener: (MediaState?) -> Unit = {}
 
+    /** A long video on a tab's page got this far (Continue watching), in any tab. */
+    var progressListener: (session: GeckoSession, progress: VideoProgress) -> Unit = { _, _ -> }
+
     private var extension: WebExtension? = null
     private val ports = WeakHashMap<GeckoSession, WebExtension.Port>()
     private val waiting = WeakHashMap<GeckoSession, Unit>()
@@ -102,6 +105,9 @@ class PageHelper(private val engine: BrowserEngine) {
     fun media(action: String, delta: Double = 0.0, full: Boolean = true): Boolean =
         send(message("media").put("action", action).put("delta", delta).put("full", full))
 
+    /** Moves the video that last reported its progress to [seconds] and plays it. */
+    fun resume(seconds: Double): Boolean = send(message("resume").put("time", seconds))
+
     private fun onMessage(session: GeckoSession, msg: JSONObject) {
         when (msg.optString("type")) {
             "ready" -> listener.onPageReady(session, msg.optString("host"))
@@ -112,6 +118,10 @@ class PageHelper(private val engine: BrowserEngine) {
             "media-state" -> if (session === engine.session) mediaListener(
                 if (msg.optBoolean("none")) null
                 else MediaState(msg.optBoolean("paused"), msg.optDouble("time", 0.0), msg.optDouble("duration", 0.0)),
+            )
+            "video-progress" -> progressListener(
+                session,
+                VideoProgress(msg.optDouble("time", 0.0), msg.optDouble("duration", 0.0), msg.optBoolean("playing")),
             )
         }
     }
@@ -142,6 +152,9 @@ class PageHelper(private val engine: BrowserEngine) {
 
     /** The video after a [media] command; [duration] is 0 for live streams. */
     data class MediaState(val paused: Boolean, val time: Double, val duration: Double)
+
+    /** How far a long video got, in seconds. */
+    data class VideoProgress(val time: Double, val duration: Double, val playing: Boolean)
 
     companion object {
         /** The helper's add-on id (hidden from the add-ons list). */

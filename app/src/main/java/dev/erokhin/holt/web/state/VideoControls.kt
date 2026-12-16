@@ -10,7 +10,7 @@ import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.util.OK_KEYS
 import kotlin.math.abs
-import kotlin.math.roundToInt
+import dev.erokhin.holt.web.util.clockText
 
 /**
  * The remote drives a full-screen video: OK plays / pauses, ◀ ▶ seek. ▲ ▼ bring the cursor back
@@ -173,13 +173,7 @@ class VideoControls(
         statusUntil = SystemClock.uptimeMillis() + STATUS_MS
     }
 
-    private fun clock(seconds: Double): String {
-        val s = seconds.roundToInt().coerceAtLeast(0)
-        val h = s / 3600
-        val m = s / 60 % 60
-        val sec = s % 60
-        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-    }
+    private fun clock(seconds: Double): String = clockText(seconds)
 
     private companion object {
         const val SEEK_S = 10

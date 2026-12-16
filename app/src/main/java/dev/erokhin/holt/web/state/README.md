@@ -37,6 +37,10 @@ likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
   ask again”); Settings → Sites & data.
 - Clear automatically (Settings → Sites & data, or the Clear history window): when Holt Web
   closes, or visits older than a day, 7 or 30 days. Hidden while history isn't saved.
+- Continue watching ([`Watching`](Watching.kt)): where a long video (3 min or more) stopped, per
+  page address. When it starts again from earlier, “Continue from 23:41?” — OK jumps there; the
+  unfinished ones lead the home screen's History row (opening one jumps right away). Not in
+  incognito; part of the history, so it's off and hidden while history isn't saved.
 
 ## On start
 The home screen, or the last session with all its tabs and their back / forward history

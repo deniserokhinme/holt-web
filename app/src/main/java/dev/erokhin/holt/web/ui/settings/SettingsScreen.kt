@@ -340,6 +340,8 @@ private fun SitesSection(app: HoltApp) {
             if (app.settings.saveHistory) {
                 app.settings.changeSaveHistory(false)
                 app.library.clearHistory()
+                // Where videos stopped is history too.
+                app.watching.clear()
                 app.toasts.show("History cleared and no longer saved")
             }
         }
@@ -351,6 +353,32 @@ private fun SitesSection(app: HoltApp) {
     }
     Spacer(Modifier.height(6.dp))
     dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, "Clear history…")
+    // Where videos stopped is part of the history: without it, nothing to choose.
+    if (app.settings.saveHistory) ContinueWatchingChoice(app)
+}
+
+@Composable
+private fun ContinueWatchingChoice(app: HoltApp) {
+    Label("Continue watching")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OptionRow("Remember where videos stopped", "go on from there next time", app.settings.rememberVideos, Modifier.weight(1f)) {
+            app.settings.changeRememberVideos(true)
+        }
+        OptionRow("Don't remember", "also forgets what's saved", !app.settings.rememberVideos, Modifier.weight(1f)) {
+            if (app.settings.rememberVideos) {
+                app.settings.changeRememberVideos(false)
+                app.watching.clear()
+                app.toasts.show("Video positions forgotten and no longer saved")
+            }
+        }
+    }
+    if (app.settings.rememberVideos) {
+        Spacer(Modifier.height(6.dp))
+        dev.erokhin.holt.web.ui.components.PillButton("Forget where videos stopped", onClick = {
+            val n = app.watching.clear()
+            app.toasts.show(if (n > 0) "Forgot $n video${if (n == 1) "" else "s"}" else "Nothing to forget")
+        })
+    }
 }
 
 @Composable

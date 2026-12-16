@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.PageEntry
+import dev.erokhin.holt.web.data.WatchEntry
+import dev.erokhin.holt.web.util.clockText
+import androidx.compose.material.icons.filled.PlayArrow
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import dev.erokhin.holt.web.util.hostOf
@@ -77,6 +80,10 @@ fun HomeScreen(app: HoltApp) {
     val version = app.library.version
     val likes = remember(version) { app.library.likes() }
     val recent = remember(version) { app.library.recent(6) }
+    // Continue watching (only while it's on): unfinished videos lead the History row.
+    val watchingVersion = app.watching.version
+    val watchingOn = app.settings.saveHistory && app.settings.rememberVideos
+    val watching = remember(watchingVersion, watchingOn) { if (watchingOn) app.watching.list(8) else emptyList() }
     val firstFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     // The page view is laid out under the home screen, so its shape is known here.
@@ -115,13 +122,19 @@ fun HomeScreen(app: HoltApp) {
 
         // History
         Spacer(Modifier.height(14.dp))
-        RowTitle("History", HoltIcons.History)
+        RowTitle(if (watching.isEmpty()) "History" else "Continue watching · History", HoltIcons.History)
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             // Extra room on top (pulled back up by the offset) for the snow piling up above the cards.
                 contentPadding = PaddingValues(start = Margin, end = Margin, top = 15.dp + SnowRoom, bottom = 15.dp),
                 modifier = Modifier.pullUp(SnowRoom),
         ) {
+            items(watching, key = { "watch:" + it.url }) { entry ->
+                WatchCard(entry, snow = app.settings.christmas) {
+                    app.watching.continueOn(entry.url)
+                    app.browser.open(entry.url)
+                }
+            }
             items(recent, key = { it.url + it.time }) { entry ->
                 HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} \u00B7 ${timeLabel(entry.time)}", snow = app.settings.christmas) {
                     app.browser.open(entry.url)
@@ -269,6 +282,55 @@ private fun HistoryCard(title: String, sub: String, icon: ImageVector? = null, s
                 Spacer(Modifier.height(2.dp))
                 Text(sub, color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+}
+
+/** An unfinished video: its page, how far it got and how much is left, with a progress bar. */
+@Composable
+private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
+    FocusBox(
+        onClick = onClick,
+        modifier = Modifier.snowCap(snow).size(width = 237.dp, height = 81.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = C.Card,
+        focusedColor = C.Card,
+        focusScale = 1.1f,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.PlayArrow, null, tint = C.Accent, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    entry.title.ifBlank { hostOf(entry.url) },
+                    color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                val left = ((entry.duration - entry.position) / 60).toInt().coerceAtLeast(1)
+                Text(
+                    "${clockText(entry.position)} · $left min left",
+                    color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        // How far it got.
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(C.Text.copy(alpha = 0.15f)),
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth(entry.fraction)
+                .height(4.dp)
+                .background(C.Accent),
+        )
         }
     }
 }

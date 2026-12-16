@@ -31,7 +31,8 @@ the `holtweb` native-messaging port; the app side is
 - [`content.js`](content.js) — the top frame of every page: text selection with the cursor, pasting
   into the remembered field and caret, page zoom; passes messages between the app and the other scripts.
 - [`video.js`](video.js) — every frame: reports that the page has a video, pauses videos when one goes
-  to another player, and plays / pauses / seeks the full-screen video for the remote.
+  to another player, and plays / pauses / seeks the full-screen video for the remote. For Continue
+  watching it reports how far a long video (3 min or more) got, and jumps back there on request.
 - [`background.js`](background.js) — finds the video a page plays (files and `.m3u8` / `.mpd`
   playlists) so it can be opened in another player, and sends video commands to every frame.
 - [`manifest.json`](manifest.json) — raise `version` whenever the scripts change: the app reinstalls
