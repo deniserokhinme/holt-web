@@ -1,6 +1,7 @@
 // Holt Web helper, every frame: reports that the page has a video, with its address when it's a
 // real one (not blob:), pauses videos when the app hands the video to another app, and plays,
-// pauses or seeks the full-screen video for the remote.
+// pauses or seeks a video for the remote: the full-screen one, or (Video controls on a normal
+// page) the one on screen that plays, e.g. an ad over the player's own buttons.
 (() => {
   function check(e) {
     const v = e.target;
@@ -30,9 +31,35 @@
     return best;
   }
 
+  // How much of the video is on screen (px²).
+  function visibleArea(v) {
+    const r = v.getBoundingClientRect();
+    const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
+    const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+
+  // The video the remote drives in this frame, with a score to compare it with other frames'.
+  // Full screen ([full]): only the full-screen one. Otherwise the biggest on screen, and one that
+  // plays counts 4× (an ad plays while the film under it waits, a small muted preview stays small).
+  function target(full) {
+    const fs = fullScreenVideo();
+    if (fs) return { v: fs, score: 1e12 };
+    if (full || document.fullscreenElement) return null;
+    let best = null;
+    for (const v of document.querySelectorAll("video")) {
+      const area = visibleArea(v);
+      if (area < 120 * 68) continue;
+      const score = area * (!v.paused && !v.ended ? 4 : 1);
+      if (!best || score > best.score) best = { v, score };
+    }
+    return best;
+  }
+
   function media(m) {
-    const v = fullScreenVideo();
-    if (!v) return;
+    const t = target(m.full);
+    if (!t) return;
+    const v = t.v;
     if (m.action === "toggle") {
       if (v.paused || v.ended) v.play().catch(() => {});
       else v.pause();
@@ -40,6 +67,7 @@
       const end = isFinite(v.duration) ? v.duration : Infinity;
       v.currentTime = Math.max(0, Math.min(end, v.currentTime + (m.delta || 0)));
     }
+    // "state": nothing to do, just say how the video is.
     browser.runtime.sendMessage({
       type: "media-state",
       paused: v.paused, // play() and pause() change it right away
@@ -53,6 +81,11 @@
       for (const v of document.querySelectorAll("video, audio")) {
         try { v.pause(); } catch (e) {}
       }
+    } else if (m.type === "media-probe") {
+      // background.js asks every frame and sends the command to the best one.
+      let t = null;
+      try { t = target(m.full); } catch (e) {}
+      if (t) browser.runtime.sendMessage({ type: "media-candidate", id: m.id, score: t.score }).catch(() => {});
     } else if (m.type === "media") {
       try { media(m); } catch (e) {}
     }

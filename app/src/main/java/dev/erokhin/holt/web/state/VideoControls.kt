@@ -16,6 +16,10 @@ import kotlin.math.roundToInt
  * The remote drives a full-screen video: OK plays / pauses, ◀ ▶ seek. ▲ ▼ bring the cursor back
  * (for the player's own buttons: quality, subtitles, …); once the cursor rests a few seconds, the
  * buttons drive the video again.
+ *
+ * Video controls ([toggle]: the menu, the long-press menu or a remote button) do the same on a
+ * normal page, e.g. to skip an ad that covers the player's own buttons before full screen.
+ * There ▲ ▼, Back or the same button give the cursor back.
  */
 class VideoControls(
     private val helper: PageHelper,
@@ -26,6 +30,13 @@ class VideoControls(
     /** ▲ ▼ gave the buttons to the cursor. */
     var cursorMode by mutableStateOf(false)
         private set
+
+    /** Video controls on a page that isn't full screen. */
+    var pageMode by mutableStateOf(false)
+        private set
+
+    /** The buttons can drive a video: full screen, or Video controls turned on. */
+    private val on: Boolean get() = browser.fullScreen || pageMode
 
     /** What the video did (paused, the time after a seek), shown at the top for a moment. */
     var status by mutableStateOf<String?>(null)
@@ -46,9 +57,49 @@ class VideoControls(
 
     /** The buttons drive the video now (the cursor is hidden). */
     fun active(now: Long = SystemClock.uptimeMillis()): Boolean =
-        browser.fullScreen && nav.overlay == Overlay.NONE && !(cursorMode && !cursor.idle(now))
+        on && nav.overlay == Overlay.NONE && !(cursorMode && !cursor.idle(now))
+
+    /**
+     * The Video controls button: on a normal page turns them on or off; full screen, switches
+     * between the video and the cursor (like ▲ ▼, and back without waiting).
+     */
+    fun toggle() {
+        val now = SystemClock.uptimeMillis()
+        when {
+            browser.fullScreen -> if (active(now)) giveToCursor() else {
+                cursorMode = false
+                helper.media("state")
+            }
+            pageMode -> stop()
+            else -> {
+                pageMode = true
+                cursorMode = false
+                status = null
+                seekSum = 0
+                hintUntil = now + HINT_MS
+                // Is there a video at all? "None" turns it off again (see onState).
+                helper.media("state", full = false)
+            }
+        }
+    }
+
+    /** Video controls off: the cursor drives the page again. */
+    fun stop() {
+        if (!pageMode) return
+        pageMode = false
+        hintUntil = 0L
+        status = null
+        cursor.touch()
+    }
+
+    private fun giveToCursor() {
+        cursorMode = true
+        hintUntil = 0L
+        cursor.touch()
+    }
 
     fun onFullScreen(fullScreen: Boolean) {
+        pageMode = false
         cursorMode = false
         status = null
         seekSum = 0
@@ -57,7 +108,7 @@ class VideoControls(
 
     /** Returns true if the key went to the video. */
     fun onKey(event: KeyEvent): Boolean {
-        if (!browser.fullScreen || nav.overlay != Overlay.NONE) return false
+        if (!on || nav.overlay != Overlay.NONE) return false
         val now = SystemClock.uptimeMillis()
         if (cursorMode) {
             if (!cursor.idle(now)) return false
@@ -69,7 +120,7 @@ class VideoControls(
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
             -> if (down && event.repeatCount == 0) {
                 hintUntil = 0L
-                helper.media("toggle")
+                helper.media("toggle", full = browser.fullScreen)
             }
 
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND,
@@ -81,14 +132,13 @@ class VideoControls(
                 seekSum += step
                 lastSeek = now
                 hintUntil = 0L
-                helper.media("seek", step.toDouble())
+                helper.media("seek", step.toDouble(), full = browser.fullScreen)
             }
 
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                // The cursor takes over, from where it was; this key already moves it.
-                cursorMode = true
-                hintUntil = 0L
-                cursor.touch()
+                // The cursor takes over, from where it was; this key already moves it. On a
+                // normal page that ends Video controls; full screen, resting gives them back.
+                if (browser.fullScreen) giveToCursor() else stop()
                 return false
             }
 
@@ -99,6 +149,12 @@ class VideoControls(
 
     private fun onState(state: PageHelper.MediaState?) {
         if (state == null) {
+            if (pageMode && !browser.fullScreen) {
+                stop()
+                show("No video on screen to control")
+                return
+            }
+            if (!browser.fullScreen) return
             // Full screen, but not a video we can reach (or no video at all): the cursor it is.
             cursorMode = true
             cursor.touch()

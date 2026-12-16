@@ -72,14 +72,19 @@ browser.runtime.onMessage.addListener((m, sender) => {
     // The video goes to another player: stop it here, in every frame.
     browser.tabs.sendMessage(tabId, { type: "pause" }).catch(() => {});
   } else if (m.type === "media") {
-    // The remote plays / pauses / seeks the full-screen video: every frame gets it, the one that
-    // shows it full screen answers. No answer: the full-screen thing has no video we can reach.
-    clearTimeout(mediaWait.get(tabId));
-    mediaWait.set(tabId, setTimeout(() => {
-      mediaWait.delete(tabId);
-      browser.tabs.sendMessage(tabId, { type: "media-state", none: true }, { frameId: 0 }).catch(() => {});
-    }, 600));
-    browser.tabs.sendMessage(tabId, { type: "media", action: m.action, delta: m.delta }).catch(() => {});
+    // The remote plays / pauses / seeks a video. Every frame says what it has (video.js), and
+    // only the best one gets the command: a player and its ad are often in different frames.
+    const old = probes.get(tabId);
+    if (old) clearTimeout(old.timer);
+    const probe = { id: ++probeSeq, best: null, m };
+    probe.timer = setTimeout(() => finishProbe(tabId, probe), 200);
+    probes.set(tabId, probe);
+    browser.tabs.sendMessage(tabId, { type: "media-probe", id: probe.id, full: !!m.full }).catch(() => {});
+  } else if (m.type === "media-candidate") {
+    const probe = probes.get(tabId);
+    if (probe && probe.id === m.id && (!probe.best || m.score > probe.best.score)) {
+      probe.best = { score: m.score, frameId: sender.frameId };
+    }
   } else if (m.type === "media-state") {
     clearTimeout(mediaWait.get(tabId));
     mediaWait.delete(tabId);
@@ -87,4 +92,24 @@ browser.runtime.onMessage.addListener((m, sender) => {
   }
 });
 
+const probes = new Map();
+let probeSeq = 0;
 const mediaWait = new Map();
+
+// No frame with a video (or its answer never comes): the app hears "none".
+function noMedia(tabId) {
+  browser.tabs.sendMessage(tabId, { type: "media-state", none: true }, { frameId: 0 }).catch(() => {});
+}
+
+function finishProbe(tabId, probe) {
+  if (probes.get(tabId) === probe) probes.delete(tabId);
+  if (!probe.best) return noMedia(tabId);
+  const m = probe.m;
+  clearTimeout(mediaWait.get(tabId));
+  mediaWait.set(tabId, setTimeout(() => { mediaWait.delete(tabId); noMedia(tabId); }, 600));
+  browser.tabs.sendMessage(
+    tabId,
+    { type: "media", action: m.action, delta: m.delta, full: !!m.full },
+    { frameId: probe.best.frameId },
+  ).catch(() => {});
+}

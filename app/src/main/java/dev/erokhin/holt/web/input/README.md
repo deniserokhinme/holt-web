@@ -41,6 +41,12 @@ A hint shows when a video goes full screen, and what happened (paused, the time 
 at the top for a moment. After ▲ ▼ the cursor works as usual; leave it for a few seconds and it hides,
 and OK and ◀ ▶ control the video again. If the full-screen player has no video that can be reached,
 the cursor stays.
+
+**Video controls** do the same without full screen, e.g. to skip an ad that covers the player's own
+buttons: Menu → Video controls, hold OK on the video → Video controls, or a button given
+“Cursor / video controls” in Settings → Remote buttons. They drive the biggest video on screen,
+one that plays first (an ad, even in its own frame). ▲ ▼, Back or the same button give the cursor
+back; in full screen that button switches between the video and the cursor.
 (Code: [`state/VideoControls`](../state/VideoControls.kt), and the
 [built-in extension](../../../../../../assets/helper/README.md) finds the video.)
 
