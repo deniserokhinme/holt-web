@@ -324,6 +324,15 @@ private fun SitesSection(app: HoltApp) {
         OptionRow("Home screen", null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
         OptionRow("Last session", "open tabs and their history", app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
     }
+    Label("Links from other apps (Holt Drop)")
+    dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries.chunked(2).forEach { pair ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            pair.forEach { how ->
+                OptionRow(how.label, null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
+            }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
     Label("History")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OptionRow("Save history", "pages show up in History", app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }

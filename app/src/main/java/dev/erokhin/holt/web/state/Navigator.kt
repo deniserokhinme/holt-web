@@ -47,6 +47,9 @@ class Navigator(private val hasPage: () -> Boolean) {
     /** The Clear history window: how far back (from History and Settings → Sites & data). */
     var clearHistory by mutableStateOf(false)
 
+    /** A link from another app (Holt Drop) waiting for "normal tab or incognito?". */
+    var openLink by mutableStateOf<String?>(null)
+
     /** The intro cards, opened again from Settings → About (the first launch shows them anyway). */
     var tour by mutableStateOf(false)
 

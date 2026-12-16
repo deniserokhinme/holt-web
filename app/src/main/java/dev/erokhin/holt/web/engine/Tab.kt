@@ -10,7 +10,12 @@ import org.mozilla.geckoview.GeckoSession
  * One browser tab: a GeckoSession and what we know about its page.
  * The fields are Compose state, so the UI reads them directly and redraws when they change.
  */
-class Tab internal constructor(val id: Int, internal val session: GeckoSession) {
+class Tab internal constructor(
+    val id: Int,
+    internal val session: GeckoSession,
+    /** Private browsing: no history, not kept for the next start, cookies gone when it closes. */
+    val incognito: Boolean = false,
+) {
     var url by mutableStateOf("")
         internal set
     var title by mutableStateOf("")

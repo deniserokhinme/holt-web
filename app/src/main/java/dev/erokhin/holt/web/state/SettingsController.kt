@@ -79,6 +79,15 @@ class SettingsController(
         autoClear = rule
     }
 
+    /** How a link from another app (Holt Drop) opens. */
+    var outsideLinks by mutableStateOf(LinkOpening.of(prefs.outsideLinks))
+        private set
+
+    fun changeOutsideLinks(how: LinkOpening) {
+        prefs.outsideLinks = how.name
+        outsideLinks = how
+    }
+
     /** On start: the last session's tabs, or the home screen. */
     var restoreSession by mutableStateOf(prefs.restoreSession)
         private set
@@ -186,6 +195,17 @@ class SettingsController(
     fun changeChristmas(on: Boolean) {
         prefs.christmas = on
         christmas = on
+    }
+
+    /** How links from other apps open (Settings → Sites & data). */
+    enum class LinkOpening(val label: String) {
+        NORMAL("Normal tab"),
+        INCOGNITO("Incognito tab"),
+        ASK("Ask every time");
+
+        companion object {
+            fun of(name: String) = entries.firstOrNull { it.name == name } ?: ASK
+        }
     }
 
     companion object {

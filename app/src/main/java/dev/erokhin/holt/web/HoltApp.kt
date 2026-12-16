@@ -75,7 +75,7 @@ class HoltApp(context: Context) {
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
         controllers.canAsk = {
             !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
-                !nav.clearHistory && !nav.showImagePicker && nav.qr == null && !browser.fullScreen &&
+                !nav.clearHistory && !nav.showImagePicker && nav.qr == null && nav.openLink == null && !browser.fullScreen &&
                 nav.overlay != Overlay.ADDRESS
         }
     }
@@ -119,16 +119,43 @@ class HoltApp(context: Context) {
         engine.close()
     }
 
-    /** Another app asked us to open something (Holt Drop: a link or a photo). */
+    /**
+     * Another app asked us to open something (Holt Drop: a link or a photo). A link opens as
+     * Settings → Sites & data → Links from other apps says: a normal tab, incognito, or ask.
+     */
     fun openFromOutside(uri: Uri, type: String?) {
         if (uri.scheme == "content") {
             pictures.open(uri, type)
-        } else if (restored && browser.hasPage) {
-            // Don't replace the page that was just brought back.
-            restored = false
-            browser.openInNewTab(uri.toString())
-        } else {
-            browser.open(uri.toString())
+            return
+        }
+        when (settings.outsideLinks) {
+            SettingsController.LinkOpening.NORMAL -> openOutsideLink(uri.toString(), incognito = false)
+            SettingsController.LinkOpening.INCOGNITO -> openOutsideLink(uri.toString(), incognito = true)
+            SettingsController.LinkOpening.ASK -> nav.openLink = uri.toString()
+        }
+    }
+
+    /** The answer to "normal tab or incognito?"; [remember] stops the question for good. */
+    fun answerOpenLink(incognito: Boolean, remember: Boolean) {
+        val url = nav.openLink ?: return
+        nav.openLink = null
+        if (remember) {
+            settings.changeOutsideLinks(
+                if (incognito) SettingsController.LinkOpening.INCOGNITO else SettingsController.LinkOpening.NORMAL,
+            )
+        }
+        openOutsideLink(url, incognito)
+    }
+
+    private fun openOutsideLink(url: String, incognito: Boolean) {
+        when {
+            incognito -> browser.openInNewTab(url, incognito = true, quiet = true)
+            // Don't replace the page that was just brought back, nor load into an incognito tab.
+            (restored && browser.hasPage) || browser.incognito -> {
+                restored = false
+                browser.openInNewTab(url, incognito = false)
+            }
+            else -> browser.open(url)
         }
     }
 
@@ -174,6 +201,7 @@ class HoltApp(context: Context) {
             nav.qr != null -> nav.qr = null
             nav.license != null -> nav.license = null
             nav.clearHistory -> nav.clearHistory = false
+            nav.openLink != null -> nav.openLink = null
             cursor.selecting -> cursor.cancelSelection()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()
@@ -213,7 +241,7 @@ class HoltApp(context: Context) {
                 page.onPageChanged(url)
                 video.stop()
             }
-            library.recordVisit(url)
+            if (!tab.incognito) library.recordVisit(url)
         }
 
         override fun onTabSwitched(tab: Tab) {
@@ -222,7 +250,9 @@ class HoltApp(context: Context) {
             page.onPageChanged(tab.url)
         }
 
-        override fun onTitle(tab: Tab, title: String) = library.recordTitle(tab.url, title)
+        override fun onTitle(tab: Tab, title: String) {
+            if (!tab.incognito) library.recordTitle(tab.url, title)
+        }
 
         override fun onExtensionLink(url: String) = addons.install(url)
 
@@ -232,7 +262,7 @@ class HoltApp(context: Context) {
 
         /** Liked pages keep their latest screenshot for the home screen. */
         override fun onThumbnail(tab: Tab, bitmap: android.graphics.Bitmap) {
-            if (library.isLiked(tab.url)) library.thumbnails.save(tab.url, bitmap)
+            if (!tab.incognito && library.isLiked(tab.url)) library.thumbnails.save(tab.url, bitmap)
         }
 
         override fun onSessionCreated(session: GeckoSession) {
