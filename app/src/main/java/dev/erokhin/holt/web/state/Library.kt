@@ -64,6 +64,9 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
     /** Settings → Sites & data → Clear automatically. */
     var autoClearRule: () -> AutoClear = { AutoClear.OFF }
 
+    /** The whole history went (by hand, or when Holt Web closes): what else remembers sites goes too. */
+    var onAllCleared: () -> Unit = {}
+
     /** When [autoClear] last ran (ms); it runs at start, on a change, and then at most hourly. */
     private var lastAutoClear = 0L
 
@@ -76,7 +79,7 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
         lastAutoClear = now
         val deleted = when (val rule = autoClearRule()) {
             AutoClear.OFF -> return 0
-            AutoClear.ON_CLOSE -> if (sessionEnd) store.clearHistory() else return 0
+            AutoClear.ON_CLOSE -> if (sessionEnd) store.clearHistory().also { onAllCleared() } else return 0
             else -> store.clearHistoryBefore(now - rule.days * DAY_MS)
         }
         if (deleted > 0) version++
@@ -129,6 +132,7 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
     /** Deletes the history of the last [span] (likes stay). Returns how many visits went. */
     fun clearHistory(span: HistorySpan = HistorySpan.ALL): Int {
         val deleted = store.clearHistory(span.since())
+        if (span == HistorySpan.ALL) onAllCleared()
         version++
         return deleted
     }

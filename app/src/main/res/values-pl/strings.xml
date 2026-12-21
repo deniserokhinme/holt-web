@@ -589,7 +589,18 @@
     <string name="intro_controls_back_note">poprzednia strona; na pierwszej – start</string>
 
     <string name="intro_buttons_title">Twoje własne przyciski</string>
-    <string name="intro_buttons_body">Każdy przycisk pilota może robić coś innego: otwierać menu, nową kartę, karty, historię, odświeżać, polubić stronę, strona w górę lub w dół…</string>
+    <string name="intro_buttons_body">Każdy przycisk pilota może robić coś innego: otwierać menu, nową kartę, karty, historię, odświeżać, polubić stronę, strona w górę lub w dół, powiększać stronę… W trybie powiększania ◀ ▶ zmniejszają lub powiększają stronę.</string>
     <string name="intro_buttons_note1">Ustawienia → Przyciski pilota: wybierz akcję, naciśnij Przypisz, potem naciśnij przycisk. Przycisk może mieć jedną akcję dla krótkiego naciśnięcia i inną dla przytrzymania.</string>
     <string name="intro_buttons_note2">Strzałki, OK i krótkie Wstecz zawsze działają tak samo.</string>
+
+    <string name="remote_actions_zoom_mode_label">Tryb powiększania</string>
+    <string name="remote_actions_zoom_mode_note">◀ ▶ powiększają stronę, ▼ resetuje</string>
+    <string name="remote_actions_zoom_in_label">Powiększ</string>
+    <string name="remote_actions_zoom_out_label">Pomniejsz</string>
+    <string name="zoom_mode_hint">◀ mniej  ·  ▶ więcej  ·  ▼ reset  ·  OK lub Wstecz: gotowe</string>
+    <string name="settings_appearance_text_size">Rozmiar tekstu na stronach</string>
+    <string name="settings_appearance_page_zoom">Powiększenie stron</string>
+    <string name="settings_appearance_page_zoom_note">Dla każdej strony, której nie powiększyłeś sam. Powiększone strony zachowują własne.</string>
+    <string name="settings_appearance_smaller">Mniejszy</string>
+    <string name="settings_appearance_bigger">Większy</string>
 </resources>

@@ -49,6 +49,9 @@ val RemoteAction.label: Int
         RemoteAction.VIDEO_CONTROLS -> R.string.remote_actions_video_controls_label
         RemoteAction.PAGE_DOWN -> R.string.remote_actions_page_down_label
         RemoteAction.PAGE_UP -> R.string.remote_actions_page_up_label
+        RemoteAction.ZOOM_MODE -> R.string.remote_actions_zoom_mode_label
+        RemoteAction.ZOOM_IN -> R.string.remote_actions_zoom_in_label
+        RemoteAction.ZOOM_OUT -> R.string.remote_actions_zoom_out_label
     }
 
 /** What the action does, for the ones whose name doesn't say it all; null for the rest. */
@@ -62,5 +65,6 @@ val RemoteAction.note: Int?
         RemoteAction.TABS -> R.string.remote_actions_tabs_note
         RemoteAction.SCROLL_MODE -> R.string.remote_actions_scroll_mode_note
         RemoteAction.VIDEO_CONTROLS -> R.string.remote_actions_video_controls_note
+        RemoteAction.ZOOM_MODE -> R.string.remote_actions_zoom_mode_note
         else -> null
     }

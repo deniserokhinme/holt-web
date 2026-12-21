@@ -51,6 +51,8 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         }
 
         if (cursorHasKeys()) {
+            // Zoom mode: ◀ ▶ zoom, ▼ resets, OK leaves.
+            if (!cursor.selecting && app.page.onZoomKey(event)) return true
             // "Continue from …?" takes OK while it's up.
             if (nav.overlay == Overlay.NONE && !cursor.selecting && app.watching.onKey(event)) return true
             // A full-screen video takes OK and ◀ ▶ (▲ ▼ give them back to the cursor).
@@ -89,7 +91,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         val down = event.action == KeyEvent.ACTION_DOWN
         if (!hasHold) {
             // Page up / down repeat while held; everything else fires once.
-            if (down && (event.repeatCount == 0 || short!!.repeats)) app.perform(short!!)
+            if (down && (event.repeatCount == 0 || short!!.repeats)) app.perform(short!!, repeat = event.repeatCount > 0)
             return true
         }
         if (down) {

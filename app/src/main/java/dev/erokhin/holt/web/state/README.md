@@ -11,8 +11,13 @@ Back on the home screen returns to the open site.
 
 ## Sites
 - Desktop versions of sites by default; a tab can switch to the mobile one from the menu.
-- Zoom from the menu, video and full screen
-  ([remote buttons in full screen](../input/README.md#full-screen-videos)).
+- Video and full screen ([remote buttons in full screen](../input/README.md#full-screen-videos)).
+- Page zoom (50–200 %): from the menu, Zoom in / out remote buttons, or zoom mode (a remote button:
+  ◀ ▶ zoom, ▼ back to the default, OK or Back leave). Each site keeps its zoom across restarts;
+  the rest get the default page zoom (Settings → Appearance). Which sites were zoomed counts as
+  history: kept in the app's settings (not cookies), only while history is saved, cleared with the
+  whole history; incognito zooms last until the incognito tabs close. Quick OK presses don't zoom the page
+  (the engine's double-tap zoom is off).
 - Tabs: links that open a new window open a new tab; the tabs button shows all of them.
 - Not yet: file downloads.
 
@@ -54,7 +59,8 @@ and work with the cursor; Back closes them.
 ## Settings
 - Search engine: 6 built in, or your own with `%s`.
 - Language: English, German or Polish, or the TV's own (the default); sites get the same one.
-- Appearance: themes, fonts, home background, and the Christmas vibe — snow falls on the home screen
+- Appearance: themes, fonts, text size on sites (50–150 %), the default page zoom, home background,
+  and the Christmas vibe — snow falls on the home screen
   and piles up on the cards; lumps break off the full drifts, roll to the bottom and build a snowman.
 - Cursor: speed and size.
 - Remote buttons and screen edges: see [Remote buttons](../input/README.md).

@@ -48,6 +48,21 @@ class Prefs(context: Context) {
         get() = sp.getFloat("cursor_size", 1f)
         set(v) = sp.edit().putFloat("cursor_size", v).apply()
 
+    /** Text size on sites, 0.5 … 1.5 (Settings → Appearance). */
+    var textSize: Float
+        get() = sp.getFloat("text_size", 1f)
+        set(v) = sp.edit().putFloat("text_size", v).apply()
+
+    /** Page zoom for sites without their own, 0.5 … 2 (Settings → Appearance). */
+    var defaultZoom: Float
+        get() = sp.getFloat("default_zoom", 1f)
+        set(v) = sp.edit().putFloat("default_zoom", v).apply()
+
+    /** Each site's own page zoom (see SiteZooms). */
+    var siteZooms: String
+        get() = sp.getString("site_zooms", "") ?: ""
+        set(v) = sp.edit().putString("site_zooms", v).apply()
+
     var themeId: String
         get() = sp.getString("theme", "holt") ?: "holt"
         set(v) = sp.edit().putString("theme", v).apply()

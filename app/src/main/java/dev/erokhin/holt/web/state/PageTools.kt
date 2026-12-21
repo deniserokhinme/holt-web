@@ -3,19 +3,23 @@ package dev.erokhin.holt.web.state
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.copySelection
 import dev.erokhin.holt.web.engine.typeText
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.util.Clip
+import dev.erokhin.holt.web.util.OK_KEYS
 import dev.erokhin.holt.web.util.hostOf
 import org.mozilla.geckoview.GeckoSession
+import kotlin.math.roundToInt
 
 /**
  * What the remote does to the page itself: the long-press menu (links, images, selected text,
@@ -26,6 +30,7 @@ class PageTools(
     private val helper: PageHelper,
     private val nav: Navigator,
     private val toasts: Toaster,
+    private val zooms: SiteZooms,
     private val closePopup: () -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
@@ -156,34 +161,115 @@ class PageTools(
 
     // --- Zoom ---
 
-    /** Page zoom per site for this run (1 = normal). */
-    private val zoomByHost = HashMap<String, Float>()
-
     /** Zoom of the page on screen. */
-    var pageZoom by mutableFloatStateOf(1f)
+    var pageZoom by mutableFloatStateOf(zooms.default)
         private set
 
-    /** Makes the whole page smaller or bigger (helps with windows that don't fit the screen). [delta] 0 resets. */
+    /**
+     * Makes the whole page smaller or bigger (helps with windows that don't fit the screen) and
+     * remembers it for the site. [delta] 0 goes back to the default zoom (Settings → Appearance).
+     */
     fun changeZoom(delta: Float) {
-        val z = if (delta == 0f) 1f else (pageZoom + delta).coerceIn(0.5f, 2f)
-        val rounded = Math.round(z * 10f) / 10f
         val host = hostOf(engine.current.url)
-        if (host.isNotBlank()) zoomByHost[host] = rounded
-        pageZoom = rounded
-        val zoomed = helper.setZoom(rounded)
-        if (zoomed) toasts.show(R.string.page_zoom, (rounded * 100).toInt()) else toasts.show(R.string.page_no_zoom)
+        val target = if (delta == 0f) zooms.default else pageZoom + delta
+        val z = if (engine.current.incognito) {
+            // Incognito: only until its tabs close, never written down. Back at the default (and
+            // no zoom of its own outside incognito), the site follows the default again.
+            SiteZooms.clamp(target).also {
+                if (it == zooms.default && zooms.own(host) == null) incognitoZooms.remove(host)
+                else if (host.isNotBlank()) incognitoZooms[host] = it
+            }
+        } else {
+            zooms.set(host, target)
+        }
+        pageZoom = z
+        val zoomed = helper.setZoom(z)
+        // Zoom mode shows the zoom itself.
+        when {
+            !zoomed -> toasts.show(R.string.page_no_zoom)
+            !zoomMode -> toasts.show(R.string.page_zoom, (z * 100).roundToInt())
+        }
+    }
+
+    /**
+     * Zoom − / + from a remote button. [repeat]: the button is held; then a step every so often,
+     * so the page can lay itself out again (separate presses all count).
+     */
+    fun stepZoom(delta: Float, repeat: Boolean) {
+        val now = SystemClock.uptimeMillis()
+        if (repeat && now - lastZoomStep < ZOOM_REPEAT_MS) return
+        lastZoomStep = now
+        changeZoom(delta)
+    }
+
+    private var lastZoomStep = 0L
+
+    /** Settings → Appearance → Page zoom changed: open pages without a zoom of their own follow it. */
+    fun onDefaultZoom(zoom: Float) {
+        zooms.default = zoom
+        engine.tabs.filter { it.hasPage }.forEach { tab ->
+            val host = hostOf(tab.url)
+            if (zooms.own(host) != null || (tab.incognito && host in incognitoZooms)) return@forEach
+            helper.setZoom(zoom, tab.session)
+        }
+        pageZoom = zoomOf(hostOf(engine.current.url), engine.current.incognito)
     }
 
     /** Another tab or site is on screen. */
     fun onPageChanged(url: String) {
-        pageZoom = zoomByHost[hostOf(url)] ?: 1f
+        pageZoom = zoomOf(hostOf(url), engine.current.incognito)
+        stopZoomMode()
+    }
+
+    /** Tabs were opened or closed: once no incognito tab is left, their zooms go. */
+    fun onTabsChanged() {
+        if (engine.tabs.none { it.incognito }) incognitoZooms.clear()
+    }
+
+    /** Zooms set in incognito tabs: kept in memory while any of them is open. */
+    private val incognitoZooms = HashMap<String, Float>()
+
+    private fun zoomOf(host: String, incognito: Boolean): Float =
+        (if (incognito) incognitoZooms[host] else null) ?: zooms.of(host)
+
+    // --- Zoom mode: ◀ ▶ zoom, ▼ resets, OK or Back leave ---
+
+    var zoomMode by mutableStateOf(false)
+        private set
+
+    fun toggleZoomMode() {
+        if (zoomMode) stopZoomMode() else {
+            zoomMode = true
+            pageZoom = zoomOf(hostOf(engine.current.url), engine.current.incognito)
+        }
+    }
+
+    fun stopZoomMode() {
+        zoomMode = false
+    }
+
+    /** Returns true if the key went to zoom mode. */
+    fun onZoomKey(event: KeyEvent): Boolean {
+        if (!zoomMode || nav.overlay != Overlay.NONE) return false
+        val down = event.action == KeyEvent.ACTION_DOWN
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
+                if (down) stepZoom(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -ZOOM_STEP else ZOOM_STEP, event.repeatCount > 0)
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (down && event.repeatCount == 0) changeZoom(0f)
+            // OK leaves on its key-up, so the page doesn't get the rest of the press.
+            in OK_KEYS -> if (!down) stopZoomMode()
+            KeyEvent.KEYCODE_DPAD_UP -> Unit
+            else -> return false
+        }
+        return true
     }
 
     // --- Messages from the page helper ---
 
     val helperListener = object : PageHelper.Listener {
         override fun onPageReady(session: GeckoSession, host: String) {
-            val z = zoomByHost[host] ?: 1f
+            val incognito = engine.tabs.firstOrNull { it.session === session }?.incognito == true
+            val z = zoomOf(host, incognito)
             if (z != 1f) helper.setZoom(z, session)
             if (session === engine.session) pageZoom = z
         }
@@ -193,5 +279,11 @@ class PageTools(
         override fun onPasted(ok: Boolean) {
             if (!ok) toasts.show(R.string.page_pick_field)
         }
+    }
+
+    companion object {
+        /** One step of Zoom − / + (menu, remote buttons, zoom mode). */
+        const val ZOOM_STEP = 0.1f
+        private const val ZOOM_REPEAT_MS = 200L
     }
 }

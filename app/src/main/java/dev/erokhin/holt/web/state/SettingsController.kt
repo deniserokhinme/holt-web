@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import android.net.Uri
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.SearchEngines
+import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.ui.theme.C
@@ -130,11 +131,37 @@ class SettingsController(
 
     // --- Appearance ---
 
-    /** Applies the saved theme, accent and font (call once at start). */
+    /** Applies the saved theme, accent, font and text size on sites (call once at start). */
     fun applyAppearance() {
         C.flavor = Catppuccin.flavor(prefs.themeId)
         C.accentName = prefs.accent
         C.fontId = prefs.fontId
+        engine.runtime.settings.setFontSizeFactor(textSize)
+    }
+
+    /** Text size on sites (1 = as the site has it). */
+    var textSize by mutableFloatStateOf(prefs.textSize.coerceIn(TEXT_SIZE_MIN, TEXT_SIZE_MAX))
+        private set
+
+    fun changeTextSize(size: Float) {
+        val v = (Math.round(size * 10f) / 10f).coerceIn(TEXT_SIZE_MIN, TEXT_SIZE_MAX)
+        prefs.textSize = v
+        textSize = v
+        engine.runtime.settings.setFontSizeFactor(v)
+    }
+
+    /** Page zoom for sites the user hasn't zoomed themselves. */
+    var defaultZoom by mutableFloatStateOf(SiteZooms.clamp(prefs.defaultZoom))
+        private set
+
+    /** Set by the app: pages on screen follow a new default zoom. */
+    var onDefaultZoom: (Float) -> Unit = {}
+
+    fun changeDefaultZoom(zoom: Float) {
+        val v = SiteZooms.clamp(zoom)
+        prefs.defaultZoom = v
+        defaultZoom = v
+        onDefaultZoom(v)
     }
 
     fun changeTheme(id: String) {
@@ -222,5 +249,7 @@ class SettingsController(
     companion object {
         const val CURSOR_SIZE_MIN = 0.6f
         const val CURSOR_SIZE_MAX = 2.5f
+        const val TEXT_SIZE_MIN = 0.5f
+        const val TEXT_SIZE_MAX = 1.5f
     }
 }

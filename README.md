@@ -19,7 +19,9 @@ Firefox for Android, with the UI in Jetpack Compose.
 ## Features
 - **A cursor for the remote**: short presses for precision, holding accelerates, the page scrolls at
   the edges. Works with the Google TV app on a phone too (swipe to move, tap to click).
-- **Full sites**: desktop versions by default, tabs, zoom, video and full screen.
+- **Full sites**: desktop versions by default, tabs, video and full screen.
+- **Zoom and text size**: each site remembers its zoom; a default zoom and text size for the rest;
+  a zoom mode on a remote button (◀ ▶).
 - **Videos in full screen**: OK plays and pauses, ◀ ▶ seek 10 s, ▲ ▼ bring the cursor back for the
   player's own settings (quality, subtitles).
 - **Firefox add-ons** from addons.mozilla.org; uBlock Origin is offered on first launch.

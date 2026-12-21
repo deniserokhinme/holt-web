@@ -91,7 +91,8 @@ fun MenuDrawer(app: HoltApp) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 MenuAction(stringResource(R.string.menu_zoom_out), HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
-                MenuAction("${(app.page.pageZoom * 100).toInt()}%", Icons.Filled.Refresh, app.browser.hasPage && app.page.pageZoom != 1f, Modifier.weight(1f)) { app.page.changeZoom(0f) }
+                // Back to the default zoom (Settings → Appearance), so it's offered when the page differs from it.
+                MenuAction("${Math.round(app.page.pageZoom * 100)}%", Icons.Filled.Refresh, app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom, Modifier.weight(1f)) { app.page.changeZoom(0f) }
                 MenuAction(stringResource(R.string.menu_zoom_in), HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
