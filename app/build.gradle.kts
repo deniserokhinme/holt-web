@@ -26,7 +26,7 @@ android {
         applicationId = "dev.erokhin.holt.web"
         minSdk = 26
         targetSdk = 35
-        versionName = "2026.3.0"
+        versionName = "2026.3.1"
         versionCode = versionCodeOf(versionName!!)
     }
 
@@ -94,7 +94,7 @@ android {
 }
 
 dependencies {
-    implementation("org.mozilla.geckoview:geckoview:162.0.20261204170453")
+    implementation("org.mozilla.geckoview:geckoview:162.0.20261218144139")
 
     implementation("androidx.core:core-ktx:1.16.0")
     // QR code for "Send from phone".
