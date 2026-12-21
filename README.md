@@ -65,16 +65,16 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
     <td><img src="docs/screenshots/settings-remote.png" alt="Remote buttons"></td>
   </tr>
   <tr>
-    <td>Themes, fonts, home background</td>
+    <td>Themes, fonts, text size, page zoom, home background</td>
     <td>Any remote button can do something else</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/intro-holt-drop.png" alt="Holt Drop card in the intro"></td>
-    <td></td>
+    <td><img src="docs/screenshots/zoom.png" alt="Zoom mode"></td>
   </tr>
   <tr>
     <td>The intro on first launch: links from a phone with Holt Drop</td>
-    <td></td>
+    <td>Zoom mode: ◄ ► zoom the page, each site keeps its zoom</td>
   </tr>
 </table>
 
