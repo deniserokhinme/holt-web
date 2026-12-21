@@ -100,12 +100,14 @@ fun ContextMenu(app: HoltApp) {
                     add(Triple(t(R.string.context_menu_copy_link), HoltIcons.Copy) { done { app.page.copyText(link, R.string.context_menu_link_copied) } })
                     el.linkText?.takeIf { it.isNotBlank() }?.let { lt -> add(Triple(t(R.string.context_menu_copy_link_text), HoltIcons.Copy) { done { app.page.copyText(lt) } }) }
                     add(Triple(t(R.string.context_menu_like_link), Icons.Filled.FavoriteBorder) { done { app.library.likeLink(link, el.linkText ?: el.title ?: "") } })
+                    if (link.startsWith("http")) add(Triple(t(R.string.context_menu_download_link), HoltIcons.Download) { done { app.downloads.download(link, app.browser.url, app.browser.incognito) } })
                     add(Triple(t(R.string.context_menu_open_on_phone), HoltIcons.Phone) { done { app.nav.showQr(link) } })
                 }
                 if (image != null) {
                     add(Triple(t(R.string.context_menu_open_image), HoltIcons.Image) { done { app.browser.open(image) } })
                     add(Triple(t(R.string.context_menu_copy_image_address), HoltIcons.Copy) { done { app.page.copyText(image, R.string.context_menu_image_address_copied) } })
                     add(Triple(t(R.string.context_menu_use_as_background), HoltIcons.Palette) { done { app.settings.useImageAsWallpaper(image) } })
+                    if (image.startsWith("http")) add(Triple(t(R.string.context_menu_save_image), HoltIcons.Download) { done { app.downloads.download(image, app.browser.url, app.browser.incognito) } })
                 }
                 if (video != null) add(Triple(t(R.string.context_menu_copy_video_address), HoltIcons.Copy) { done { app.page.copyText(video, R.string.context_menu_video_address_copied) } })
                 if (link == null && image == null && selected == null && !canPaste) {

@@ -122,15 +122,21 @@ object GitHubApk {
             }
         }
         val id = installer.createSession(params)
-        installer.openSession(id).use { session ->
-            session.openWrite("${packageName}.apk", 0, file.length()).use { out ->
-                file.inputStream().use { it.copyTo(out) }
-                session.fsync(out)
+        try {
+            installer.openSession(id).use { session ->
+                session.openWrite("${packageName}.apk", 0, file.length()).use { out ->
+                    file.inputStream().use { it.copyTo(out) }
+                    session.fsync(out)
+                }
+                val intent = Intent(action).setPackage(context.packageName)
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
             }
-            val intent = Intent(action).setPackage(context.packageName)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-                (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
+        } catch (e: Exception) {
+            // Not committed: drop it, or the system keeps it (an app may have only so many).
+            runCatching { installer.abandonSession(id) }
+            throw e
         }
     }
 

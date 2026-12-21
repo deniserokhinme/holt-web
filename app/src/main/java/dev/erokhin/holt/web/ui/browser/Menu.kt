@@ -119,6 +119,7 @@ fun MenuDrawer(app: HoltApp) {
                 MenuRow(stringResource(R.string.menu_site_info), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
                 MenuRow(stringResource(R.string.bar_history), HoltIcons.Clock) { app.nav.showHistory() }
                 MenuRow(stringResource(R.string.menu_likes), Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
+                MenuRow(stringResource(R.string.menu_downloads), HoltIcons.Download) { app.nav.showDownloads() }
                 MenuRow(stringResource(R.string.menu_addons), HoltIcons.Puzzle) { app.nav.showSettings("addons") }
                 MenuRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
 

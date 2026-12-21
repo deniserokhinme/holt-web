@@ -16,6 +16,7 @@ import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
 import dev.erokhin.holt.web.state.Controllers
+import dev.erokhin.holt.web.state.Downloads
 import dev.erokhin.holt.web.state.ExternalPlayer
 import dev.erokhin.holt.web.state.HoltDrop
 import dev.erokhin.holt.web.state.KeyBindings
@@ -65,6 +66,8 @@ class HoltApp(context: Context) {
     val updates = Updater(context, prefs, toasts)
     /** The companion app for sending from phones and computers: installed from here if wanted. */
     val holtDrop = HoltDrop(context, toasts)
+    /** Files from sites, in the TV's Download folder. */
+    val downloads = Downloads(context, engine.runtime, toasts)
 
     /** This start brought back the last session's tabs (a link from outside then gets its own tab). */
     private var restored = false
@@ -81,6 +84,15 @@ class HoltApp(context: Context) {
         library.autoClearRule = { settings.autoClear }
         // Which sites were zoomed is history too.
         library.onAllCleared = zooms::clear
+        // A download shows its progress on the Downloads screen (Back returns to the site); not
+        // over a film, the intro, a dialog, typing or a remote button being assigned: then the
+        // corner card shows it.
+        downloads.onStarted = {
+            val busy = browser.fullScreen || welcomeShown || keys.capturing != null || engine.stall != null ||
+                updates.dialog || controllers.asking != null || nav.clearHistory || nav.showImagePicker ||
+                nav.qr != null || nav.openLink != null || nav.overlay == Overlay.ADDRESS
+            if (!busy) nav.showDownloads()
+        }
         library.autoClear(sessionEnd = true)
         helper.listener = page.helperListener
         // Part of the history: off with it.
@@ -252,7 +264,7 @@ class HoltApp(context: Context) {
                 if (!browser.hasPage) nav.show(Screen.HOME)
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
-            nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS -> nav.leaveSecondary()
+            nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
             page.zoomMode && nav.screen == Screen.BROWSER -> page.stopZoomMode()
             video.pageMode && nav.screen == Screen.BROWSER -> video.stop()
             nav.screen == Screen.BROWSER -> browser.back()
@@ -299,6 +311,20 @@ class HoltApp(context: Context) {
         }
 
         override fun onExtensionLink(url: String) = addons.install(url)
+
+        /**
+         * A file instead of a page: the Downloads screen opens. A tab opened just for it (a link to
+         * a new window) is left empty: close it. (The last tab stays; Back from Downloads goes
+         * home when it has no page.)
+         */
+        override fun onDownload(tab: Tab, response: org.mozilla.geckoview.WebResponse) {
+            downloads.start(response)
+            if (tab.hasPage) return
+            // Not from inside the engine's own callback: the session is still busy handing it over.
+            engine.view.post {
+                if (!tab.hasPage && tab in engine.tabs && engine.tabs.size > 1) engine.closeTab(tab.id)
+            }
+        }
 
         override fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) = page.onContextMenu(element)
 

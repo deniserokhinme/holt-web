@@ -24,15 +24,17 @@ Layers from top to bottom; each one knows only about the layers below it.
   - `Updater` — new versions from the GitHub releases: check, download, install (`Relaunch` opens the new version);
   - `HoltDrop` — the companion app (Quick Share, LocalSend): installed, updated and opened from Settings → Holt Drop and the intro;
   - `GitHubApk` — the latest release of a GitHub repository, downloading its APK (SHA-256 checked) and Android's installer, for both of the above;
+  - `Downloads` — files from sites into the TV's Download folder (`data/DownloadFiles`), the Downloads screen, opening a file with the app Android offers; `DownloadNames` — file names and types from the headers;
   - `SettingsController`, `KeyBindings`, `Toaster` — settings, remote buttons and screen edges, messages.
 - `engine/` — GeckoView without UI: `BrowserEngine` (tabs, navigation, recovery from frozen pages),
   `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`
   (the built-in extension's protocol), `SiteData` (cookies).
-- `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments).
+- `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments),
+  `DownloadFiles` (the Download folder: MediaStore on Android 10+, the app's own folder before).
 - `i18n/` — the app's languages: `Languages` (the chosen one's `Resources`), helpers for Compose
   (`resources()`, `appLocale()`) and remote-action names. See [Languages](#languages) below.
 - `ui/` — Compose: `HoltUi` (root), `theme/`, `components/`, `browser/` (top bar, cursor, menu, tabs,
-  address bar, panels), `home/`, `history/`, `settings/`.
+  address bar, panels), `home/`, `history/`, `downloads/`, `settings/`.
 - `util/` — `Clip` (clipboard), `hostOf`.
 - [`assets/helper/`](../../../../../assets/helper/README.md) — the built-in extension.
 

@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-enum class Screen { HOME, BROWSER, HISTORY, SETTINGS }
+enum class Screen { HOME, BROWSER, HISTORY, SETTINGS, DOWNLOADS }
 
 /** Panels over the browser. Only one at a time. */
 enum class Overlay { NONE, MENU, QUICK, POPUP, CONTEXT, ADDRESS, SITE, TABS }
@@ -59,12 +59,15 @@ class Navigator(private val hasPage: () -> Boolean) {
     val browsing: Boolean get() = screen == Screen.BROWSER
 
     fun show(next: Screen) {
-        if (next == Screen.HISTORY || next == Screen.SETTINGS) {
-            if (screen != next) returnTo = screen
+        if (next == Screen.HISTORY || next == Screen.SETTINGS || next == Screen.DOWNLOADS) {
+            // From one of these to another, Back still goes where the first one was opened from
+            // (remembering the other one would make Back go round between the two).
+            if (screen == Screen.HOME || screen == Screen.BROWSER) returnTo = screen
         }
         overlay = Overlay.NONE
         barFocus = false
         clearHistory = false
+        license = null
         screen = next
     }
 
@@ -78,7 +81,9 @@ class Navigator(private val hasPage: () -> Boolean) {
         show(Screen.SETTINGS)
     }
 
-    /** Back from the history and settings screens. */
+    fun showDownloads() = show(Screen.DOWNLOADS)
+
+    /** Back from the history, settings and downloads screens. */
     fun leaveSecondary() {
         clearHistory = false
         screen = if (returnTo == Screen.BROWSER && !hasPage()) Screen.HOME else returnTo
