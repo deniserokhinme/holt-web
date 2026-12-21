@@ -1,6 +1,5 @@
 package dev.erokhin.holt.web.state
 
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,12 +15,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.i18n.with
-import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.security.MessageDigest
 import java.util.concurrent.Executors
+
+/** A release on GitHub: of Holt Web here, of Holt Drop in [HoltDrop]. */
+typealias Release = GitHubApk.Release
 
 /**
  * Updates from the GitHub releases of Holt Web. Asks for the latest release (by hand, or once a
@@ -36,15 +34,6 @@ class Updater(
     private val prefs: Prefs,
     private val toasts: Toaster,
 ) {
-    class Release(
-        val version: String,
-        val notes: String,
-        val apkUrl: String,
-        val size: Long,
-        /** Lowercase hex, when GitHub gives it. */
-        val sha256: String?,
-    )
-
     sealed interface State {
         data object Idle : State
         data object Checking : State
@@ -174,120 +163,32 @@ class Updater(
         cancelled = false
         state = State.Downloading(r, 0f)
         io.execute {
-            val result = runCatching { download(r) }
+            val result = runCatching {
+                dir.listFiles()?.forEach { it.delete() }
+                GitHubApk.download(
+                    r, File(dir, "holt-web-${r.version}.apk"), s.downloadFailed, s.damaged,
+                    cancelled = { cancelled },
+                    progress = { percent -> main.post { if (state is State.Downloading) state = State.Downloading(r, percent / 100f) } },
+                )
+            }
             main.post {
                 result.onSuccess { file ->
                     ready = r.version to file
                     install(r, file)
                 }.onFailure { e ->
-                    state = if (e is Cancelled) State.Available(r) else State.Failed(e.message ?: s.downloadFailed, r)
+                    state = if (e is GitHubApk.Cancelled) State.Available(r) else State.Failed(e.message ?: s.downloadFailed, r)
                 }
             }
         }
     }
 
-    // --- GitHub ---
-
-    private fun latest(): Release? {
-        val conn = open(API_URL).apply { setRequestProperty("Accept", "application/vnd.github+json") }
-        try {
-            if (conn.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null // no releases yet
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("GitHub: ${conn.responseCode}")
-            val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            val assets = json.optJSONArray("assets") ?: return null
-            val apks = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .filter { it.optString("name").endsWith(".apk") }
-            val apk = pickApk(apks) { it.optString("name") } ?: return null
-            return Release(
-                version = json.optString("tag_name").removePrefix("v"),
-                notes = cleanNotes(json.optString("body")),
-                apkUrl = apk.optString("browser_download_url"),
-                size = apk.optLong("size"),
-                sha256 = apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase(),
-            )
-        } finally {
-            conn.disconnect()
-        }
-    }
-
-    private fun download(r: Release): File {
-        val dir = dir.apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, "holt-web-${r.version}.apk")
-        val digest = MessageDigest.getInstance("SHA-256")
-        val conn = open(r.apkUrl)
-        try {
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("${s.downloadFailed} (${conn.responseCode})")
-            val total = conn.contentLengthLong.takeIf { it > 0 } ?: r.size
-            var read = 0L
-            var shown = -1
-            conn.inputStream.use { input ->
-                file.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        if (cancelled) throw Cancelled()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        digest.update(buf, 0, n)
-                        read += n
-                        val percent = if (total > 0) (read * 100 / total).toInt() else 0
-                        if (percent != shown) {
-                            shown = percent
-                            main.post { if (state is State.Downloading) state = State.Downloading(r, percent / 100f) }
-                        }
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            file.delete()
-            throw e
-        } finally {
-            conn.disconnect()
-        }
-        val hex = digest.digest().joinToString("") { "%02x".format(it) }
-        if (r.sha256 != null && hex != r.sha256) {
-            file.delete()
-            error(s.damaged)
-        }
-        return file
-    }
-
-    private fun open(url: String): HttpURLConnection =
-        (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            // GitHub wants a User-Agent; this one says nothing about the user.
-            setRequestProperty("User-Agent", "HoltWeb")
-        }
-
-    // --- Installing ---
+    private fun latest(): Release? = GitHubApk.latest(REPO)
 
     private fun install(r: Release, file: File) {
         state = State.Installing(r)
         io.execute {
-            val result = runCatching {
-                val installer = context.packageManager.packageInstaller
-                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-                    setAppPackageName(context.packageName)
-                    setSize(file.length())
-                    // Once Holt Web installed itself, Android 12+ lets later updates go without asking.
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-                    }
-                }
-                val id = installer.createSession(params)
-                installer.openSession(id).use { session ->
-                    session.openWrite("holt-web.apk", 0, file.length()).use { out ->
-                        file.inputStream().use { it.copyTo(out) }
-                        session.fsync(out)
-                    }
-                    val intent = Intent(ACTION_INSTALL_STATUS).setPackage(context.packageName)
-                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-                        (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-                    session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
-                }
-            }
+            // Once Holt Web installed itself, Android 12+ lets later updates go without asking.
+            val result = runCatching { GitHubApk.install(context, file, context.packageName, ACTION_INSTALL_STATUS, quiet = true) }
             result.onFailure { e ->
                 main.post { state = State.Failed(e.message ?: s.installNotStarted, r) }
             }
@@ -320,10 +221,8 @@ class Updater(
         }
     }
 
-    private class Cancelled : Exception()
-
     companion object {
-        private const val API_URL = "https://api.github.com/repos/deniserokhinme/holt-web/releases/latest"
+        private const val REPO = "deniserokhinme/holt-web"
         private const val ACTION_INSTALL_STATUS = "dev.erokhin.holt.web.INSTALL_STATUS"
         private const val DAY = 24 * 60 * 60 * 1000L
         private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")

@@ -292,6 +292,24 @@
     "installFailed": "Android nie zainstalował aktualizacji.",
     "installFailedWhy": "Android nie zainstalował aktualizacji: {reason}"
   },
+  "holtDrop": {
+    "subtitle": "Osobna aplikacja, dzięki której telefony i komputery mogą wysyłać do tego telewizora. Linki otwierają się w Holt Web.",
+    "quickShare": "Quick Share",
+    "quickShareNote": "z każdego telefonu z Androidem: Udostępnij → Quick Share → telewizor. Na telefonie nie trzeba nic instalować.",
+    "localSend": "LocalSend",
+    "localSendNote": "z iPhone'a, Maca, Windowsa lub Linuksa, z darmową aplikacją LocalSend na tym urządzeniu.",
+    "withWeb": "Z Holt Web: link otworzy się tutaj, tekst trafi do schowka telewizora, zdjęcie otworzy się w karcie (przytrzymaj OK, by ustawić je jako tło startowe).",
+    "install": "Zainstaluj",
+    "update": "Zaktualizuj do {version}",
+    "open": "Otwórz",
+    "checking": "Szukam na GitHubie…",
+    "downloading": "Pobieranie… {percent}%",
+    "installing": "Instalowanie…",
+    "confirm": "Android poprosi o potwierdzenie. Za pierwszym razem może poprosić o zezwolenie na instalacje z Holt Web.",
+    "done": "Holt Drop zainstalowany",
+    "noRelease": "Nie znaleziono wydania Holt Drop na GitHubie.",
+    "github": "Holt Drop na GitHubie"
+  },
   "controllers": {
     "remote": "Pilot",
     "remoteNote": "krótkie naciśnięcia to małe kroki, przytrzymaj, by przyspieszyć",
@@ -367,6 +385,7 @@
       "remote": "Przyciski pilota",
       "addons": "Dodatki",
       "sites": "Strony i dane",
+      "holtDrop": "Holt Drop",
       "about": "O aplikacji"
     },
     "language": {
@@ -536,10 +555,10 @@
       "installedOff": "Zainstalowany, wyłączony"
     },
     "drop": {
-      "title": "Wysyłaj z telefonu",
-      "body": "Holt Drop zmienia telewizor w odbiornik Quick Share. Na telefonie z Androidem: Udostępnij → Quick Share → telewizor, bez instalowania czegokolwiek na telefonie.",
+      "title": "Wysyłaj do telewizora",
+      "body": "Holt Drop zmienia telewizor w odbiornik Quick Share (telefony z Androidem, bez instalowania czegokolwiek) i LocalSend (iPhone, Mac, Windows, Linux).",
       "note1": "Link otworzy się tutaj w Holt Web, tekst trafi do schowka telewizora, zdjęcie otworzy się w karcie (przytrzymaj OK, by ustawić je jako tło startowe).",
-      "note2": "Holt Drop to osobna aplikacja; działa też samodzielnie."
+      "note2": "Holt Drop to osobna aplikacja; działa też samodzielnie. Później: Ustawienia → Holt Drop."
     },
     "history": {
       "title": "Twoja historia zostaje tutaj",

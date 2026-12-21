@@ -3,7 +3,10 @@
 # Phone, copy & paste
 
 ## Links, text and photos from a phone — via Holt Drop
-Sending from a phone is handled by the separate **Holt Drop** service (Quick Share):
+Sending from a phone or computer is handled by the separate [**Holt Drop**](https://github.com/deniserokhinme/holt-drop)
+app (Quick Share from Android phones, LocalSend from iPhone, Mac, Windows and Linux). Holt Web can
+install, update and open it (Settings → Holt Drop, or the intro's “Send to the TV” card; the
+code is in `state/HoltDrop.kt`, downloads through `state/GitHubApk.kt` like Holt Web's own updates):
 - a link from the phone → Holt Drop opens it in Holt Web (Holt Web is registered as a browser, `ACTION_VIEW`);
 - text without a link → Holt Drop puts it on the TV's clipboard;
 - a photo → opens in a Holt Web tab (Holt Web is registered as an `image/*` viewer); hold OK →

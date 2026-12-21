@@ -28,7 +28,8 @@ Firefox for Android, with the UI in Jetpack Compose.
   likes; you choose what each edge does.
 - **Any remote button** can be given another action, short press or hold.
 - **Copy and paste** with the remote: select text with the cursor, paste into page fields.
-- **From a phone** via Holt Drop: links open in Holt Web, photos can become the home background.
+- **From a phone or computer** via [Holt Drop](#holt-drop) (Quick Share, LocalSend): links open in
+  Holt Web, photos can become the home background. Holt Web installs Holt Drop for you.
 - **English, German and Polish**: the TV's language by default; sites get the same language.
 - **Themes, fonts, cursor speed and size**, a home background, and a Christmas vibe with snow.
 - **Picks up where you left off**: the last session's tabs come back on start (if you want).
@@ -74,6 +75,21 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
     <td></td>
   </tr>
 </table>
+
+## Holt Drop
+[Holt Drop](https://github.com/deniserokhinme/holt-drop) is a companion app that receives on the TV:
+- **Quick Share** from any Android phone: Share → Quick Share → the TV, nothing to install on the phone;
+- **LocalSend** from an iPhone, a Mac, Windows or Linux, with the free
+  [LocalSend](https://localsend.org) app on that device.
+
+With Holt Web on the TV:
+- a link opens in Holt Web (normal tab, incognito, or ask each time);
+- text lands on the TV's clipboard, ready to paste into a page;
+- a photo opens in a tab, and holding OK makes it the home background.
+
+Holt Web installs it for you: on the intro's “Send to the TV” card, or in Settings → Holt Drop
+(which also updates and opens it). Android asks to confirm the install. Holt Drop works on its own
+too. More in [phone, copy & paste](app/src/main/assets/helper/README.md).
 
 ## Install
 1. Download the APK from the [latest release](https://github.com/deniserokhinme/holt-web/releases/latest):

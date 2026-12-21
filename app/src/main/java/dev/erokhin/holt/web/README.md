@@ -22,6 +22,8 @@ Layers from top to bottom; each one knows only about the layers below it.
   - `SharedPictures` — photos from other apps (Holt Drop): copies them to a temporary folder and opens them in a tab;
   - `SessionKeeper` — saves the open tabs and brings them back on the next start;
   - `Updater` — new versions from the GitHub releases: check, download, install (`Relaunch` opens the new version);
+  - `HoltDrop` — the companion app (Quick Share, LocalSend): installed, updated and opened from Settings → Holt Drop and the intro;
+  - `GitHubApk` — the latest release of a GitHub repository, downloading its APK (SHA-256 checked) and Android's installer, for both of the above;
   - `SettingsController`, `KeyBindings`, `Toaster` — settings, remote buttons and screen edges, messages.
 - `engine/` — GeckoView without UI: `BrowserEngine` (tabs, navigation, recovery from frozen pages),
   `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`

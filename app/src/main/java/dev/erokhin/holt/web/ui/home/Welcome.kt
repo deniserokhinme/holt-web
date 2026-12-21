@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -61,13 +60,13 @@ import dev.erokhin.holt.web.engine.AddonManager
 import dev.erokhin.holt.web.i18n.Texts
 import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.PillButton
-import dev.erokhin.holt.web.ui.components.qrBitmap
+import dev.erokhin.holt.web.ui.settings.HoltDropButton
+import dev.erokhin.holt.web.ui.settings.HoltDropProblem
 import dev.erokhin.holt.web.ui.settings.LanguageChoice
 import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.HoltIcons
 
 private const val PAGES = 7
-private const val HOLT_DROP = "https://github.com/deniserokhinme/holt-drop"
 
 /**
  * The intro: the language first, then a few cards on what Holt Web is and how to use it, shown
@@ -128,7 +127,7 @@ fun Welcome(app: HoltApp) {
                         0 -> LanguagePage(app, s)
                         1 -> EnginePage(s)
                         2 -> AddonsPage(app, s)
-                        3 -> DropPage(s)
+                        3 -> DropPage(app, s)
                         4 -> HistoryPage(s)
                         5 -> ControlsPage(s)
                         else -> ButtonsPage(s)
@@ -280,22 +279,20 @@ private fun Installed(text: String) {
     Text(text, color = C.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
 }
 
+/** Holt Drop: what it does, and installing it right here (Android asks to confirm). */
 @Composable
-private fun DropPage(s: Texts.Intro) {
-    val qr = remember { qrBitmap(HOLT_DROP) }
+private fun DropPage(app: HoltApp, s: Texts.Intro) {
+    val t = texts().holtDrop
+    LaunchedEffect(Unit) { app.holtDrop.checkLatest() }
     Title(s.drop.title, HoltIcons.Phone)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Body(s.drop.body)
-            Note(s.drop.note1)
-            Note(s.drop.note2)
-        }
-        Spacer(Modifier.width(18.dp))
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Image(qr, null, Modifier.size(104.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).padding(7.dp))
-            Text("github.com/deniserokhinme/holt-drop", color = C.Muted, fontSize = 9.sp)
-        }
+    Body(s.drop.body)
+    Note(s.drop.note1)
+    Offer(HoltIcons.Download, "Holt Drop", "${t.quickShare} · ${t.localSend}") {
+        if (app.holtDrop.installed != null && !app.holtDrop.busy && !app.holtDrop.updatable) Installed(s.addons.installed)
+        else HoltDropButton(app)
     }
+    HoltDropProblem(app)
+    Note(s.drop.note2)
 }
 
 @Composable
