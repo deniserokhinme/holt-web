@@ -18,6 +18,7 @@ import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
 import dev.erokhin.holt.web.state.Controllers
 import dev.erokhin.holt.web.state.ExternalPlayer
+import dev.erokhin.holt.web.state.HoltDrop
 import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
 import dev.erokhin.holt.web.state.Navigator
@@ -65,6 +66,8 @@ class HoltApp(context: Context) {
     val video = VideoControls(helper, browser, nav, cursor, texts = { languages.texts })
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
+    /** The companion app for sending from phones and computers: installed from here if wanted. */
+    val holtDrop = HoltDrop(context, toasts)
 
     /** This start brought back the last session's tabs (a link from outside then gets its own tab). */
     private var restored = false

@@ -59,9 +59,12 @@ and work with the cursor; Back closes them.
 - Cursor: speed and size.
 - Remote buttons and screen edges: see [Remote buttons](../input/README.md).
 - Site version, and Sites & data: history, cookies, what opens on start.
+- Holt Drop ([`HoltDrop`](HoltDrop.kt)): the companion app that receives from phones and computers
+  (Quick Share, LocalSend). Installed straight from its GitHub releases (Android asks to confirm),
+  updated when there's a newer one, and opened from here.
 
 ## Intro
-On first launch a few cards: the language (switches at once), the engine, Firefox add-ons (with uBlock Origin and Show my Password to install), Holt Drop,
+On first launch a few cards: the language (switches at once), the engine, Firefox add-ons (with uBlock Origin and Show my Password to install), Holt Drop (with an Install button),
 history, the remote and its buttons. They can be skipped, and shown again from Settings → About.
 
 ## Updates

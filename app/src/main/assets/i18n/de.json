@@ -292,6 +292,24 @@
     "installFailed": "Android konnte das Update nicht installieren.",
     "installFailedWhy": "Android konnte das Update nicht installieren: {reason}"
   },
+  "holtDrop": {
+    "subtitle": "Eine eigene App, mit der Handys und Computer an diesen Fernseher senden. Links öffnen sich in Holt Web.",
+    "quickShare": "Quick Share",
+    "quickShareNote": "von jedem Android-Handy: Teilen → Quick Share → der Fernseher. Auf dem Handy muss nichts installiert werden.",
+    "localSend": "LocalSend",
+    "localSendNote": "von iPhone, Mac, Windows oder Linux, mit der kostenlosen LocalSend-App auf dem Gerät.",
+    "withWeb": "Mit Holt Web: Ein Link öffnet sich hier, Text landet in der Zwischenablage des Fernsehers, ein Foto öffnet sich in einem Tab (OK halten, um es zum Starthintergrund zu machen).",
+    "install": "Installieren",
+    "update": "Auf {version} aktualisieren",
+    "open": "Öffnen",
+    "checking": "Wird auf GitHub gesucht…",
+    "downloading": "Wird geladen… {percent}%",
+    "installing": "Wird installiert…",
+    "confirm": "Android fragt nach einer Bestätigung. Beim ersten Mal musst du eventuell Installationen aus Holt Web erlauben.",
+    "done": "Holt Drop ist installiert",
+    "noRelease": "Keine Holt-Drop-Version auf GitHub gefunden.",
+    "github": "Holt Drop auf GitHub"
+  },
   "controllers": {
     "remote": "Fernbedienung",
     "remoteNote": "kurz drücken für kleine Schritte, halten für mehr Tempo",
@@ -367,6 +385,7 @@
       "remote": "Fernbedienungstasten",
       "addons": "Add-ons",
       "sites": "Websites & Daten",
+      "holtDrop": "Holt Drop",
       "about": "Über"
     },
     "language": {
@@ -536,10 +555,10 @@
       "installedOff": "Installiert, aus"
     },
     "drop": {
-      "title": "Vom Handy senden",
-      "body": "Holt Drop macht den Fernseher zum Quick-Share-Empfänger. Auf einem Android-Handy: Teilen → Quick Share → der Fernseher, ohne etwas auf dem Handy zu installieren.",
+      "title": "An den Fernseher senden",
+      "body": "Holt Drop macht den Fernseher zum Empfänger für Quick Share (Android-Handys, dort nichts zu installieren) und LocalSend (iPhone, Mac, Windows, Linux).",
       "note1": "Ein Link öffnet sich hier in Holt Web, Text landet in der Zwischenablage des Fernsehers, ein Foto öffnet sich in einem Tab (OK halten, um es zum Starthintergrund zu machen).",
-      "note2": "Holt Drop ist eine eigene App und funktioniert auch allein."
+      "note2": "Holt Drop ist eine eigene App und funktioniert auch allein. Später: Einstellungen → Holt Drop."
     },
     "history": {
       "title": "Dein Verlauf bleibt hier",

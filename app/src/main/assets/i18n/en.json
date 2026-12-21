@@ -292,6 +292,24 @@
     "installFailed": "Android couldn't install the update.",
     "installFailedWhy": "Android couldn't install the update: {reason}"
   },
+  "holtDrop": {
+    "subtitle": "A separate app that lets phones and computers send to this TV. Links open in Holt Web.",
+    "quickShare": "Quick Share",
+    "quickShareNote": "from any Android phone: Share → Quick Share → the TV. Nothing to install on the phone.",
+    "localSend": "LocalSend",
+    "localSendNote": "from an iPhone, a Mac, Windows or Linux, with the free LocalSend app on that device.",
+    "withWeb": "With Holt Web: a link opens here, text lands on the TV's clipboard, a photo opens in a tab (hold OK to make it the home background).",
+    "install": "Install",
+    "update": "Update to {version}",
+    "open": "Open",
+    "checking": "Looking for it on GitHub…",
+    "downloading": "Downloading… {percent}%",
+    "installing": "Installing…",
+    "confirm": "Android asks to confirm the install. The first time it may ask to allow installs from Holt Web.",
+    "done": "Holt Drop is installed",
+    "noRelease": "No Holt Drop release found on GitHub.",
+    "github": "Holt Drop on GitHub"
+  },
   "controllers": {
     "remote": "Remote",
     "remoteNote": "quick presses are small steps, hold to speed up",
@@ -367,6 +385,7 @@
       "remote": "Remote buttons",
       "addons": "Add-ons",
       "sites": "Sites & data",
+      "holtDrop": "Holt Drop",
       "about": "About"
     },
     "language": {
@@ -536,10 +555,10 @@
       "installedOff": "Installed, off"
     },
     "drop": {
-      "title": "Send from your phone",
-      "body": "Holt Drop turns the TV into a Quick Share receiver. On an Android phone: Share → Quick Share → the TV, with nothing to install on the phone.",
+      "title": "Send to the TV",
+      "body": "Holt Drop makes the TV a receiver for Quick Share (Android phones, nothing to install there) and LocalSend (iPhone, Mac, Windows, Linux).",
       "note1": "A link opens here in Holt Web, text lands on the TV's clipboard, a photo opens in a tab (hold OK to make it the home background).",
-      "note2": "Holt Drop is a separate app; it works on its own too."
+      "note2": "Holt Drop is a separate app; it works on its own too. Later: Settings → Holt Drop."
     },
     "history": {
       "title": "Your history stays here",

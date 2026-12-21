@@ -39,6 +39,7 @@ data class Texts(
     val picker: Picker,
     val addons: Addons,
     val updates: Updates,
+    val holtDrop: HoltDrop,
     val controllers: Controllers,
     val keys: Keys,
     val remote: Remote,
@@ -398,6 +399,27 @@ data class Texts(
         val installFailedWhy: String,
     )
 
+    /** Holt Drop, the companion app: what it does and installing it (Settings and the intro). */
+    @Serializable
+    data class HoltDrop(
+        val subtitle: String,
+        val quickShare: String,
+        val quickShareNote: String,
+        val localSend: String,
+        val localSendNote: String,
+        val withWeb: String,
+        val install: String,
+        val update: String,
+        val open: String,
+        val checking: String,
+        val downloading: String,
+        val installing: String,
+        val confirm: String,
+        val done: String,
+        val noRelease: String,
+        val github: String,
+    )
+
     /** Remotes and phone apps that move the cursor. */
     @Serializable
     data class Controllers(
@@ -520,6 +542,7 @@ data class Texts(
             val remote: String,
             val addons: String,
             val sites: String,
+            val holtDrop: String,
             val about: String,
         )
 

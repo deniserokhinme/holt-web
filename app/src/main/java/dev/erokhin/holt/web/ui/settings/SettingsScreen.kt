@@ -76,6 +76,7 @@ private val sections = listOf(
     Section("remote", HoltIcons.Phone) { it.remote },
     Section("addons", HoltIcons.Puzzle) { it.addons },
     Section("sites", HoltIcons.Lines) { it.sites },
+    Section("holtDrop", HoltIcons.Download) { it.holtDrop },
     Section("about", Icons.Filled.Info) { it.about },
 )
 
@@ -91,6 +92,8 @@ fun SettingsScreen(app: HoltApp) {
                 .width(260.dp)
                 .fillMaxHeight()
                 .background(C.Panel)
+                // On a short screen the last sections scroll into view when they get focus.
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
@@ -154,6 +157,7 @@ fun SettingsScreen(app: HoltApp) {
                 "remote" -> RemoteSection(app)
                 "addons" -> AddonsSection(app)
                 "sites" -> SitesSection(app)
+                "holtDrop" -> HoltDropSection(app)
                 else -> AboutSection(app)
             }
         }
@@ -395,6 +399,27 @@ private fun ContinueWatchingChoice(app: HoltApp) {
     }
 }
 
+/** A section's title that opens its project on GitHub (About, Holt Drop). */
+@Composable
+internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit) {
+    FocusBox(
+        onClick = onClick,
+        modifier = Modifier.offset(x = (-8).dp),
+        shape = RoundedCornerShape(10.dp),
+        color = Color.Transparent,
+        focusedColor = C.Surface3,
+        grow = false,
+    ) {
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.width(8.dp))
+            Icon(HoltIcons.Link, description, tint = C.Accent, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("GitHub", color = C.Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
 @Composable
 private fun AboutSection(app: HoltApp) {
     val s = texts().settings.about
@@ -418,22 +443,7 @@ private fun AboutSection(app: HoltApp) {
     }
     // Header: the name opens the source code on GitHub, the intro sits on the right.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FocusBox(
-            onClick = { app.browser.open("https://github.com/deniserokhinme/holt-web") },
-            modifier = Modifier.offset(x = (-8).dp),
-            shape = RoundedCornerShape(10.dp),
-            color = Color.Transparent,
-            focusedColor = C.Surface3,
-            grow = false,
-        ) {
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Holt Web $version", color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.width(8.dp))
-                Icon(HoltIcons.Link, s.source, tint = C.Accent, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("GitHub", color = C.Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            }
-        }
+        GitHubTitle("Holt Web $version", s.source) { app.browser.open("https://github.com/deniserokhinme/holt-web") }
         Spacer(Modifier.weight(1f))
         PillButton(
             s.intro,
