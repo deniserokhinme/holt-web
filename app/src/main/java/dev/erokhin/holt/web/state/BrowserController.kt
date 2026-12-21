@@ -4,6 +4,7 @@ import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.SiteData
 import dev.erokhin.holt.web.engine.Tab
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.util.hostOf
 
 /** The page on screen and the tabs: opening, navigation, site version, cookies. */
@@ -72,7 +73,7 @@ class BrowserController(
     fun newIncognitoTab() {
         engine.newTab(incognito = true)
         nav.show(Screen.HOME)
-        toasts.show("Incognito tab: no history, cookies gone when it closes")
+        toasts.show { this.tabs.incognitoToast }
     }
 
     /** Opens [input] in a new tab, incognito if the tab on screen is (a link from an incognito page stays private). */
@@ -84,7 +85,7 @@ class BrowserController(
         engine.newTab(target, incognito)
         if (empty != null && empty !== tab && tabs.size > 1) engine.closeTab(empty.id)
         nav.show(Screen.BROWSER)
-        if (!quiet) toasts.show(if (incognito) "Opened in an incognito tab" else "Opened in a new tab")
+        if (!quiet) toasts.show { if (incognito) this.tabs.openedIncognito else this.tabs.openedNew }
     }
 
     fun showTabs() {
@@ -119,7 +120,7 @@ class BrowserController(
         val next = !engine.isDesktop()
         engine.setTabDesktop(next)
         nav.overlay = Overlay.NONE
-        toasts.show(if (next) "Desktop site" else "Mobile site")
+        toasts.show { if (next) menu.desktopSite else menu.mobileSite }
     }
 
     // --- Cookies & site data ---
@@ -127,12 +128,12 @@ class BrowserController(
     fun clearSiteCookies(host: String) {
         if (host.isBlank()) return
         siteData.clear(host) {
-            toasts.show("Cookies cleared for ${host.removePrefix("www.")}")
+            toasts.show { history.cookiesCleared.with("site" to host.removePrefix("www.")) }
             if (hostOf(url) == host) engine.reload()
         }
     }
 
     fun clearAllCookies() {
-        siteData.clearAll { toasts.show("All cookies cleared") }
+        siteData.clearAll { toasts.show { history.allCookiesCleared } }
     }
 }

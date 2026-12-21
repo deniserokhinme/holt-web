@@ -30,14 +30,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.home.*
 import dev.erokhin.holt.web.ui.theme.*
 
 @Composable
 internal fun AppearanceSection(app: HoltApp) {
-    Heading("Appearance", "The Holt theme or one of the Catppuccin flavors, accent color and the interface font.")
-    Label("Theme")
+    val s = texts().settings.appearance
+    Heading(s.title, s.subtitle)
+    Label(s.theme)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Catppuccin.flavors.forEach { f ->
             val selected = C.flavor.id == f.id
@@ -61,16 +63,17 @@ internal fun AppearanceSection(app: HoltApp) {
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(f.name, color = f.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        Text(if (f.isLight) "light" else "dark", color = f.subtext0, fontSize = 9.sp)
+                        // One line each: a long name gives way to "light" / "dark" (longer in some languages).
+                        Text(f.name, color = f.text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (f.isLight) s.light else s.dark, color = f.subtext0, fontSize = 9.sp, maxLines = 1)
                     }
                 }
             }
         }
     }
 
-    Label("Font")
+    Label(s.font)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Fonts.options.forEach { f ->
             val selected = C.fontId == f.id
@@ -89,14 +92,15 @@ internal fun AppearanceSection(app: HoltApp) {
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text("Aa Holt Web", color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = f.family, maxLines = 1)
-                    Text("${f.name} \u00B7 ${f.note}", color = C.Muted, fontSize = 9.sp, fontFamily = f.family, maxLines = 1)
+                    val fontName = if (f.id == "system") s.fontSystem else f.name
+                    Text("$fontName \u00B7 ${f.note}", color = C.Muted, fontSize = 9.sp, fontFamily = f.family, maxLines = 1)
                 }
             }
         }
     }
 
-    Label("Home background")
-    Wallpapers.options.chunked(4).forEach { row ->
+    Label(s.background)
+    Wallpapers.options(s.wallpaper).chunked(4).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { (id, label) ->
                 val selected = app.settings.wallpaper == id || (app.settings.wallpaper == "file" && id == "gallery" && app.settings.wallpaperFile.endsWith("wallpaper_tv.img"))
@@ -114,14 +118,14 @@ internal fun AppearanceSection(app: HoltApp) {
         TextInput(link, "https://example.com/picture.jpg", { link = it.trim() }) { app.settings.changeWallpaper("url", link) }
     }
 
-    Label("Christmas vibe")
-    Text("Snow on the home screen that settles on the cards (they shake it off when you pick them), and a hat on the logo.", color = C.Muted, fontSize = 10.sp)
+    Label(s.christmas)
+    Text(s.christmasNote, color = C.Muted, fontSize = 10.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OptionRow("On", null, app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(true) }
-        OptionRow("Off", null, !app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(false) }
+        OptionRow(texts().common.on, null, app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(true) }
+        OptionRow(texts().common.off, null, !app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(false) }
     }
 
-    Label("Accent color")
+    Label(s.accent)
     Catppuccin.accentNames.chunked(8).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { name ->

@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.ui.components.FocusSoon
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.theme.C
@@ -40,7 +42,8 @@ import dev.erokhin.holt.web.util.hostOf
 fun StallDialog(app: HoltApp) {
     val stall = app.engine.stall ?: return
     val wait = remember(stall) { FocusRequester() }
-    val host = hostOf(stall.url).removePrefix("www.").ifBlank { "This page" }
+    val s = texts().stall
+    val host = hostOf(stall.url).removePrefix("www.").ifBlank { s.thisPage }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier
@@ -50,18 +53,18 @@ fun StallDialog(app: HoltApp) {
                 .padding(28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("$host isn't responding", color = C.Text, fontSize = 20.sp)
+            Text(s.title.with("site" to host), color = C.Text, fontSize = 20.sp)
             Text(
-                "Wait a little longer, load the page again, or close it and go to the home screen.",
+                s.text,
                 color = C.Text2,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillButton("Wait", onClick = { app.engine.keepWaiting() }, modifier = Modifier.focusRequester(wait), icon = HoltIcons.Clock, large = true)
-                PillButton("Refresh", onClick = { app.engine.reloadStalled() }, icon = Icons.Filled.Refresh, large = true)
-                PillButton("Go home", onClick = { app.engine.leaveStalled() }, icon = Icons.Outlined.Home, large = true)
+                PillButton(s.wait, onClick = { app.engine.keepWaiting() }, modifier = Modifier.focusRequester(wait), icon = HoltIcons.Clock, large = true)
+                PillButton(s.refresh, onClick = { app.engine.reloadStalled() }, icon = Icons.Filled.Refresh, large = true)
+                PillButton(s.goHome, onClick = { app.engine.leaveStalled() }, icon = Icons.Outlined.Home, large = true)
             }
         }
     }

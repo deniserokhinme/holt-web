@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.Texts
 import dev.erokhin.holt.web.ui.theme.*
 import java.net.HttpURLConnection
 import java.net.URL
@@ -29,14 +30,15 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 object Wallpapers {
-    val options = listOf(
-        "none" to "None",
-        "aurora" to "Aurora",
-        "sunset" to "Sunset",
-        "ocean" to "Ocean",
-        "bing" to "Bing photo of the day",
-        "url" to "Image from a link",
-        "gallery" to "From this TV",
+    /** Each id with its name in the current language. */
+    fun options(s: Texts.Settings.Appearance.Wallpaper): List<Pair<String, String>> = listOf(
+        "none" to s.none,
+        "aurora" to s.aurora,
+        "sunset" to s.sunset,
+        "ocean" to s.ocean,
+        "bing" to s.bing,
+        "url" to s.url,
+        "gallery" to s.gallery,
     )
 
     /** Downloaded images, kept for the life of the app. */

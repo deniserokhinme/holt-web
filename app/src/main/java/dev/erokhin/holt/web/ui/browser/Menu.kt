@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.ui.components.*
@@ -51,6 +53,8 @@ import dev.erokhin.holt.web.util.hostOf
 @Composable
 fun MenuDrawer(app: HoltApp) {
     val first = remember { FocusRequester() }
+    val s = texts().menu
+    val bar = texts().bar
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))) {
         Column(
             Modifier
@@ -70,17 +74,17 @@ fun MenuDrawer(app: HoltApp) {
                 // Focus starts on Back, or on Reload when there's nowhere to go back to (a
                 // disabled button can't take focus, and the menu would be left without any).
                 val backFirst = app.browser.canGoBack
-                MenuAction("Back", Icons.AutoMirrored.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).then(if (backFirst) Modifier.focusRequester(first) else Modifier)) {
+                MenuAction(bar.back, Icons.AutoMirrored.Filled.ArrowBack, app.browser.canGoBack, Modifier.weight(1f).then(if (backFirst) Modifier.focusRequester(first) else Modifier)) {
                     app.browser.goBack(); app.nav.overlay = Overlay.NONE
                 }
-                MenuAction("Forward", Icons.AutoMirrored.Filled.ArrowForward, app.browser.canGoForward, Modifier.weight(1f)) {
+                MenuAction(bar.forward, Icons.AutoMirrored.Filled.ArrowForward, app.browser.canGoForward, Modifier.weight(1f)) {
                     app.browser.goForward(); app.nav.overlay = Overlay.NONE
                 }
-                MenuAction("Reload", Icons.Filled.Refresh, true, Modifier.weight(1f).then(if (backFirst) Modifier else Modifier.focusRequester(first))) {
+                MenuAction(bar.reload, Icons.Filled.Refresh, true, Modifier.weight(1f).then(if (backFirst) Modifier else Modifier.focusRequester(first))) {
                     app.browser.reload(); app.nav.overlay = Overlay.NONE
                 }
                 MenuAction(
-                    if (app.browser.liked) "Liked" else "Like",
+                    if (app.browser.liked) s.liked else bar.like,
                     if (app.browser.liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     app.browser.hasPage,
                     Modifier.weight(1f),
@@ -88,9 +92,9 @@ fun MenuDrawer(app: HoltApp) {
                 ) { app.browser.toggleLike() }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MenuAction("Zoom \u2212", HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
+                MenuAction(s.zoomOut, HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
                 MenuAction("${(app.page.pageZoom * 100).toInt()}%", Icons.Filled.Refresh, app.browser.hasPage && app.page.pageZoom != 1f, Modifier.weight(1f)) { app.page.changeZoom(0f) }
-                MenuAction("Zoom +", HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
+                MenuAction(s.zoomIn, HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 // The page plays a video another app can open (VLC, MX Player, Kodi, …).
@@ -102,26 +106,26 @@ fun MenuDrawer(app: HoltApp) {
                 }
                 // The remote plays, pauses and seeks the video without full screen (e.g. to skip an ad).
                 if (app.engine.current.hasVideo || app.video.pageMode) {
-                    MenuRow(if (app.video.pageMode) "Turn off video controls" else "Video controls", Icons.Filled.PlayArrow) {
+                    MenuRow(if (app.video.pageMode) s.videoControlsOff else s.videoControls, Icons.Filled.PlayArrow) {
                         app.nav.overlay = Overlay.NONE
                         app.video.toggle()
                     }
                 }
-                MenuRow(if (app.browser.tabDesktop) "Request mobile site" else "Request desktop site", HoltIcons.Phone) { app.browser.toggleTabDesktop() }
-                MenuRow("Home", Icons.Filled.Home) { app.nav.show(Screen.HOME) }
-                MenuRow("Tabs (${app.browser.tabs.size})", HoltIcons.Tabs) { app.browser.showTabs() }
-                MenuRow("New tab", HoltIcons.Tabs) { app.browser.newTab() }
-                MenuRow("New incognito tab", HoltIcons.Incognito) { app.browser.newIncognitoTab() }
-                MenuRow("Edit address", Icons.Filled.Search) { app.nav.editAddress() }
-                MenuRow("Site info & cookies", HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
-                MenuRow("History", HoltIcons.Clock) { app.nav.showHistory() }
-                MenuRow("Likes", Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
-                MenuRow("Add-ons", HoltIcons.Puzzle) { app.nav.showSettings("addons") }
-                MenuRow("Get add-ons (addons.mozilla.org)", HoltIcons.Puzzle) { app.addons.openStore() }
+                MenuRow(if (app.browser.tabDesktop) s.requestMobile else s.requestDesktop, HoltIcons.Phone) { app.browser.toggleTabDesktop() }
+                MenuRow(bar.home, Icons.Filled.Home) { app.nav.show(Screen.HOME) }
+                MenuRow(s.tabs.with("n" to app.browser.tabs.size), HoltIcons.Tabs) { app.browser.showTabs() }
+                MenuRow(s.newTab, HoltIcons.Tabs) { app.browser.newTab() }
+                MenuRow(s.newIncognitoTab, HoltIcons.Incognito) { app.browser.newIncognitoTab() }
+                MenuRow(s.editAddress, Icons.Filled.Search) { app.nav.editAddress() }
+                MenuRow(s.siteInfo, HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
+                MenuRow(bar.history, HoltIcons.Clock) { app.nav.showHistory() }
+                MenuRow(s.likes, Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
+                MenuRow(s.addons, HoltIcons.Puzzle) { app.nav.showSettings("addons") }
+                MenuRow(s.getAddons, HoltIcons.Puzzle) { app.addons.openStore() }
 
-                MenuRow("Settings", Icons.Filled.Settings) { app.nav.showSettings() }
+                MenuRow(s.settings, Icons.Filled.Settings) { app.nav.showSettings() }
             }
-            Text("Back or ▶ closes the menu", color = C.Muted, fontSize = 10.sp)
+            Text(s.closes, color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(first)

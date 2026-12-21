@@ -6,14 +6,22 @@ import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.data.PageEntry
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.Thumbnails
+import dev.erokhin.holt.web.i18n.Texts
 import java.util.Calendar
 
 /** How far back Clear history goes. */
-enum class HistorySpan(val label: String) {
-    TODAY("Today"),
-    WEEK("Last 7 days"),
-    MONTH("Last 30 days"),
-    ALL("All history");
+enum class HistorySpan {
+    TODAY,
+    WEEK,
+    MONTH,
+    ALL;
+
+    fun label(s: Texts.History): String = when (this) {
+        TODAY -> s.spanToday
+        WEEK -> s.spanWeek
+        MONTH -> s.spanMonth
+        ALL -> s.spanAll
+    }
 
     /** The earliest time it covers (ms). */
     fun since(now: Long = System.currentTimeMillis()): Long = when (this) {
@@ -36,12 +44,20 @@ private const val DAY_MS = 24 * 60 * 60 * 1000L
  * Auto clear: history older than [days] goes by itself (Settings → Sites & data, Clear history).
  * [ON_CLOSE] deletes all of it when Holt Web closes.
  */
-enum class AutoClear(val label: String, val days: Int) {
-    OFF("Never", 0),
-    ON_CLOSE("When Holt Web closes", 0),
-    DAY("Older than a day", 1),
-    WEEK("Older than 7 days", 7),
-    MONTH("Older than 30 days", 30);
+enum class AutoClear(val days: Int) {
+    OFF(0),
+    ON_CLOSE(0),
+    DAY(1),
+    WEEK(7),
+    MONTH(30);
+
+    fun label(s: Texts.History): String = when (this) {
+        OFF -> s.autoNever
+        ON_CLOSE -> s.autoOnClose
+        DAY -> s.autoDay
+        WEEK -> s.autoWeek
+        MONTH -> s.autoMonth
+    }
 
     companion object {
         fun of(name: String) = entries.firstOrNull { it.name == name } ?: OFF
@@ -111,12 +127,12 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
     fun toggleLike(url: String, title: String) {
         val now = !store.isLiked(url)
         setLiked(url, title, now)
-        toasts.show(if (now) "Added to likes" else "Removed from likes")
+        toasts.show { if (now) history.likeAdded else history.likeRemoved }
     }
 
     fun likeLink(url: String, title: String) {
         setLiked(url, title, true)
-        toasts.show("Added to likes")
+        toasts.show { history.likeAdded }
     }
 
     fun deleteVisit(entry: PageEntry) {

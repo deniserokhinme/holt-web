@@ -11,6 +11,7 @@ import androidx.core.net.toUri
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.FoundVideo
 import dev.erokhin.holt.web.engine.PageHelper
+import dev.erokhin.holt.web.i18n.with
 
 /**
  * Hands what's playing to another app. Two cases:
@@ -42,15 +43,16 @@ class ExternalPlayer(
 
     /** What the button says: the app's name when only one app opens the page. */
     fun label(v: FoundVideo): String {
-        if (v.kind != LINK) return "Play video in another app"
-        val app = appsFor(v.url).singleOrNull() ?: return "Open in an app"
-        return "Open in $app"
+        val s = toasts.texts().player
+        if (v.kind != LINK) return s.playElsewhere
+        val app = appsFor(v.url).singleOrNull() ?: return s.openInApp
+        return s.openIn.with("app" to app)
     }
 
     /** Plays [video] (or one with this [url], e.g. from the long-press menu) in another app. */
     fun play(video: FoundVideo? = this.video, url: String? = null) {
         val v = url?.let { FoundVideo(it, kindOf(it), engine.current.title, engine.current.url) }
-            ?: video ?: return toasts.show("No video another app can play on this page")
+            ?: video ?: return toasts.show { player.noVideo }
         val started = when (v.kind) {
             LINK -> openInApp(v.url)
             // The exact type first (players list what they handle), then any video player.
@@ -59,8 +61,8 @@ class ExternalPlayer(
         }
         when {
             started -> helper.pauseVideo()
-            v.kind == LINK -> toasts.show("No app opens this page")
-            else -> toasts.show("No video player app — install one, e.g. VLC, from Google Play")
+            v.kind == LINK -> toasts.show { player.noApp }
+            else -> toasts.show { player.noPlayer }
         }
     }
 
@@ -85,7 +87,7 @@ class ExternalPlayer(
             apps.isEmpty() -> false
             apps.size == 1 -> start(intent.setComponent(apps.first()))
             else -> start(
-                Intent.createChooser(intent, "Open with")
+                Intent.createChooser(intent, toasts.texts().player.openWith)
                     .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, browsers().toTypedArray()),
             )
         }

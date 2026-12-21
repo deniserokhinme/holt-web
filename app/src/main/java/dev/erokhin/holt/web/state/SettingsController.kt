@@ -9,6 +9,7 @@ import android.net.Uri
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.SearchEngines
 import dev.erokhin.holt.web.engine.BrowserEngine
+import dev.erokhin.holt.web.i18n.Texts
 import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.Catppuccin
 import java.io.File
@@ -179,13 +180,13 @@ class SettingsController(
         val path = Uri.parse(image).takeIf { it.scheme == "file" }?.path
         if (path == null) {
             changeWallpaper("url", image)
-            toasts.show("Home background set")
+            toasts.show { settings.appearance.backgroundSet }
             return
         }
         val target = File(filesDir, "wallpaper_drop.img")
         runCatching { File(path).copyTo(target, overwrite = true) }
             .onSuccess { useWallpaperFile(target.absolutePath) }
-            .onFailure { toasts.show("Couldn't use that picture") }
+            .onFailure { toasts.show { settings.appearance.pictureFailed } }
     }
 
     /** A picture file (from the gallery) becomes the home background. */
@@ -194,7 +195,7 @@ class SettingsController(
         wallpaperFile = path
         wallpaperVersion++
         changeWallpaper("file")
-        toasts.show("Home background updated")
+        toasts.show { settings.appearance.backgroundUpdated }
     }
 
     /** "Christmas vibe": snow on the home screen, snow caps on cards, a hat on the logo. */
@@ -207,10 +208,16 @@ class SettingsController(
     }
 
     /** How links from other apps open (Settings → Sites & data). */
-    enum class LinkOpening(val label: String) {
-        NORMAL("Normal tab"),
-        INCOGNITO("Incognito tab"),
-        ASK("Ask every time");
+    enum class LinkOpening {
+        NORMAL,
+        INCOGNITO,
+        ASK;
+
+        fun label(s: Texts.Settings.Sites): String = when (this) {
+            NORMAL -> s.linkNormal
+            INCOGNITO -> s.linkIncognito
+            ASK -> s.linkAsk
+        }
 
         companion object {
             fun of(name: String) = entries.firstOrNull { it.name == name } ?: ASK

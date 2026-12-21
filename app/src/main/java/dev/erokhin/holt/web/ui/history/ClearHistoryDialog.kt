@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.state.AutoClear
 import dev.erokhin.holt.web.state.HistorySpan
 import dev.erokhin.holt.web.ui.components.FocusBox
@@ -69,16 +71,17 @@ fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
  */
 @Composable
 fun AutoClearChoice(app: HoltApp) {
+    val s = texts().history
     fun pick(rule: AutoClear) {
         if (rule == app.settings.autoClear) return
         app.settings.changeAutoClear(rule)
         val deleted = app.library.autoClear()
         app.toasts.show(
             when {
-                rule == AutoClear.OFF -> "History is kept until you clear it"
-                rule == AutoClear.ON_CLOSE -> "History will be deleted when Holt Web closes"
-                deleted > 0 -> "${pages(deleted)} ${rule.label.lowercase()} deleted; this now happens by itself"
-                else -> "History ${rule.label.lowercase()} will be deleted by itself"
+                rule == AutoClear.OFF -> s.autoKept
+                rule == AutoClear.ON_CLOSE -> s.autoOnCloseToast
+                deleted > 0 -> s.autoDeleted.with("pages" to s.pages.count(deleted), "rule" to rule.label(s))
+                else -> s.autoLater.with("rule" to rule.label(s))
             },
         )
     }
@@ -87,8 +90,8 @@ fun AutoClearChoice(app: HoltApp) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { rule ->
                     OptionRow(
-                        rule.label,
-                        if (rule == AutoClear.OFF) "keep it" else null,
+                        rule.label(s),
+                        if (rule == AutoClear.OFF) s.keepIt else null,
                         selected = rule == app.settings.autoClear,
                         modifier = Modifier.weight(1f),
                     ) { pick(rule) }
@@ -109,13 +112,14 @@ fun ClearHistoryDialog(app: HoltApp) {
     var span by remember { mutableStateOf(HistorySpan.entries.firstOrNull { counts.getValue(it) > 0 } ?: HistorySpan.TODAY) }
     val selectedRow = remember { FocusRequester() }
     val count = counts.getValue(span)
+    val t = texts().history
 
     fun delete() {
         val deleted = app.library.clearHistory(span)
         app.nav.clearHistory = false
         app.toasts.show(
-            if (span == HistorySpan.ALL) "History cleared"
-            else "${pages(deleted)} deleted from history (${span.label.lowercase()})",
+            if (span == HistorySpan.ALL) t.cleared
+            else t.deletedSpan.with("pages" to t.pages.count(deleted), "span" to span.label(t)),
         )
     }
 
@@ -138,29 +142,29 @@ fun ClearHistoryDialog(app: HoltApp) {
                 .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Clear history", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("How far back? Likes stay.", color = C.Muted, fontSize = 11.sp)
+            Text(t.clearTitle, color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(t.clearSubtitle, color = C.Muted, fontSize = 11.sp)
             Spacer(Modifier.height(8.dp))
             HistorySpan.entries.forEach { s ->
                 val n = counts.getValue(s)
                 OptionRow(
-                    s.label,
-                    if (n == 0) "nothing" else pages(n),
+                    s.label(t),
+                    if (n == 0) t.nothing else t.pages.count(n),
                     selected = s == span,
                     modifier = if (s == span) Modifier.focusRequester(selectedRow) else Modifier,
                 ) { span = s }
             }
             if (app.settings.saveHistory) {
                 Spacer(Modifier.height(10.dp))
-                Text("Clear automatically", color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(t.autoClear, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 AutoClearChoice(app)
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Spacer(Modifier.weight(1f))
-                PillButton("Cancel", onClick = { app.nav.clearHistory = false })
+                PillButton(texts().common.cancel, onClick = { app.nav.clearHistory = false })
                 PillButton(
-                    if (count == 0) "Nothing to delete" else "Delete ${pages(count)}",
+                    if (count == 0) t.nothingToDelete else t.delete.with("pages" to t.pages.count(count)),
                     onClick = ::delete,
                     icon = Icons.Filled.Delete,
                     primary = true,
@@ -172,4 +176,3 @@ fun ClearHistoryDialog(app: HoltApp) {
     FocusSoon(selectedRow)
 }
 
-private fun pages(n: Int) = if (n == 1) "1 page" else "$n pages"

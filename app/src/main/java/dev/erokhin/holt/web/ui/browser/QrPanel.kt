@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
@@ -41,14 +42,14 @@ fun LinkQrPanel(app: HoltApp) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(app.nav.qr?.title.orEmpty(), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(app.nav.qr?.title ?: texts().qr.title, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             app.nav.qr?.note?.let { Text(it, color = C.Text2, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.width(300.dp)) }
             androidx.compose.foundation.Image(
                 qr, null,
                 Modifier.size(220.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).padding(10.dp),
             )
             Text(text, color = C.Muted, fontSize = 9.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(260.dp))
-            PillButton("Close", onClick = { app.nav.qr = null }, modifier = Modifier.focusRequester(close))
+            PillButton(texts().common.close, onClick = { app.nav.qr = null }, modifier = Modifier.focusRequester(close))
         }
     }
     FocusSoon(close)

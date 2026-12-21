@@ -396,7 +396,7 @@ fun TvTextField(
                     grow = false,
                 ) {
                     Text(
-                        if (text != null) "Paste" else "Clipboard is empty",
+                        if (text != null) dev.erokhin.holt.web.i18n.texts().contextMenu.paste else dev.erokhin.holt.web.i18n.texts().page.clipboardEmptyShort,
                         color = if (text != null) C.Text else C.Muted,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

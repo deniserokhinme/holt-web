@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.FocusSoon
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.theme.HoltIcons
@@ -49,6 +50,7 @@ fun OpenLinkDialog(app: HoltApp) {
     val url = app.nav.openLink ?: return
     val first = remember(url) { FocusRequester() }
     var remember by remember(url) { mutableStateOf(false) }
+    val s = texts().openLink
     Box(
         Modifier
             .fillMaxSize()
@@ -68,12 +70,12 @@ fun OpenLinkDialog(app: HoltApp) {
                 .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Open link", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(s.title, color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(url, color = C.Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(
-                    "Normal tab",
+                    s.normal,
                     onClick = { app.answerOpenLink(incognito = false, remember = remember) },
                     modifier = Modifier.weight(1f).focusRequester(first),
                     icon = HoltIcons.Tabs,
@@ -81,7 +83,7 @@ fun OpenLinkDialog(app: HoltApp) {
                     large = true,
                 )
                 PillButton(
-                    "Incognito",
+                    s.incognito,
                     onClick = { app.answerOpenLink(incognito = true, remember = remember) },
                     modifier = Modifier.weight(1f),
                     icon = HoltIcons.Incognito,
@@ -89,9 +91,9 @@ fun OpenLinkDialog(app: HoltApp) {
                 )
             }
             Spacer(Modifier.height(10.dp))
-            OptionRow("Don't ask again", "change it in Settings → Sites & data", selected = remember) { remember = !remember }
+            OptionRow(s.dontAsk, s.dontAskNote, selected = remember) { remember = !remember }
             Spacer(Modifier.height(4.dp))
-            Text("Incognito: no history, cookies gone when it closes  ·  Back: don't open it", color = C.Muted, fontSize = 10.sp)
+            Text(s.hint, color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(first)

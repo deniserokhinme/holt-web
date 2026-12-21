@@ -10,8 +10,8 @@ enum class Screen { HOME, BROWSER, HISTORY, SETTINGS }
 /** Panels over the browser. Only one at a time. */
 enum class Overlay { NONE, MENU, QUICK, POPUP, CONTEXT, ADDRESS, SITE, TABS }
 
-/** A QR code on screen, e.g. a link to continue on the phone. */
-data class QrRequest(val text: String, val title: String = "Scan to open on your phone", val note: String? = null)
+/** A QR code on screen, e.g. a link to continue on the phone. [title] null: "Scan to open on your phone". */
+data class QrRequest(val text: String, val title: String? = null, val note: String? = null)
 
 /**
  * Where the user is: the screen, the panel over it, and the D-pad focus in the top bar.
@@ -104,7 +104,7 @@ class Navigator(private val hasPage: () -> Boolean) {
         toggle(Overlay.QUICK)
     }
 
-    fun showQr(text: String, title: String = "Scan to open on your phone", note: String? = null) {
+    fun showQr(text: String, title: String? = null, note: String? = null) {
         qr = QrRequest(text, title, note)
     }
 

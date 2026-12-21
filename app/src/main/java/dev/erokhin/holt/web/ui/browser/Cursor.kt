@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.BoxScope
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.ui.theme.*
 import dev.erokhin.holt.web.util.clockText
 import kotlinx.coroutines.delay
@@ -40,6 +43,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun CursorLayer(app: HoltApp) {
     val cursor = app.cursor
+    val all = texts()
+    val s = all.cursor
     var now by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -70,7 +75,7 @@ fun CursorLayer(app: HoltApp) {
 
         if (cursor.selecting) {
             Text(
-                "Selecting text \u00B7 move the cursor to extend \u00B7 OK when done \u00B7 Back cancels",
+                s.selecting,
                 color = C.OnAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -82,7 +87,7 @@ fun CursorLayer(app: HoltApp) {
         } else if (cursor.scrollMode) {
             // Only shown when scroll mode was turned on with an assigned button.
             Text(
-                "Scroll mode \u00B7 arrows scroll \u00B7 OK returns to the cursor",
+                s.scrollMode,
                 color = C.Text2, fontSize = 10.sp,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -97,29 +102,29 @@ fun CursorLayer(app: HoltApp) {
                 VideoPill(status, Alignment.TopCenter, strong = true)
             } else if (video.pageMode && !app.browser.fullScreen) {
                 // Video controls on a normal page: stays up while they're on.
-                VideoPill("Video controls  ·  OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ or Back: the cursor", Alignment.TopCenter, strong = false)
+                VideoPill(s.videoPage, Alignment.TopCenter, strong = false)
             } else if (!app.browser.fullScreen) {
                 // Only a status was left to show.
             } else if (now < video.hintUntil) {
-                VideoPill("OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ cursor, for the player’s settings  ·  Back exits full screen", Alignment.TopCenter, strong = false)
+                VideoPill(s.videoFull, Alignment.TopCenter, strong = false)
             } else if (video.cursorMode && !idle) {
-                VideoPill("Cursor · leave it for a few seconds and OK, ◀ ▶ control the video again", Alignment.BottomCenter, strong = false)
+                VideoPill(s.videoCursor, Alignment.BottomCenter, strong = false)
             }
         } else if (!idle && app.watching.offerShown(now) == null) {
             if (nearLeft) {
                 EdgeHandle(Alignment.CenterStart, start = true)
-                EdgeHint("Press ◀ again ${edgeHint(left)}", Alignment.BottomStart)
+                EdgeHint(s.edgeLeft.with("what" to edgeHint(left, all)), Alignment.BottomStart)
             }
             if (nearRight) {
                 EdgeHandle(Alignment.CenterEnd, start = false)
-                EdgeHint("Press ▶ again ${edgeHint(right)}", Alignment.BottomEnd)
+                EdgeHint(s.edgeRight.with("what" to edgeHint(right, all)), Alignment.BottomEnd)
             }
         }
 
         // Continue watching: the video started earlier than where it stopped last time.
         val offer = app.watching.offerShown(now)
         if (offer != null && !cursor.selecting) {
-            VideoPill("Continue from ${clockText(offer.position)}?  ·  OK: yes  ·  Back: no", Alignment.BottomCenter, strong = true)
+            VideoPill(s.continueFrom.with("time" to clockText(offer.position)), Alignment.BottomCenter, strong = true)
         }
     }
 }
@@ -188,13 +193,16 @@ private fun BoxScope.VideoPill(text: String, alignment: Alignment, strong: Boole
 }
 
 /** "Press ◀ again …" — what the edge does. */
-private fun edgeHint(action: RemoteAction): String = when (action) {
-    RemoteAction.MENU -> "for the menu"
-    RemoteAction.QUICK_HISTORY -> "for history & likes"
-    RemoteAction.BACK -> "to go back"
-    RemoteAction.FORWARD -> "to go forward"
-    RemoteAction.TABS -> "for the tabs"
-    RemoteAction.TOP_BAR -> "for the top bar"
-    RemoteAction.HOME -> "for the home screen"
-    else -> "· ${action.label.lowercase()}"
+private fun edgeHint(action: RemoteAction, s: Texts): String {
+    val e = s.cursor.edge
+    return when (action) {
+        RemoteAction.MENU -> e.menu
+        RemoteAction.QUICK_HISTORY -> e.quickHistory
+        RemoteAction.BACK -> e.back
+        RemoteAction.FORWARD -> e.forward
+        RemoteAction.TABS -> e.tabs
+        RemoteAction.TOP_BAR -> e.topBar
+        RemoteAction.HOME -> e.home
+        else -> e.other.with("action" to s.remoteActions.label(action).lowercase(s.locale))
+    }
 }

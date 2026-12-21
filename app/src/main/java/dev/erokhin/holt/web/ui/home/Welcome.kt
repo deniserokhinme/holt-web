@@ -58,22 +58,26 @@ import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.engine.AdBlockState
 import dev.erokhin.holt.web.engine.AddonManager
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.components.qrBitmap
+import dev.erokhin.holt.web.ui.settings.LanguageChoice
 import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.HoltIcons
 
-private const val PAGES = 6
+private const val PAGES = 7
 private const val HOLT_DROP = "https://github.com/deniserokhinme/holt-drop"
 
 /**
- * The intro: a few cards on what Holt Web is and how to use it, shown on the first launch (and
- * from Settings → About). Next / Back flip through them, Skip closes; Back on the remote goes to
- * the previous card. The add-ons card offers uBlock Origin and a password manager; nothing is
- * installed without asking.
+ * The intro: the language first, then a few cards on what Holt Web is and how to use it, shown
+ * on the first launch (and from Settings → About). Next / Back flip through them, Skip closes;
+ * Back on the remote goes to the previous card. The add-ons card offers uBlock Origin and a
+ * password manager; nothing is installed without asking.
  */
 @Composable
 fun Welcome(app: HoltApp) {
+    val s = texts().intro
     val page = app.nav.tourPage
     val next = remember { FocusRequester() }
     val holder = remember { FocusRequester() }
@@ -121,12 +125,13 @@ fun Welcome(app: HoltApp) {
             ) { p ->
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     when (p) {
-                        0 -> EnginePage()
-                        1 -> AddonsPage(app)
-                        2 -> DropPage()
-                        3 -> HistoryPage()
-                        4 -> ControlsPage()
-                        else -> ButtonsPage()
+                        0 -> LanguagePage(app, s)
+                        1 -> EnginePage(s)
+                        2 -> AddonsPage(app, s)
+                        3 -> DropPage(s)
+                        4 -> HistoryPage(s)
+                        5 -> ControlsPage(s)
+                        else -> ButtonsPage(s)
                     }
                 }
             }
@@ -146,15 +151,15 @@ fun Welcome(app: HoltApp) {
                 }
                 Spacer(Modifier.weight(1f))
                 if (page < PAGES - 1) {
-                    PillButton("Skip", onClick = { app.answerWelcome(installAdBlock = false) })
+                    PillButton(s.skip, onClick = { app.answerWelcome(installAdBlock = false) })
                     Spacer(Modifier.width(8.dp))
                 }
                 if (page > 0) {
-                    PillButton("Back", onClick = { app.nav.tourPage = page - 1 })
+                    PillButton(texts().common.back, onClick = { app.nav.tourPage = page - 1 })
                     Spacer(Modifier.width(8.dp))
                 }
                 PillButton(
-                    if (page < PAGES - 1) "Next" else "Start browsing",
+                    if (page < PAGES - 1) s.next else s.start,
                     onClick = { if (page < PAGES - 1) app.nav.tourPage = page + 1 else app.answerWelcome(installAdBlock = false) },
                     modifier = Modifier.focusRequester(next),
                     primary = true,
@@ -202,42 +207,53 @@ private fun Callout(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Surface).padding(horizontal = 14.dp, vertical = 11.dp)) { content() }
 }
 
+/** The first card: the app's language (the TV's own by default). Picking one switches at once. */
 @Composable
-private fun ColumnScope.EnginePage() {
-    Title("Welcome to Holt Web")
-    Body("A browser for the TV and its remote, built on Firefox's engine (GeckoView).")
-    Body("Sites open in their desktop versions by default, the way they look on a computer; video plays in full screen.")
-    Note("A few cards on what it can do. Skip them if you like.")
+private fun ColumnScope.LanguagePage(app: HoltApp, s: Texts.Intro) {
+    Title(s.language.title)
+    Body(s.language.body)
+    Spacer(Modifier.height(4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LanguageChoice(app)
+    }
+    Spacer(Modifier.weight(1f))
+    Note(s.language.note)
+}
+
+@Composable
+private fun ColumnScope.EnginePage(s: Texts.Intro) {
+    Title(s.engine.title)
+    Body(s.engine.body1)
+    Body(s.engine.body2)
+    Note(s.engine.note)
     Spacer(Modifier.weight(1f))
     // How to get back here later.
     Callout {
-        Text(
-            "To see these cards again: Settings → About → Show the intro again.",
-            color = C.Text2, fontSize = 11.sp, lineHeight = 15.sp,
-        )
+        Text(s.engine.again, color = C.Text2, fontSize = 11.sp, lineHeight = 15.sp)
     }
 }
 
 @Composable
-private fun AddonsPage(app: HoltApp) {
-    Title("Firefox add-ons", HoltIcons.Puzzle)
-    Body("Add-ons from addons.mozilla.org work here, just like in Firefox.")
-    Note("Settings → Add-ons → Open addons.mozilla.org, pick one and click “Add to Firefox”. Pinned add-ons get a button in the top bar.")
-    Offer(HoltIcons.Shield, "uBlock Origin", "Blocks ads and trackers — pages load faster and videos start without ads.") {
+private fun AddonsPage(app: HoltApp, s: Texts.Intro) {
+    val a = s.addons
+    Title(a.title, HoltIcons.Puzzle)
+    Body(a.body)
+    Note(a.note)
+    Offer(HoltIcons.Shield, "uBlock Origin", a.ublock) {
         when (app.addons.adBlock) {
             AdBlockState.NOT_INSTALLED, AdBlockState.FAILED ->
-                PillButton("Install", onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
-            AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text("Installing…", color = C.Muted, fontSize = 11.sp)
-            AdBlockState.ACTIVE -> Installed()
-            AdBlockState.DISABLED -> Text("Installed, off", color = C.Muted, fontSize = 11.sp)
+                PillButton(a.install, onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
+            AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text(a.installing, color = C.Muted, fontSize = 11.sp)
+            AdBlockState.ACTIVE -> Installed(a.installed)
+            AdBlockState.DISABLED -> Text(a.installedOff, color = C.Muted, fontSize = 11.sp)
         }
     }
-    Offer(HoltIcons.Key, "Show my Password", "Remembers and fills in your logins. Kept encrypted on this TV, no account.") {
+    Offer(HoltIcons.Key, "Show my Password", a.passwords) {
         val id = AddonManager.PASSWORDS_ID
         when {
-            app.addons.isInstalled(id) -> Installed()
-            id in app.addons.installing -> Text("Installing…", color = C.Muted, fontSize = 11.sp)
-            else -> PillButton("Install", onClick = { app.addons.installOffered(id, AddonManager.PASSWORDS_URL) }, icon = HoltIcons.Key)
+            app.addons.isInstalled(id) -> Installed(a.installed)
+            id in app.addons.installing -> Text(a.installing, color = C.Muted, fontSize = 11.sp)
+            else -> PillButton(a.install, onClick = { app.addons.installOffered(id, AddonManager.PASSWORDS_URL) }, icon = HoltIcons.Key)
         }
     }
 }
@@ -260,19 +276,19 @@ private fun Offer(icon: ImageVector, name: String, about: String, action: @Compo
 }
 
 @Composable
-private fun Installed() {
-    Text("Installed ✓", color = C.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+private fun Installed(text: String) {
+    Text(text, color = C.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable
-private fun DropPage() {
+private fun DropPage(s: Texts.Intro) {
     val qr = remember { qrBitmap(HOLT_DROP) }
-    Title("Send from your phone", HoltIcons.Phone)
+    Title(s.drop.title, HoltIcons.Phone)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Body("Holt Drop turns the TV into a Quick Share receiver. On an Android phone: Share → Quick Share → the TV, with nothing to install on the phone.")
-            Note("A link opens here in Holt Web, text lands on the TV's clipboard, a photo opens in a tab (hold OK to make it the home background).")
-            Note("Holt Drop is a separate app; it works on its own too.")
+            Body(s.drop.body)
+            Note(s.drop.note1)
+            Note(s.drop.note2)
         }
         Spacer(Modifier.width(18.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -283,25 +299,26 @@ private fun DropPage() {
 }
 
 @Composable
-private fun HistoryPage() {
-    Title("Your history stays here", HoltIcons.History)
-    Body("History and likes are kept only on this TV; nothing is sent anywhere.")
-    Note("Don't want it at all? Settings → Sites & data → Don't save history (this also deletes what's saved).")
-    Note("Holt Web can also reopen your last tabs when it starts: Settings → Sites & data → When Holt Web starts.")
+private fun HistoryPage(s: Texts.Intro) {
+    Title(s.history.title, HoltIcons.History)
+    Body(s.history.body)
+    Note(s.history.note1)
+    Note(s.history.note2)
 }
 
 @Composable
-private fun ControlsPage() {
-    Title("The remote", HoltIcons.Cursor)
+private fun ControlsPage(s: Texts.Intro) {
+    val c = s.controls
+    Title(c.title, HoltIcons.Cursor)
     val rows = listOf(
-        "Arrows" to "move the cursor; hold to go faster",
-        "OK" to "click · hold for the link menu, text selection, paste",
-        "CH + / CH −" to "scroll the page",
-        "▲ at the top" to "the top bar: address, tabs, add-ons",
-        "◀ at the left edge" to "the browser menu",
-        "▶ at the right edge" to "history and likes",
-        "Menu or hold Back" to "the browser menu",
-        "Back" to "the previous page; on the first one, home",
+        c.arrows to c.arrowsNote,
+        c.ok to c.okNote,
+        c.channel to c.channelNote,
+        c.top to c.topNote,
+        c.left to c.leftNote,
+        c.right to c.rightNote,
+        c.menu to c.menuNote,
+        c.back to c.backNote,
     )
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         rows.forEach { (key, action) ->
@@ -322,9 +339,9 @@ private fun ControlsPage() {
 }
 
 @Composable
-private fun ButtonsPage() {
-    Title("Make the buttons yours", HoltIcons.Phone)
-    Body("Any button on the remote can do something else: open the menu, a new tab, tabs, history, reload, like the page, page up or down…")
-    Note("Settings → Remote buttons: pick an action, press Assign, then press the button. A button can have one action for a short press and another for a hold.")
-    Note("Arrows, OK and a short Back always stay as they are.")
+private fun ButtonsPage(s: Texts.Intro) {
+    Title(s.buttons.title, HoltIcons.Phone)
+    Body(s.buttons.body)
+    Note(s.buttons.note1)
+    Note(s.buttons.note2)
 }

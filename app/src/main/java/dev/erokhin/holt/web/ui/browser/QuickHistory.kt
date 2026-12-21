@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -48,6 +49,8 @@ fun QuickHistoryPanel(app: HoltApp) {
         if (app.nav.quickShowsLikes) app.library.likes().take(8) else app.library.recent(8)
     }
     val first = remember { FocusRequester() }
+    val all = texts()
+    val s = all.quick
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
         Column(
             Modifier
@@ -62,12 +65,12 @@ fun QuickHistoryPanel(app: HoltApp) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Surface2).padding(3.dp),
             ) {
-                Segment("History", HoltIcons.Clock, !app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = false }
-                Segment("Likes", Icons.Filled.Favorite, app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = true }
+                Segment(s.history, HoltIcons.Clock, !app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = false }
+                Segment(s.likes, Icons.Filled.Favorite, app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = true }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (items.isEmpty()) {
-                    Text(if (app.nav.quickShowsLikes) "No likes yet" else "History is empty", color = C.Muted, fontSize = 11.sp, modifier = Modifier.padding(10.dp))
+                    Text(if (app.nav.quickShowsLikes) s.noLikes else s.empty, color = C.Muted, fontSize = 11.sp, modifier = Modifier.padding(10.dp))
                 }
                 items.forEachIndexed { i, entry ->
                     val current = entry.url == app.browser.url
@@ -85,7 +88,7 @@ fun QuickHistoryPanel(app: HoltApp) {
                             Column(Modifier.weight(1f)) {
                                 Text(entry.title, color = C.Text, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
-                                    if (current) "open now" else "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time)}",
+                                    if (current) s.openNow else "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, all)}",
                                     color = C.Muted, fontSize = 8.sp, maxLines = 1,
                                 )
                             }
@@ -101,12 +104,12 @@ fun QuickHistoryPanel(app: HoltApp) {
                 grow = false,
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (app.nav.quickShowsLikes) "All likes" else "All history", color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(if (app.nav.quickShowsLikes) s.allLikes else s.allHistory, color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Text, modifier = Modifier.size(13.dp))
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("Back or ◀ closes the panel", color = C.Muted, fontSize = 10.sp)
+            Text(s.closes, color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(first, app.nav.quickShowsLikes)

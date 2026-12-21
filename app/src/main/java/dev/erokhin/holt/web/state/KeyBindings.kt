@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.data.KeyMap
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.i18n.with
 
 /** Settings → Remote buttons: which button does what, and assigning a new one. */
 class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
@@ -50,12 +51,12 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
         capturing = null
         val binding = KeyMap.Binding(code, hold)
         if (KeyMap.reserved(code, hold)) {
-            toasts.show("${binding.label} is needed by the browser itself — try another button (or hold it)")
+            toasts.show { remote.reserved.with("key" to binding.label(keys)) }
             return
         }
         map.assign(binding, action)
         version++
-        toasts.show("${binding.label} → ${action.label}")
+        toasts.show { "${binding.label(keys)} → ${remoteActions.label(action)}" }
     }
 
     fun clear(action: RemoteAction) {
@@ -66,6 +67,6 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
     fun reset() {
         map.reset()
         version++
-        toasts.show("Buttons reset to defaults")
+        toasts.show { remote.resetDone }
     }
 }

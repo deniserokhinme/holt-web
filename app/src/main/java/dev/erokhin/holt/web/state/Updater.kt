@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import dev.erokhin.holt.web.data.Prefs
+import dev.erokhin.holt.web.i18n.with
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -106,6 +107,9 @@ class Updater(
 
     private val dir get() = File(context.cacheDir, "update")
 
+    /** The texts in the current language (messages are made on the download thread too). */
+    private val s get() = toasts.texts().updates
+
     fun changeAutoCheck(on: Boolean) {
         prefs.autoUpdate = on
         autoCheck = on
@@ -131,10 +135,10 @@ class Updater(
                         if (manual) dialog = true
                     } else {
                         state = State.UpToDate
-                        if (manual) toasts.show("You have the latest version ($current)")
+                        if (manual) toasts.show { updates.latest.with("version" to current) }
                     }
                 }.onFailure {
-                    state = if (manual) State.Failed("Couldn't reach GitHub. Check the connection and try again.", null) else State.Idle
+                    state = if (manual) State.Failed(s.noConnection, null) else State.Idle
                 }
             }
         }
@@ -176,7 +180,7 @@ class Updater(
                     ready = r.version to file
                     install(r, file)
                 }.onFailure { e ->
-                    state = if (e is Cancelled) State.Available(r) else State.Failed(e.message ?: "The download failed.", r)
+                    state = if (e is Cancelled) State.Available(r) else State.Failed(e.message ?: s.downloadFailed, r)
                 }
             }
         }
@@ -188,7 +192,7 @@ class Updater(
         val conn = open(API_URL).apply { setRequestProperty("Accept", "application/vnd.github+json") }
         try {
             if (conn.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null // no releases yet
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("GitHub answered ${conn.responseCode}")
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("GitHub: ${conn.responseCode}")
             val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             val assets = json.optJSONArray("assets") ?: return null
             val apks = (0 until assets.length()).map { assets.getJSONObject(it) }
@@ -213,7 +217,7 @@ class Updater(
         val digest = MessageDigest.getInstance("SHA-256")
         val conn = open(r.apkUrl)
         try {
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("The download failed (${conn.responseCode}).")
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) error("${s.downloadFailed} (${conn.responseCode})")
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: r.size
             var read = 0L
             var shown = -1
@@ -244,7 +248,7 @@ class Updater(
         val hex = digest.digest().joinToString("") { "%02x".format(it) }
         if (r.sha256 != null && hex != r.sha256) {
             file.delete()
-            error("The download is damaged. Try again.")
+            error(s.damaged)
         }
         return file
     }
@@ -285,7 +289,7 @@ class Updater(
                 }
             }
             result.onFailure { e ->
-                main.post { state = State.Failed(e.message ?: "Couldn't start the installation.", r) }
+                main.post { state = State.Failed(e.message ?: s.installNotStarted, r) }
             }
         }
     }
@@ -303,12 +307,12 @@ class Updater(
                 PackageInstaller.STATUS_SUCCESS -> Unit
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     if (r != null) state = State.Available(r)
-                    toasts.show("Update cancelled")
+                    toasts.show { updates.cancelled }
                 }
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     state = State.Failed(
-                        if (message.isNullOrBlank()) "Android couldn't install the update." else "Android couldn't install the update: $message",
+                        if (message.isNullOrBlank()) s.installFailed else s.installFailedWhy.with("reason" to message),
                         r,
                     )
                 }

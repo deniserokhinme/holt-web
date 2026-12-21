@@ -29,6 +29,7 @@ Firefox for Android, with the UI in Jetpack Compose.
 - **Any remote button** can be given another action, short press or hold.
 - **Copy and paste** with the remote: select text with the cursor, paste into page fields.
 - **From a phone** via Holt Drop: links open in Holt Web, photos can become the home background.
+- **English, German and Polish**: the TV's language by default; sites get the same language.
 - **Themes, fonts, cursor speed and size**, a home background, and a Christmas vibe with snow.
 - **Picks up where you left off**: the last session's tabs come back on start (if you want).
 - **Updates itself** from the GitHub releases.

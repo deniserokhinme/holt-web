@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import java.io.File
@@ -87,22 +88,23 @@ fun ImagePicker(app: HoltApp) {
     }
 
     val back = remember { FocusRequester() }
+    val s = texts().picker
     Column(
         Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 48.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
+            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, texts().common.back, onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
             Spacer(Modifier.width(12.dp))
-            Text("Choose a home background", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(s.title, color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
         when {
             !granted -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Holt Web needs access to photos on this TV.", color = C.Text2, fontSize = 13.sp)
-                PillButton("Allow access", onClick = { launcher.launch(permission) }, primary = true)
+                Text(s.needsAccess, color = C.Text2, fontSize = 13.sp)
+                PillButton(s.allow, onClick = { launcher.launch(permission) }, primary = true)
             }
             images.isEmpty() -> Text(
-                "No photos found on this TV. Plug in a USB stick with pictures.",
+                s.none,
                 color = C.Muted, fontSize = 13.sp,
             )
             else -> LazyVerticalGrid(
@@ -127,7 +129,7 @@ fun ImagePicker(app: HoltApp) {
                                 context.contentResolver.openInputStream(img.uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
                                 app.settings.useWallpaperFile(file.absolutePath)
                                 app.nav.showImagePicker = false
-                            }.onFailure { app.toasts.show("Couldn't read that picture") }
+                            }.onFailure { app.toasts.show { settings.appearance.pictureUnreadable } }
                         },
                         modifier = Modifier.height(96.dp),
                         shape = RoundedCornerShape(10.dp),

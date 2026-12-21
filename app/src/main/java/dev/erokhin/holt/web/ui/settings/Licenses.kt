@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import kotlinx.coroutines.launch
@@ -143,6 +144,8 @@ fun LicensePanel(app: HoltApp) {
     val textFocus = remember { FocusRequester() }
     val textInteraction = remember { MutableInteractionSource() }
     val textFocused by textInteraction.collectIsFocusedAsState()
+    val all = dev.erokhin.holt.web.i18n.texts()
+    val s = all.settings.about
 
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
         Column(
@@ -158,17 +161,17 @@ fun LicensePanel(app: HoltApp) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("${notice.name} · ${notice.license}", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     notice.copyright?.let { Text(it, color = C.Text2, fontSize = 11.sp) }
-                    notice.source?.let { Text("Source code: $it", color = C.Text2, fontSize = 11.sp) }
+                    notice.source?.let { Text(s.sourceCode.with("url" to it), color = C.Text2, fontSize = 11.sp) }
                 }
                 if (notice.id == "geckoview") {
                     // Everything inside the engine, with its own licenses, as Firefox lists it.
-                    PillButton("Engine components (about:license)", onClick = {
+                    PillButton(s.engineComponents, onClick = {
                         app.nav.license = null
                         app.browser.open("about:license")
                     })
                     Spacer(Modifier.width(8.dp))
                 }
-                PillButton("Close", onClick = { app.nav.license = null })
+                PillButton(all.common.close, onClick = { app.nav.license = null })
             }
             Box(
                 Modifier
@@ -199,7 +202,7 @@ fun LicensePanel(app: HoltApp) {
             ) {
                 Text(text, color = C.Text2, fontSize = 11.sp, lineHeight = 16.sp, fontFamily = Fonts.byId("geist_mono").family)
             }
-            Text("▲ ▼ scroll · Back close", color = C.Muted, fontSize = 10.sp)
+            Text(s.licenseHint, color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(textFocus, notice.id)

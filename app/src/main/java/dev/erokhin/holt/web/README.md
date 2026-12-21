@@ -27,7 +27,29 @@ Layers from top to bottom; each one knows only about the layers below it.
   `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`
   (the built-in extension's protocol), `SiteData` (cookies).
 - `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments).
+- `i18n/` — the app's languages: `Languages` reads the chosen `assets/i18n/<code>.json` into `Texts`
+  (typed classes that mirror the JSON), `Plural` for counts, `with` for `{name}` placeholders. See
+  [Languages](#languages) below.
 - `ui/` — Compose: `HoltUi` (root), `theme/`, `components/`, `browser/` (top bar, cursor, menu, tabs,
   address bar, panels), `home/`, `history/`, `settings/`.
 - `util/` — `Clip` (clipboard), `hostOf`.
 - [`assets/helper/`](../../../../../assets/helper/README.md) — the built-in extension.
+
+## Languages
+
+Every text on screen comes from `assets/i18n/`: one JSON file per language (`en.json`, `de.json`,
+`pl.json`), the list of languages is the list of files. On start and on every change `Languages`
+reads the chosen file over `en.json` (a key a language lacks is English) into a `Texts` object;
+the UI gets it with `texts()` (`LocalTexts`, provided in `HoltUi`), controllers through
+`Toaster.texts` (`toasts.show { history.likeAdded }`). Switching redraws everything at once, and
+sites are asked for the same language (Accept-Language).
+
+No language chosen (the default) follows the TV's language when there's a file for it, otherwise
+English. The choice is in Settings → Language and on the intro's first card.
+
+- **A new text**: a field in `Texts.kt` and the same key in `en.json`, then in the other files
+  (`LanguagesTest` fails while a file lacks a key or has an extra one).
+- **A new language**: copy `en.json` to `<code>.json` (`fr.json`), set `_meta.code` and `_meta.name`
+  (the language's own name, "Français") and translate the values. Nothing else to change.
+- Placeholders are `{name}`: `s.page.zoom.with("percent" to 120)`. Counts are objects with the
+  language's plural forms (`one`, `few`, `many`, `other`; `{n}` is the number): `s.history.pages.count(5)`.
