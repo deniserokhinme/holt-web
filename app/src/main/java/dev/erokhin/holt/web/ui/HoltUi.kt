@@ -24,6 +24,7 @@ import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.ui.browser.*
 import dev.erokhin.holt.web.ui.components.*
+import dev.erokhin.holt.web.ui.downloads.*
 import dev.erokhin.holt.web.ui.history.*
 import dev.erokhin.holt.web.ui.home.*
 import dev.erokhin.holt.web.ui.settings.*
@@ -101,6 +102,7 @@ private fun Panels(app: HoltApp) {
             Screen.HOME -> HomeScreen(app)
             Screen.HISTORY -> HistoryScreen(app)
             Screen.SETTINGS -> SettingsScreen(app)
+            Screen.DOWNLOADS -> DownloadsScreen(app)
             Screen.BROWSER -> Unit
         }
         if (nav.screen == Screen.HOME && nav.overlay == Overlay.ADDRESS) AddressEditor(app)
@@ -129,6 +131,7 @@ private fun Panels(app: HoltApp) {
         if (app.engine.stall != null) StallDialog(app)
         if (app.updates.dialog) dev.erokhin.holt.web.ui.settings.UpdateDialog(app)
         if (app.welcomeShown) Welcome(app)
+        DownloadPill(app)
         Toast(app.toasts)
     }
 }

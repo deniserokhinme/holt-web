@@ -116,6 +116,23 @@
     <string name="context_menu_video_address_copied">Video address copied</string>
     <string name="context_menu_copy_page_address">Copy page address</string>
     <string name="context_menu_address_copied">Address copied</string>
+    <string name="context_menu_download_link">Download link</string>
+    <string name="context_menu_save_image">Save image</string>
+
+    <!-- downloads -->
+    <string name="menu_downloads">Downloads</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_note">Files go to the TV\'s Download folder. OK opens one: Android asks with which app (an APK: its installer).</string>
+    <string name="downloads_empty">Nothing downloaded yet. A link to a file (an APK, an archive, a PDF, …) downloads it; holding OK on a link or an image offers it too.</string>
+    <string name="downloads_done">Downloaded: %1$s</string>
+    <string name="downloads_failed">Couldn\'t download %1$s</string>
+    <string name="downloads_status_failed">Failed</string>
+    <string name="downloads_status_cancelled">Cancelled</string>
+    <string name="downloads_no_app">No app on this TV opens %1$s</string>
+    <string name="downloads_delete">Delete file</string>
+    <string name="downloads_remove">Remove from the list</string>
+    <string name="downloads_deleted">Deleted: %1$s</string>
+    <string name="downloads_delete_failed">Couldn\'t delete %1$s</string>
 
     <!-- cursor -->
     <string name="cursor_selecting">Selecting text · move the cursor to extend · OK when done · Back cancels</string>

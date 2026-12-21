@@ -60,6 +60,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Downloads on Android 8 and 9 (newer ones use the shared Download folder): lets
+             other apps and the installer open them. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.downloads"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/download_paths" />
+        </provider>
+
         <!-- After an update, opens the new version again. -->
         <receiver android:name=".state.Relaunch" android:exported="false">
             <intent-filter>

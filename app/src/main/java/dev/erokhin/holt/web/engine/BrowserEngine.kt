@@ -36,6 +36,9 @@ class BrowserEngine(context: Context) {
         /** The page tried to download a Firefox add-on (.xpi). */
         fun onExtensionLink(url: String) {}
 
+        /** A file the engine doesn't show itself (an APK, an archive, …): [response] streams it. */
+        fun onDownload(tab: Tab, response: WebResponse) {}
+
         /** Long press (held OK) on the page on screen: the link / image under the cursor. */
         fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {}
 
@@ -523,6 +526,8 @@ class BrowserEngine(context: Context) {
                 .firstOrNull { it.key.equals("content-type", ignoreCase = true) }?.value ?: ""
             if (type.contains("x-xpinstall") || isExtensionUrl(response.uri)) {
                 events.onExtensionLink(response.uri)
+            } else {
+                events.onDownload(tab, response)
             }
         }
     }

@@ -201,6 +201,8 @@ private fun Header(app: HoltApp) {
         }
         PillButton(stringResource(R.string.home_history), onClick = { app.nav.showHistory() }, icon = HoltIcons.History, large = true)
         Spacer(Modifier.width(14.dp))
+        IconCircle(HoltIcons.Download, stringResource(R.string.menu_downloads), onClick = { app.nav.showDownloads() }, size = 40.dp)
+        Spacer(Modifier.width(14.dp))
         IconCircle(Icons.Outlined.Settings, stringResource(R.string.home_settings), onClick = { app.nav.showSettings() }, size = 40.dp)
         Spacer(Modifier.width(36.dp))
         Clock()

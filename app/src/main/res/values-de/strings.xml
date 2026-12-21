@@ -109,6 +109,23 @@
     <string name="context_menu_video_address_copied">Videoadresse kopiert</string>
     <string name="context_menu_copy_page_address">Seitenadresse kopieren</string>
     <string name="context_menu_address_copied">Adresse kopiert</string>
+    <string name="context_menu_download_link">Link herunterladen</string>
+    <string name="context_menu_save_image">Bild speichern</string>
+
+    <!-- downloads -->
+    <string name="menu_downloads">Downloads</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_note">Dateien landen im Ordner „Download“ des Fernsehers. OK öffnet eine: Android fragt, mit welcher App (eine APK: mit dem Installer).</string>
+    <string name="downloads_empty">Noch nichts heruntergeladen. Ein Link auf eine Datei (APK, Archiv, PDF, …) lädt sie herunter; OK auf einem Link oder Bild halten bietet es auch an.</string>
+    <string name="downloads_done">Heruntergeladen: %1$s</string>
+    <string name="downloads_failed">%1$s konnte nicht heruntergeladen werden</string>
+    <string name="downloads_status_failed">Fehlgeschlagen</string>
+    <string name="downloads_status_cancelled">Abgebrochen</string>
+    <string name="downloads_no_app">Keine App auf diesem Fernseher öffnet %1$s</string>
+    <string name="downloads_delete">Datei löschen</string>
+    <string name="downloads_remove">Aus der Liste entfernen</string>
+    <string name="downloads_deleted">Gelöscht: %1$s</string>
+    <string name="downloads_delete_failed">%1$s konnte nicht gelöscht werden</string>
 
     <!-- cursor -->
     <string name="cursor_selecting">Text markieren · Cursor bewegen zum Erweitern · OK wenn fertig · Zurück bricht ab</string>

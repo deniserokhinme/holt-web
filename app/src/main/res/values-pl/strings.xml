@@ -111,6 +111,23 @@
     <string name="context_menu_video_address_copied">Adres wideo skopiowany</string>
     <string name="context_menu_copy_page_address">Kopiuj adres strony</string>
     <string name="context_menu_address_copied">Adres skopiowany</string>
+    <string name="context_menu_download_link">Pobierz link</string>
+    <string name="context_menu_save_image">Zapisz obraz</string>
+
+    <!-- downloads -->
+    <string name="menu_downloads">Pobrane</string>
+    <string name="downloads_title">Pobrane</string>
+    <string name="downloads_note">Pliki trafiają do folderu Download telewizora. OK otwiera plik: Android pyta, w jakiej aplikacji (APK: w instalatorze).</string>
+    <string name="downloads_empty">Nic jeszcze nie pobrano. Link do pliku (APK, archiwum, PDF, …) go pobiera; przytrzymanie OK na linku lub obrazie też to proponuje.</string>
+    <string name="downloads_done">Pobrano: %1$s</string>
+    <string name="downloads_failed">Nie udało się pobrać: %1$s</string>
+    <string name="downloads_status_failed">Nie udało się</string>
+    <string name="downloads_status_cancelled">Anulowano</string>
+    <string name="downloads_no_app">Żadna aplikacja na tym telewizorze nie otworzy %1$s</string>
+    <string name="downloads_delete">Usuń plik</string>
+    <string name="downloads_remove">Usuń z listy</string>
+    <string name="downloads_deleted">Usunięto: %1$s</string>
+    <string name="downloads_delete_failed">Nie udało się usunąć: %1$s</string>
 
     <!-- cursor -->
     <string name="cursor_selecting">Zaznaczanie tekstu · przesuń kursor, by rozszerzyć · OK, gdy gotowe · Wstecz anuluje</string>

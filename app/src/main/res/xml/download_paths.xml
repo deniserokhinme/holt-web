@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holt Web's own Download folder (Android 8 and 9), see DownloadFiles. -->
+<paths>
+    <external-files-path name="downloads" path="Download/" />
+    <files-path name="downloads-internal" path="Download/" />
+</paths>

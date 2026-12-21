@@ -19,7 +19,16 @@ Back on the home screen returns to the open site.
   whole history; incognito zooms last until the incognito tabs close. Quick OK presses don't zoom the page
   (the engine's double-tap zoom is off).
 - Tabs: links that open a new window open a new tab; the tabs button shows all of them.
-- Not yet: file downloads.
+- Downloads: a link to a file the engine doesn't show itself (an APK, an archive, …) downloads it,
+  so does “Download link” / “Save image” in the long-press menu or on a right click with a mouse
+  (with the site's cookies, incognito stays incognito). Files go to the TV's Download folder (Android 8 and 9: Holt Web's own one).
+  A download opens the Downloads screen (also in the menu, and the ⬇ button on the home screen):
+  its progress, then the file with the focus on it. OK hands a file to Android, which asks with
+  which app (an APK: its installer; with no app for the type, the TV's own Downloads view if it has
+  one). Nothing opens by itself, since a site can start a download without being asked. The button
+  next to a row (▶, then OK) deletes the file or cancels the download. Back returns to the site, and
+  a corner card keeps showing the progress. Over a film, a dialog or while typing the screen doesn't
+  switch; the card shows it. A tab opened just for the file closes.
 
 ## Top bar
 Back, home, reload, site info, address, pinned add-ons, tabs, history, like, menu.
