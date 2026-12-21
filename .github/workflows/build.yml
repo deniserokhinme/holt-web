@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the history and tags, for the release notes
 
       - uses: actions/setup-java@v4
         with:
@@ -75,9 +77,25 @@ jobs:
           path: dist/*.apk
           compression-level: 0 # an APK is already compressed
 
+      # What's new: the commits since the previous release, one line each (the update window in
+      # Holt Web shows this too), then the full changelog link.
+      - name: Release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="$GITHUB_REF_NAME"
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null || true)
+          {
+            git log --no-merges --format='- %s' ${prev:+"$prev.."}"$tag"
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full Changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$prev...$tag"
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.apk
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/notes.md

@@ -12,7 +12,9 @@ Runs the [unit tests](../../app/README.md#tests). Started by *Build APK*, or by 
 *Unit tests* → *Run workflow*. When a test fails, its report is uploaded as *test-report*.
 
 A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
-`holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there.
+`holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there. The release's description
+is the commits since the previous tag, one line each (merges left out), so commit messages are
+written for people: Holt Web shows them in its update window.
 ```bash
 git tag v2026.2.0 && git push origin v2026.2.0
 ```
