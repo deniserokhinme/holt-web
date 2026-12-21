@@ -57,8 +57,7 @@ import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.engine.AdBlockState
 import dev.erokhin.holt.web.engine.AddonManager
-import dev.erokhin.holt.web.i18n.Texts
-import dev.erokhin.holt.web.i18n.texts
+import androidx.compose.ui.res.stringResource
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.settings.HoltDropButton
 import dev.erokhin.holt.web.ui.settings.HoltDropProblem
@@ -76,7 +75,6 @@ private const val PAGES = 7
  */
 @Composable
 fun Welcome(app: HoltApp) {
-    val s = texts().intro
     val page = app.nav.tourPage
     val next = remember { FocusRequester() }
     val holder = remember { FocusRequester() }
@@ -124,13 +122,13 @@ fun Welcome(app: HoltApp) {
             ) { p ->
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     when (p) {
-                        0 -> LanguagePage(app, s)
-                        1 -> EnginePage(s)
-                        2 -> AddonsPage(app, s)
-                        3 -> DropPage(app, s)
-                        4 -> HistoryPage(s)
-                        5 -> ControlsPage(s)
-                        else -> ButtonsPage(s)
+                        0 -> LanguagePage(app)
+                        1 -> EnginePage()
+                        2 -> AddonsPage(app)
+                        3 -> DropPage(app)
+                        4 -> HistoryPage()
+                        5 -> ControlsPage()
+                        else -> ButtonsPage()
                     }
                 }
             }
@@ -150,15 +148,15 @@ fun Welcome(app: HoltApp) {
                 }
                 Spacer(Modifier.weight(1f))
                 if (page < PAGES - 1) {
-                    PillButton(s.skip, onClick = { app.answerWelcome(installAdBlock = false) })
+                    PillButton(stringResource(R.string.intro_skip), onClick = { app.answerWelcome(installAdBlock = false) })
                     Spacer(Modifier.width(8.dp))
                 }
                 if (page > 0) {
-                    PillButton(texts().common.back, onClick = { app.nav.tourPage = page - 1 })
+                    PillButton(stringResource(R.string.common_back), onClick = { app.nav.tourPage = page - 1 })
                     Spacer(Modifier.width(8.dp))
                 }
                 PillButton(
-                    if (page < PAGES - 1) s.next else s.start,
+                    stringResource(if (page < PAGES - 1) R.string.intro_next else R.string.intro_start),
                     onClick = { if (page < PAGES - 1) app.nav.tourPage = page + 1 else app.answerWelcome(installAdBlock = false) },
                     modifier = Modifier.focusRequester(next),
                     primary = true,
@@ -208,51 +206,53 @@ private fun Callout(content: @Composable () -> Unit) {
 
 /** The first card: the app's language (the TV's own by default). Picking one switches at once. */
 @Composable
-private fun ColumnScope.LanguagePage(app: HoltApp, s: Texts.Intro) {
-    Title(s.language.title)
-    Body(s.language.body)
+private fun ColumnScope.LanguagePage(app: HoltApp) {
+    Title(stringResource(R.string.intro_language_title))
+    Body(stringResource(R.string.intro_language_body))
     Spacer(Modifier.height(4.dp))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LanguageChoice(app)
     }
     Spacer(Modifier.weight(1f))
-    Note(s.language.note)
+    Note(stringResource(R.string.intro_language_note))
 }
 
 @Composable
-private fun ColumnScope.EnginePage(s: Texts.Intro) {
-    Title(s.engine.title)
-    Body(s.engine.body1)
-    Body(s.engine.body2)
-    Note(s.engine.note)
+private fun ColumnScope.EnginePage() {
+    Title(stringResource(R.string.intro_engine_title))
+    Body(stringResource(R.string.intro_engine_body1))
+    Body(stringResource(R.string.intro_engine_body2))
+    Note(stringResource(R.string.intro_engine_note))
     Spacer(Modifier.weight(1f))
     // How to get back here later.
     Callout {
-        Text(s.engine.again, color = C.Text2, fontSize = 11.sp, lineHeight = 15.sp)
+        Text(stringResource(R.string.intro_engine_again), color = C.Text2, fontSize = 11.sp, lineHeight = 15.sp)
     }
 }
 
 @Composable
-private fun AddonsPage(app: HoltApp, s: Texts.Intro) {
-    val a = s.addons
-    Title(a.title, HoltIcons.Puzzle)
-    Body(a.body)
-    Note(a.note)
-    Offer(HoltIcons.Shield, "uBlock Origin", a.ublock) {
+private fun AddonsPage(app: HoltApp) {
+    val install = stringResource(R.string.intro_addons_install)
+    val installing = stringResource(R.string.intro_addons_installing)
+    val installed = stringResource(R.string.intro_addons_installed)
+    Title(stringResource(R.string.intro_addons_title), HoltIcons.Puzzle)
+    Body(stringResource(R.string.intro_addons_body))
+    Note(stringResource(R.string.intro_addons_note))
+    Offer(HoltIcons.Shield, "uBlock Origin", stringResource(R.string.intro_addons_ublock)) {
         when (app.addons.adBlock) {
             AdBlockState.NOT_INSTALLED, AdBlockState.FAILED ->
-                PillButton(a.install, onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
-            AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text(a.installing, color = C.Muted, fontSize = 11.sp)
-            AdBlockState.ACTIVE -> Installed(a.installed)
-            AdBlockState.DISABLED -> Text(a.installedOff, color = C.Muted, fontSize = 11.sp)
+                PillButton(install, onClick = { app.addons.installAdBlock() }, icon = HoltIcons.Shield)
+            AdBlockState.INSTALLING, AdBlockState.CHECKING -> Text(installing, color = C.Muted, fontSize = 11.sp)
+            AdBlockState.ACTIVE -> Installed(installed)
+            AdBlockState.DISABLED -> Text(stringResource(R.string.intro_addons_installed_off), color = C.Muted, fontSize = 11.sp)
         }
     }
-    Offer(HoltIcons.Key, "Show my Password", a.passwords) {
+    Offer(HoltIcons.Key, "Show my Password", stringResource(R.string.intro_addons_passwords)) {
         val id = AddonManager.PASSWORDS_ID
         when {
-            app.addons.isInstalled(id) -> Installed(a.installed)
-            id in app.addons.installing -> Text(a.installing, color = C.Muted, fontSize = 11.sp)
-            else -> PillButton(a.install, onClick = { app.addons.installOffered(id, AddonManager.PASSWORDS_URL) }, icon = HoltIcons.Key)
+            app.addons.isInstalled(id) -> Installed(installed)
+            id in app.addons.installing -> Text(installing, color = C.Muted, fontSize = 11.sp)
+            else -> PillButton(install, onClick = { app.addons.installOffered(id, AddonManager.PASSWORDS_URL) }, icon = HoltIcons.Key)
         }
     }
 }
@@ -281,44 +281,44 @@ private fun Installed(text: String) {
 
 /** Holt Drop: what it does, and installing it right here (Android asks to confirm). */
 @Composable
-private fun DropPage(app: HoltApp, s: Texts.Intro) {
-    val t = texts().holtDrop
+private fun DropPage(app: HoltApp) {
     LaunchedEffect(Unit) { app.holtDrop.checkLatest() }
-    Title(s.drop.title, HoltIcons.Phone)
-    Body(s.drop.body)
-    Note(s.drop.note1)
-    Offer(HoltIcons.Download, "Holt Drop", "${t.quickShare} · ${t.localSend}") {
-        if (app.holtDrop.installed != null && !app.holtDrop.busy && !app.holtDrop.updatable) Installed(s.addons.installed)
+    Title(stringResource(R.string.intro_drop_title), HoltIcons.Phone)
+    Body(stringResource(R.string.intro_drop_body))
+    Note(stringResource(R.string.intro_drop_note1))
+    Offer(HoltIcons.Download, "Holt Drop", "${stringResource(R.string.holt_drop_quick_share)} · ${stringResource(R.string.holt_drop_local_send)}") {
+        if (app.holtDrop.installed != null && !app.holtDrop.busy && !app.holtDrop.updatable) Installed(stringResource(R.string.intro_addons_installed))
         else HoltDropButton(app)
     }
     HoltDropProblem(app)
-    Note(s.drop.note2)
+    Note(stringResource(R.string.intro_drop_note2))
 }
 
 @Composable
-private fun HistoryPage(s: Texts.Intro) {
-    Title(s.history.title, HoltIcons.History)
-    Body(s.history.body)
-    Note(s.history.note1)
-    Note(s.history.note2)
+private fun HistoryPage() {
+    Title(stringResource(R.string.intro_history_title), HoltIcons.History)
+    Body(stringResource(R.string.intro_history_body))
+    Note(stringResource(R.string.intro_history_note1))
+    Note(stringResource(R.string.intro_history_note2))
 }
 
 @Composable
-private fun ControlsPage(s: Texts.Intro) {
-    val c = s.controls
-    Title(c.title, HoltIcons.Cursor)
+private fun ControlsPage() {
+    Title(stringResource(R.string.intro_controls_title), HoltIcons.Cursor)
     val rows = listOf(
-        c.arrows to c.arrowsNote,
-        c.ok to c.okNote,
-        c.channel to c.channelNote,
-        c.top to c.topNote,
-        c.left to c.leftNote,
-        c.right to c.rightNote,
-        c.menu to c.menuNote,
-        c.back to c.backNote,
+        R.string.intro_controls_arrows to R.string.intro_controls_arrows_note,
+        R.string.intro_controls_ok to R.string.intro_controls_ok_note,
+        R.string.intro_controls_channel to R.string.intro_controls_channel_note,
+        R.string.intro_controls_top to R.string.intro_controls_top_note,
+        R.string.intro_controls_left to R.string.intro_controls_left_note,
+        R.string.intro_controls_right to R.string.intro_controls_right_note,
+        R.string.intro_controls_menu to R.string.intro_controls_menu_note,
+        R.string.intro_controls_back to R.string.intro_controls_back_note,
     )
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        rows.forEach { (key, action) ->
+        rows.forEach { (keyId, actionId) ->
+            val key = stringResource(keyId)
+            val action = stringResource(actionId)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     key, color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold,
@@ -336,9 +336,9 @@ private fun ControlsPage(s: Texts.Intro) {
 }
 
 @Composable
-private fun ButtonsPage(s: Texts.Intro) {
-    Title(s.buttons.title, HoltIcons.Phone)
-    Body(s.buttons.body)
-    Note(s.buttons.note1)
-    Note(s.buttons.note2)
+private fun ButtonsPage() {
+    Title(stringResource(R.string.intro_buttons_title), HoltIcons.Phone)
+    Body(stringResource(R.string.intro_buttons_body))
+    Note(stringResource(R.string.intro_buttons_note1))
+    Note(stringResource(R.string.intro_buttons_note2))
 }

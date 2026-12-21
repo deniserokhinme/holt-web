@@ -1,27 +1,21 @@
 package dev.erokhin.holt.web.state
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.data.PageEntry
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.Thumbnails
-import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.R
 import java.util.Calendar
 
 /** How far back Clear history goes. */
-enum class HistorySpan {
-    TODAY,
-    WEEK,
-    MONTH,
-    ALL;
-
-    fun label(s: Texts.History): String = when (this) {
-        TODAY -> s.spanToday
-        WEEK -> s.spanWeek
-        MONTH -> s.spanMonth
-        ALL -> s.spanAll
-    }
+enum class HistorySpan(@get:StringRes val label: Int) {
+    TODAY(R.string.history_span_today),
+    WEEK(R.string.history_span_week),
+    MONTH(R.string.history_span_month),
+    ALL(R.string.history_span_all);
 
     /** The earliest time it covers (ms). */
     fun since(now: Long = System.currentTimeMillis()): Long = when (this) {
@@ -44,20 +38,12 @@ private const val DAY_MS = 24 * 60 * 60 * 1000L
  * Auto clear: history older than [days] goes by itself (Settings → Sites & data, Clear history).
  * [ON_CLOSE] deletes all of it when Holt Web closes.
  */
-enum class AutoClear(val days: Int) {
-    OFF(0),
-    ON_CLOSE(0),
-    DAY(1),
-    WEEK(7),
-    MONTH(30);
-
-    fun label(s: Texts.History): String = when (this) {
-        OFF -> s.autoNever
-        ON_CLOSE -> s.autoOnClose
-        DAY -> s.autoDay
-        WEEK -> s.autoWeek
-        MONTH -> s.autoMonth
-    }
+enum class AutoClear(val days: Int, @get:StringRes val label: Int) {
+    OFF(0, R.string.history_auto_never),
+    ON_CLOSE(0, R.string.history_auto_on_close),
+    DAY(1, R.string.history_auto_day),
+    WEEK(7, R.string.history_auto_week),
+    MONTH(30, R.string.history_auto_month);
 
     companion object {
         fun of(name: String) = entries.firstOrNull { it.name == name } ?: OFF
@@ -127,12 +113,12 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
     fun toggleLike(url: String, title: String) {
         val now = !store.isLiked(url)
         setLiked(url, title, now)
-        toasts.show { if (now) history.likeAdded else history.likeRemoved }
+        toasts.show(if (now) R.string.history_like_added else R.string.history_like_removed)
     }
 
     fun likeLink(url: String, title: String) {
         setLiked(url, title, true)
-        toasts.show { history.likeAdded }
+        toasts.show(R.string.history_like_added)
     }
 
     fun deleteVisit(entry: PageEntry) {

@@ -14,7 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import dev.erokhin.holt.web.data.Prefs
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.R
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -96,8 +96,8 @@ class Updater(
 
     private val dir get() = File(context.cacheDir, "update")
 
-    /** The texts in the current language (messages are made on the download thread too). */
-    private val s get() = toasts.texts().updates
+    /** The resources in the current language (messages are made on the download thread too). */
+    private val res get() = toasts.res()
 
     fun changeAutoCheck(on: Boolean) {
         prefs.autoUpdate = on
@@ -124,10 +124,10 @@ class Updater(
                         if (manual) dialog = true
                     } else {
                         state = State.UpToDate
-                        if (manual) toasts.show { updates.latest.with("version" to current) }
+                        if (manual) toasts.show(R.string.updates_latest, current)
                     }
                 }.onFailure {
-                    state = if (manual) State.Failed(s.noConnection, null) else State.Idle
+                    state = if (manual) State.Failed(res.getString(R.string.updates_no_connection), null) else State.Idle
                 }
             }
         }
@@ -166,7 +166,8 @@ class Updater(
             val result = runCatching {
                 dir.listFiles()?.forEach { it.delete() }
                 GitHubApk.download(
-                    r, File(dir, "holt-web-${r.version}.apk"), s.downloadFailed, s.damaged,
+                    r, File(dir, "holt-web-${r.version}.apk"),
+                    res.getString(R.string.updates_download_failed), res.getString(R.string.updates_damaged),
                     cancelled = { cancelled },
                     progress = { percent -> main.post { if (state is State.Downloading) state = State.Downloading(r, percent / 100f) } },
                 )
@@ -176,7 +177,7 @@ class Updater(
                     ready = r.version to file
                     install(r, file)
                 }.onFailure { e ->
-                    state = if (e is GitHubApk.Cancelled) State.Available(r) else State.Failed(e.message ?: s.downloadFailed, r)
+                    state = if (e is GitHubApk.Cancelled) State.Available(r) else State.Failed(e.message ?: res.getString(R.string.updates_download_failed), r)
                 }
             }
         }
@@ -190,7 +191,7 @@ class Updater(
             // Once Holt Web installed itself, Android 12+ lets later updates go without asking.
             val result = runCatching { GitHubApk.install(context, file, context.packageName, ACTION_INSTALL_STATUS, quiet = true) }
             result.onFailure { e ->
-                main.post { state = State.Failed(e.message ?: s.installNotStarted, r) }
+                main.post { state = State.Failed(e.message ?: res.getString(R.string.updates_install_not_started), r) }
             }
         }
     }
@@ -208,12 +209,13 @@ class Updater(
                 PackageInstaller.STATUS_SUCCESS -> Unit
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     if (r != null) state = State.Available(r)
-                    toasts.show { updates.cancelled }
+                    toasts.show(R.string.updates_cancelled)
                 }
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     state = State.Failed(
-                        if (message.isNullOrBlank()) s.installFailed else s.installFailedWhy.with("reason" to message),
+                        if (message.isNullOrBlank()) res.getString(R.string.updates_install_failed)
+                        else res.getString(R.string.updates_install_failed_why, message),
                         r,
                     )
                 }

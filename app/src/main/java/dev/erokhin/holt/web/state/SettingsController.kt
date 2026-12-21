@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.state
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -9,7 +10,7 @@ import android.net.Uri
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.SearchEngines
 import dev.erokhin.holt.web.engine.BrowserEngine
-import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.Catppuccin
 import java.io.File
@@ -180,13 +181,13 @@ class SettingsController(
         val path = Uri.parse(image).takeIf { it.scheme == "file" }?.path
         if (path == null) {
             changeWallpaper("url", image)
-            toasts.show { settings.appearance.backgroundSet }
+            toasts.show(R.string.settings_appearance_background_set)
             return
         }
         val target = File(filesDir, "wallpaper_drop.img")
         runCatching { File(path).copyTo(target, overwrite = true) }
             .onSuccess { useWallpaperFile(target.absolutePath) }
-            .onFailure { toasts.show { settings.appearance.pictureFailed } }
+            .onFailure { toasts.show(R.string.settings_appearance_picture_failed) }
     }
 
     /** A picture file (from the gallery) becomes the home background. */
@@ -195,7 +196,7 @@ class SettingsController(
         wallpaperFile = path
         wallpaperVersion++
         changeWallpaper("file")
-        toasts.show { settings.appearance.backgroundUpdated }
+        toasts.show(R.string.settings_appearance_background_updated)
     }
 
     /** "Christmas vibe": snow on the home screen, snow caps on cards, a hat on the logo. */
@@ -208,16 +209,10 @@ class SettingsController(
     }
 
     /** How links from other apps open (Settings → Sites & data). */
-    enum class LinkOpening {
-        NORMAL,
-        INCOGNITO,
-        ASK;
-
-        fun label(s: Texts.Settings.Sites): String = when (this) {
-            NORMAL -> s.linkNormal
-            INCOGNITO -> s.linkIncognito
-            ASK -> s.linkAsk
-        }
+    enum class LinkOpening(@get:StringRes val label: Int) {
+        NORMAL(R.string.settings_sites_link_normal),
+        INCOGNITO(R.string.settings_sites_link_incognito),
+        ASK(R.string.settings_sites_link_ask);
 
         companion object {
             fun of(name: String) = entries.firstOrNull { it.name == name } ?: ASK

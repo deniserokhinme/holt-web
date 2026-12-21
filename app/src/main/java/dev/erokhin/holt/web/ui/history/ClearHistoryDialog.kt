@@ -36,8 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.AutoClear
 import dev.erokhin.holt.web.state.HistorySpan
 import dev.erokhin.holt.web.ui.components.FocusBox
@@ -71,27 +72,30 @@ fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
  */
 @Composable
 fun AutoClearChoice(app: HoltApp) {
-    val s = texts().history
     fun pick(rule: AutoClear) {
         if (rule == app.settings.autoClear) return
         app.settings.changeAutoClear(rule)
         val deleted = app.library.autoClear()
-        app.toasts.show(
+        app.toasts.show {
             when {
-                rule == AutoClear.OFF -> s.autoKept
-                rule == AutoClear.ON_CLOSE -> s.autoOnCloseToast
-                deleted > 0 -> s.autoDeleted.with("pages" to s.pages.count(deleted), "rule" to rule.label(s))
-                else -> s.autoLater.with("rule" to rule.label(s))
-            },
-        )
+                rule == AutoClear.OFF -> getString(R.string.history_auto_kept)
+                rule == AutoClear.ON_CLOSE -> getString(R.string.history_auto_on_close_toast)
+                deleted > 0 -> getString(
+                    R.string.history_auto_deleted,
+                    getQuantityString(R.plurals.history_pages, deleted, deleted),
+                    getString(rule.label),
+                )
+                else -> getString(R.string.history_auto_later, getString(rule.label))
+            }
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AutoClear.entries.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { rule ->
                     OptionRow(
-                        rule.label(s),
-                        if (rule == AutoClear.OFF) s.keepIt else null,
+                        stringResource(rule.label),
+                        if (rule == AutoClear.OFF) stringResource(R.string.history_keep_it) else null,
                         selected = rule == app.settings.autoClear,
                         modifier = Modifier.weight(1f),
                     ) { pick(rule) }
@@ -112,15 +116,17 @@ fun ClearHistoryDialog(app: HoltApp) {
     var span by remember { mutableStateOf(HistorySpan.entries.firstOrNull { counts.getValue(it) > 0 } ?: HistorySpan.TODAY) }
     val selectedRow = remember { FocusRequester() }
     val count = counts.getValue(span)
-    val t = texts().history
-
     fun delete() {
         val deleted = app.library.clearHistory(span)
         app.nav.clearHistory = false
-        app.toasts.show(
-            if (span == HistorySpan.ALL) t.cleared
-            else t.deletedSpan.with("pages" to t.pages.count(deleted), "span" to span.label(t)),
-        )
+        app.toasts.show {
+            if (span == HistorySpan.ALL) getString(R.string.history_cleared)
+            else getString(
+                R.string.history_deleted_span,
+                getQuantityString(R.plurals.history_pages, deleted, deleted),
+                getString(span.label),
+            )
+        }
     }
 
     Box(
@@ -142,29 +148,30 @@ fun ClearHistoryDialog(app: HoltApp) {
                 .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(t.clearTitle, color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text(t.clearSubtitle, color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.history_clear_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.history_clear_subtitle), color = C.Muted, fontSize = 11.sp)
             Spacer(Modifier.height(8.dp))
             HistorySpan.entries.forEach { s ->
                 val n = counts.getValue(s)
                 OptionRow(
-                    s.label(t),
-                    if (n == 0) t.nothing else t.pages.count(n),
+                    stringResource(s.label),
+                    if (n == 0) stringResource(R.string.history_nothing) else pluralStringResource(R.plurals.history_pages, n, n),
                     selected = s == span,
                     modifier = if (s == span) Modifier.focusRequester(selectedRow) else Modifier,
                 ) { span = s }
             }
             if (app.settings.saveHistory) {
                 Spacer(Modifier.height(10.dp))
-                Text(t.autoClear, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.history_auto_clear), color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 AutoClearChoice(app)
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Spacer(Modifier.weight(1f))
-                PillButton(texts().common.cancel, onClick = { app.nav.clearHistory = false })
+                PillButton(stringResource(R.string.common_cancel), onClick = { app.nav.clearHistory = false })
                 PillButton(
-                    if (count == 0) t.nothingToDelete else t.delete.with("pages" to t.pages.count(count)),
+                    if (count == 0) stringResource(R.string.history_nothing_to_delete)
+                    else stringResource(R.string.history_delete, pluralStringResource(R.plurals.history_pages, count, count)),
                     onClick = ::delete,
                     icon = Icons.Filled.Delete,
                     primary = true,

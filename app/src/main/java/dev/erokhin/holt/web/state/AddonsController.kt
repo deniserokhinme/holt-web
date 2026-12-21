@@ -14,7 +14,7 @@ import dev.erokhin.holt.web.engine.AdBlockState
 import dev.erokhin.holt.web.engine.AddonManager
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.R
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebExtension
@@ -95,23 +95,25 @@ class AddonsController(
     fun installAdBlock() = manager.installAdBlock(::onAdBlockState)
 
     private fun onAdBlockState(state: AdBlockState, failure: Throwable?) {
-        val error = failure?.let { AddonManager.describe(it, toasts.texts().addons) }
+        val error = failure?.let { AddonManager.describe(it, toasts.res()) }
         adBlock = state
         adBlockError = error
         when (state) {
-            AdBlockState.ACTIVE -> toasts.show { addons.adBlockInstalled }
-            AdBlockState.FAILED -> toasts.show { addons.adBlockFailed.with("error" to (error ?: addons.unknownError)) }
+            AdBlockState.ACTIVE -> toasts.show(R.string.addons_ad_block_installed)
+            AdBlockState.FAILED -> toasts.show {
+                getString(R.string.addons_ad_block_failed, error ?: getString(R.string.addons_unknown_error))
+            }
             else -> Unit
         }
         if (state == AdBlockState.ACTIVE || state == AdBlockState.FAILED) refresh()
     }
 
     fun install(url: String) {
-        toasts.show { addons.installingToast }
+        toasts.show(R.string.addons_installing_toast)
         manager.install(url) { result ->
             result.fold(
-                { ext -> toasts.show { addons.installedName.with("name" to (ext.metaData.name ?: addons.anAddon)) } },
-                { e -> toasts.show { addons.installFailed.with("reason" to AddonManager.describe(e, addons)) } },
+                { ext -> toasts.show { getString(R.string.addons_installed_name, ext.metaData.name ?: getString(R.string.addons_an_addon)) } },
+                { e -> toasts.show { getString(R.string.addons_install_failed, AddonManager.describe(e, this)) } },
             )
             refresh()
         }
@@ -132,9 +134,9 @@ class AddonsController(
             result.fold(
                 { ext ->
                     if (ext.id !in pinned) togglePin(ext)
-                    toasts.show { addons.installedName.with("name" to (ext.metaData.name ?: addons.anAddon)) }
+                    toasts.show { getString(R.string.addons_installed_name, ext.metaData.name ?: getString(R.string.addons_an_addon)) }
                 },
-                { e -> toasts.show { addons.installFailed.with("reason" to AddonManager.describe(e, addons)) } },
+                { e -> toasts.show { getString(R.string.addons_install_failed, AddonManager.describe(e, this)) } },
             )
             refresh()
         }
@@ -143,12 +145,12 @@ class AddonsController(
     fun setEnabled(ext: WebExtension, enabled: Boolean) = manager.setEnabled(ext, enabled) { refresh() }
 
     fun uninstall(ext: WebExtension) = manager.uninstall(ext) {
-        toasts.show { addons.removed.with("name" to (ext.metaData.name ?: addons.anAddon)) }
+        toasts.show { getString(R.string.addons_removed, ext.metaData.name ?: getString(R.string.addons_an_addon)) }
         refresh()
     }
 
     fun update(ext: WebExtension) = manager.update(ext) {
-        toasts.show { addons.checkedUpdates }
+        toasts.show(R.string.addons_checked_updates)
         refresh()
     }
 
@@ -257,7 +259,7 @@ class AddonsController(
         when {
             page != null -> newPopupSession(ext).loadUri(base.trimEnd('/') + "/" + page)
             ext.metaData.optionsPageUrl != null -> openOptions(ext)
-            else -> toasts.show { addons.noPanel.with("name" to (ext.metaData.name ?: addons.thisAddon)) }
+            else -> toasts.show { getString(R.string.addons_no_panel, ext.metaData.name ?: getString(R.string.addons_this_addon)) }
         }
     }
 }

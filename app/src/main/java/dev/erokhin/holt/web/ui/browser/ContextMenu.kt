@@ -35,7 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
+import dev.erokhin.holt.web.i18n.resources
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
@@ -55,7 +57,8 @@ fun ContextMenu(app: HoltApp) {
     val video = videoSrc ?: app.player.video?.url?.takeIf { onVideo }
     val selected = app.page.selectedText
     val canPaste = app.page.canPaste
-    val s = texts().contextMenu
+    val res = resources()
+    fun t(id: Int) = res.getString(id)
 
     fun done(block: () -> Unit) {
         block()
@@ -64,10 +67,10 @@ fun ContextMenu(app: HoltApp) {
 
     val heading = when {
         link != null -> (el.linkText?.takeIf { it.isNotBlank() } ?: el.title?.takeIf { it.isNotBlank() } ?: link)
-        image != null -> el.altText?.takeIf { it.isNotBlank() } ?: s.image
-        onVideo -> s.video
+        image != null -> el.altText?.takeIf { it.isNotBlank() } ?: t(R.string.context_menu_image)
+        onVideo -> t(R.string.context_menu_video)
         selected != null -> "\u201C" + selected.take(80) + "\u201D"
-        else -> s.textField
+        else -> t(R.string.context_menu_text_field)
     }
     val sub = link ?: image ?: video
 
@@ -86,34 +89,34 @@ fun ContextMenu(app: HoltApp) {
             Spacer(Modifier.height(8.dp))
 
             val rows = buildList<Triple<String, ImageVector, () -> Unit>> {
-                if (onVideo && !app.video.pageMode) add(Triple(s.videoControls, Icons.Filled.PlayArrow) { done { app.video.toggle() } })
-                if (video != null) add(Triple(s.playElsewhere, Icons.Filled.PlayArrow) { done { app.player.play(url = videoSrc) } })
-                if (canPaste) add(Triple(s.paste, HoltIcons.Paste) { done { app.page.pasteIntoPage() } })
-                if (selected != null) add(Triple(s.copyText, HoltIcons.Copy) { done { app.page.copyText(selected) } })
-                if (selected != null && link == null) add(Triple(s.searchFor, Icons.Filled.Search) { done { app.browser.open(selected.trim()) } })
+                if (onVideo && !app.video.pageMode) add(Triple(t(R.string.context_menu_video_controls), Icons.Filled.PlayArrow) { done { app.video.toggle() } })
+                if (video != null) add(Triple(t(R.string.context_menu_play_elsewhere), Icons.Filled.PlayArrow) { done { app.player.play(url = videoSrc) } })
+                if (canPaste) add(Triple(t(R.string.context_menu_paste), HoltIcons.Paste) { done { app.page.pasteIntoPage() } })
+                if (selected != null) add(Triple(t(R.string.context_menu_copy_text), HoltIcons.Copy) { done { app.page.copyText(selected) } })
+                if (selected != null && link == null) add(Triple(t(R.string.context_menu_search_for), Icons.Filled.Search) { done { app.browser.open(selected.trim()) } })
                 if (link != null) {
-                    add(Triple(s.openLink, HoltIcons.Link) { done { app.browser.open(link) } })
-                    add(Triple(s.openInNewTab, HoltIcons.Tabs) { done { app.browser.openInNewTab(link) } })
-                    add(Triple(s.copyLink, HoltIcons.Copy) { done { app.page.copyText(link) { contextMenu.linkCopied } } })
-                    el.linkText?.takeIf { it.isNotBlank() }?.let { lt -> add(Triple(s.copyLinkText, HoltIcons.Copy) { done { app.page.copyText(lt) } }) }
-                    add(Triple(s.likeLink, Icons.Filled.FavoriteBorder) { done { app.library.likeLink(link, el.linkText ?: el.title ?: "") } })
-                    add(Triple(s.openOnPhone, HoltIcons.Phone) { done { app.nav.showQr(link) } })
+                    add(Triple(t(R.string.context_menu_open_link), HoltIcons.Link) { done { app.browser.open(link) } })
+                    add(Triple(t(R.string.context_menu_open_in_new_tab), HoltIcons.Tabs) { done { app.browser.openInNewTab(link) } })
+                    add(Triple(t(R.string.context_menu_copy_link), HoltIcons.Copy) { done { app.page.copyText(link, R.string.context_menu_link_copied) } })
+                    el.linkText?.takeIf { it.isNotBlank() }?.let { lt -> add(Triple(t(R.string.context_menu_copy_link_text), HoltIcons.Copy) { done { app.page.copyText(lt) } }) }
+                    add(Triple(t(R.string.context_menu_like_link), Icons.Filled.FavoriteBorder) { done { app.library.likeLink(link, el.linkText ?: el.title ?: "") } })
+                    add(Triple(t(R.string.context_menu_open_on_phone), HoltIcons.Phone) { done { app.nav.showQr(link) } })
                 }
                 if (image != null) {
-                    add(Triple(s.openImage, HoltIcons.Image) { done { app.browser.open(image) } })
-                    add(Triple(s.copyImageAddress, HoltIcons.Copy) { done { app.page.copyText(image) { contextMenu.imageAddressCopied } } })
-                    add(Triple(s.useAsBackground, HoltIcons.Palette) { done { app.settings.useImageAsWallpaper(image) } })
+                    add(Triple(t(R.string.context_menu_open_image), HoltIcons.Image) { done { app.browser.open(image) } })
+                    add(Triple(t(R.string.context_menu_copy_image_address), HoltIcons.Copy) { done { app.page.copyText(image, R.string.context_menu_image_address_copied) } })
+                    add(Triple(t(R.string.context_menu_use_as_background), HoltIcons.Palette) { done { app.settings.useImageAsWallpaper(image) } })
                 }
-                if (video != null) add(Triple(s.copyVideoAddress, HoltIcons.Copy) { done { app.page.copyText(video) { contextMenu.videoAddressCopied } } })
+                if (video != null) add(Triple(t(R.string.context_menu_copy_video_address), HoltIcons.Copy) { done { app.page.copyText(video, R.string.context_menu_video_address_copied) } })
                 if (link == null && image == null && selected == null && !canPaste) {
-                    add(Triple(s.copyPageAddress, HoltIcons.Copy) { done { app.page.copyText(app.browser.url) { contextMenu.addressCopied } } })
+                    add(Triple(t(R.string.context_menu_copy_page_address), HoltIcons.Copy) { done { app.page.copyText(app.browser.url, R.string.context_menu_address_copied) } })
                 }
             }
             rows.forEachIndexed { i, (label, icon, action) ->
                 ContextRow(label, icon, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
             }
             Spacer(Modifier.height(6.dp))
-            Text(texts().common.backCloses, color = C.Muted, fontSize = 9.sp)
+            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 9.sp)
         }
     }
     FocusSoon(first)

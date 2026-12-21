@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.MimeTypeMap
+import dev.erokhin.holt.web.R
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -29,7 +30,7 @@ class SharedPictures(
             val file = runCatching { copy(uri, ext) }.getOrNull()
             main.post {
                 if (file != null) browser.open(Uri.fromFile(file).toString())
-                else toasts.show { settings.appearance.pictureUnreadable }
+                else toasts.show(R.string.settings_appearance_picture_unreadable)
             }
         }
     }

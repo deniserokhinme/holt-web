@@ -1,10 +1,10 @@
 package dev.erokhin.holt.web.state
 
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.SiteData
 import dev.erokhin.holt.web.engine.Tab
-import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.util.hostOf
 
 /** The page on screen and the tabs: opening, navigation, site version, cookies. */
@@ -73,7 +73,7 @@ class BrowserController(
     fun newIncognitoTab() {
         engine.newTab(incognito = true)
         nav.show(Screen.HOME)
-        toasts.show { this.tabs.incognitoToast }
+        toasts.show(R.string.tabs_incognito_toast)
     }
 
     /** Opens [input] in a new tab, incognito if the tab on screen is (a link from an incognito page stays private). */
@@ -85,7 +85,7 @@ class BrowserController(
         engine.newTab(target, incognito)
         if (empty != null && empty !== tab && tabs.size > 1) engine.closeTab(empty.id)
         nav.show(Screen.BROWSER)
-        if (!quiet) toasts.show { if (incognito) this.tabs.openedIncognito else this.tabs.openedNew }
+        if (!quiet) toasts.show(if (incognito) R.string.tabs_opened_incognito else R.string.tabs_opened_new)
     }
 
     fun showTabs() {
@@ -120,7 +120,7 @@ class BrowserController(
         val next = !engine.isDesktop()
         engine.setTabDesktop(next)
         nav.overlay = Overlay.NONE
-        toasts.show { if (next) menu.desktopSite else menu.mobileSite }
+        toasts.show(if (next) R.string.menu_desktop_site else R.string.menu_mobile_site)
     }
 
     // --- Cookies & site data ---
@@ -128,12 +128,12 @@ class BrowserController(
     fun clearSiteCookies(host: String) {
         if (host.isBlank()) return
         siteData.clear(host) {
-            toasts.show { history.cookiesCleared.with("site" to host.removePrefix("www.")) }
+            toasts.show(R.string.history_cookies_cleared, host.removePrefix("www."))
             if (hostOf(url) == host) engine.reload()
         }
     }
 
     fun clearAllCookies() {
-        siteData.clearAll { toasts.show { history.allCookiesCleared } }
+        siteData.clearAll { toasts.show(R.string.history_all_cookies_cleared) }
     }
 }

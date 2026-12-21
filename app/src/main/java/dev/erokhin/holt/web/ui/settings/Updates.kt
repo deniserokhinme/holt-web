@@ -32,8 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.Updater.State
 import dev.erokhin.holt.web.ui.components.FocusSoon
 import dev.erokhin.holt.web.ui.components.PillButton
@@ -44,9 +44,8 @@ import dev.erokhin.holt.web.ui.theme.HoltIcons
 @Composable
 internal fun CheckForUpdatesButton(app: HoltApp) {
     val state = app.updates.state
-    val s = texts().updates
     PillButton(
-        if (state is State.Checking) s.checking else s.check,
+        stringResource(if (state is State.Checking) R.string.updates_checking else R.string.updates_check),
         onClick = { app.updates.check(manual = true) },
         enabled = state !is State.Checking,
     )
@@ -58,13 +57,12 @@ internal fun UpdateStatus(app: HoltApp) {
     val updates = app.updates
     val state = updates.state
     val release = updates.release
-    val s = texts().updates
     if (release != null && state !is State.Failed) {
-        PillButton(s.isOut.with("version" to release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
+        PillButton(stringResource(R.string.updates_is_out, release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
     } else {
         Text(
             when (state) {
-                is State.UpToDate -> s.upToDate
+                is State.UpToDate -> stringResource(R.string.updates_up_to_date)
                 is State.Failed -> state.message
                 else -> ""
             },
@@ -79,10 +77,9 @@ internal fun UpdateStatus(app: HoltApp) {
 @Composable
 internal fun AutoCheckOption(app: HoltApp) {
     val updates = app.updates
-    val s = texts().updates
     OptionRow(
-        s.auto,
-        s.autoNote,
+        stringResource(R.string.updates_auto),
+        stringResource(R.string.updates_auto_note),
         updates.autoCheck,
     ) { updates.changeAutoCheck(!updates.autoCheck) }
 }
@@ -94,8 +91,6 @@ fun UpdateDialog(app: HoltApp) {
     val release = updates.release ?: return
     val state = updates.state
     val main = remember { FocusRequester() }
-    val all = texts()
-    val s = all.updates
     Box(
         Modifier
             .fillMaxSize()
@@ -117,7 +112,7 @@ fun UpdateDialog(app: HoltApp) {
         ) {
             Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
-            Text(s.youHave.with("version" to updates.current) + size, color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Muted, fontSize = 11.sp)
             if (release.notes.isNotBlank()) {
                 Text(
                     release.notes,
@@ -128,11 +123,11 @@ fun UpdateDialog(app: HoltApp) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(s.dataStays, color = C.Muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.updates_data_stays), color = C.Muted, fontSize = 10.5.sp)
 
             when (state) {
-                is State.Downloading -> Progress(s.downloading.with("percent" to (state.progress * 100).toInt()), state.progress)
-                is State.Installing -> Progress(s.installing, null)
+                is State.Downloading -> Progress(stringResource(R.string.updates_downloading, (state.progress * 100).toInt()), state.progress)
+                is State.Installing -> Progress(stringResource(R.string.updates_installing), null)
                 is State.Failed -> Text(state.message, color = C.Text, fontSize = 11.sp)
                 else -> Unit
             }
@@ -141,13 +136,13 @@ fun UpdateDialog(app: HoltApp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
                 when (state) {
-                    is State.Downloading -> PillButton(all.common.cancel, onClick = { updates.cancel() }, modifier = Modifier.focusRequester(main))
-                    is State.Installing -> PillButton(all.common.close, onClick = { updates.closeDialog() }, modifier = Modifier.focusRequester(main))
+                    is State.Downloading -> PillButton(stringResource(R.string.common_cancel), onClick = { updates.cancel() }, modifier = Modifier.focusRequester(main))
+                    is State.Installing -> PillButton(stringResource(R.string.common_close), onClick = { updates.closeDialog() }, modifier = Modifier.focusRequester(main))
                     else -> {
-                        PillButton(s.later, onClick = { updates.closeDialog() })
+                        PillButton(stringResource(R.string.updates_later), onClick = { updates.closeDialog() })
                         Spacer(Modifier.width(8.dp))
                         PillButton(
-                            if (state is State.Failed) s.tryAgain else s.update,
+                            stringResource(if (state is State.Failed) R.string.updates_try_again else R.string.updates_update),
                             onClick = { updates.update() },
                             modifier = Modifier.focusRequester(main),
                             icon = HoltIcons.Download,

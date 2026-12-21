@@ -2,21 +2,22 @@ package dev.erokhin.holt.web.data
 
 import android.content.Context
 import android.net.Uri
-import dev.erokhin.holt.web.i18n.Texts
+import androidx.annotation.StringRes
+import dev.erokhin.holt.web.R
 
-/** [note]: the note under its name, in the app's language. */
-data class SearchEngine(val id: String, val name: String, val template: String, val note: ((Texts.Search) -> String)? = null)
+/** [note]: the note under its name (a string resource, in the app's language). */
+data class SearchEngine(val id: String, val name: String, val template: String, @StringRes val note: Int? = null)
 
 object SearchEngines {
     const val CUSTOM = "custom"
 
     val all = listOf(
-        SearchEngine("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s") { it.notePrivate },
-        SearchEngine("ddglite", "DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/?q=%s") { it.noteLite },
+        SearchEngine("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s", R.string.search_note_private),
+        SearchEngine("ddglite", "DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/?q=%s", R.string.search_note_lite),
         SearchEngine("google", "Google", "https://www.google.com/search?q=%s"),
-        SearchEngine("startpage", "Startpage", "https://www.startpage.com/do/search?q=%s") { it.noteStartpage },
+        SearchEngine("startpage", "Startpage", "https://www.startpage.com/do/search?q=%s", R.string.search_note_startpage),
         SearchEngine("ecosia", "Ecosia", "https://www.ecosia.org/search?q=%s"),
-        SearchEngine("kagi", "Kagi", "https://kagi.com/search?q=%s") { it.noteKagi },
+        SearchEngine("kagi", "Kagi", "https://kagi.com/search?q=%s", R.string.search_note_kagi),
     )
 }
 
@@ -107,7 +108,7 @@ class Prefs(context: Context) {
         get() = sp.getString("wallpaper_file", "") ?: ""
         set(v) = sp.edit().putString("wallpaper_file", v).apply()
 
-    /** The app's language: a code (assets/i18n/<code>.json), or "" to follow the TV. */
+    /** The app's language: a code (Languages.CODES), or "" to follow the TV. */
     var language: String
         get() = sp.getString("language", "") ?: ""
         set(v) = sp.edit().putString("language", v).apply()

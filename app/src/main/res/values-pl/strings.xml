@@ -1,0 +1,595 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish; see values/strings.xml -->
+<resources>
+    <!-- common -->
+    <string name="common_back">Wstecz</string>
+    <string name="common_on">Wł.</string>
+    <string name="common_off">Wył.</string>
+    <string name="common_clear">Wyczyść</string>
+    <string name="common_close">Zamknij</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_back_closes">Wstecz zamyka</string>
+
+    <!-- time -->
+    <string name="time_yesterday">wczoraj</string>
+
+    <!-- search -->
+    <string name="search_custom_name">twoja wyszukiwarka</string>
+    <string name="search_note_private">prywatna</string>
+    <string name="search_note_lite">najszybsza, tylko tekst</string>
+    <string name="search_note_startpage">wyniki Google, prywatnie</string>
+    <string name="search_note_kagi">wymaga konta</string>
+
+    <!-- home -->
+    <string name="home_likes">Polubione</string>
+    <string name="home_likes_empty">Polub strony przyciskiem ♥ na górnym pasku lub w menu – pojawią się tutaj.</string>
+    <string name="home_history">Historia</string>
+    <string name="home_watching_history">Oglądaj dalej · Historia</string>
+    <string name="home_all_history">Cała historia</string>
+    <string name="home_all_history_note">szukaj po dniu i stronie</string>
+    <string name="home_key_ok">OK</string>
+    <string name="home_key_ok_note">otwórz</string>
+    <string name="home_key_arrows">Strzałki</string>
+    <string name="home_key_arrows_note">ruch</string>
+    <string name="home_key_menu">Menu</string>
+    <string name="home_key_menu_note">menu przeglądarki</string>
+    <string name="home_key_back">Wstecz</string>
+    <string name="home_key_back_note">wróć do strony</string>
+    <string name="home_update_to">Aktualizuj do %1$s</string>
+    <plurals name="home_tabs">
+        <item quantity="one">%1$d karta</item>
+        <item quantity="few">%1$d karty</item>
+        <item quantity="many">%1$d kart</item>
+        <item quantity="other">%1$d karty</item>
+    </plurals>
+    <string name="home_settings">Ustawienia</string>
+    <string name="home_minutes_left">%1$s · zostało %2$s min</string>
+    <string name="home_search_hint">Szukaj w %1$s lub wpisz adres</string>
+    <string name="home_incognito_search">Incognito · %1$s</string>
+
+    <!-- bar -->
+    <string name="bar_back">Wstecz</string>
+    <string name="bar_forward">Dalej</string>
+    <string name="bar_reload">Odśwież</string>
+    <string name="bar_home">Start</string>
+    <string name="bar_site_settings">Ustawienia strony</string>
+    <string name="bar_incognito_tab">Karta incognito</string>
+    <string name="bar_history">Historia</string>
+    <string name="bar_like">Polub</string>
+    <string name="bar_unlike">Usuń z polubionych</string>
+    <string name="bar_menu">Menu</string>
+    <string name="bar_tabs">Karty</string>
+
+    <!-- address -->
+    <string name="address_paste_clipboard">Wklej ze schowka</string>
+    <string name="address_search_for">Szukaj „%2$s” w %1$s</string>
+    <string name="address_go_to_site">Przejdź do strony</string>
+    <string name="address_hint">▼ by wybrać podpowiedź · Wstecz zamyka</string>
+
+    <!-- menu -->
+    <string name="menu_liked">Polubione</string>
+    <string name="menu_zoom_out">Pomniejsz</string>
+    <string name="menu_zoom_in">Powiększ</string>
+    <string name="menu_video_controls">Sterowanie wideo</string>
+    <string name="menu_video_controls_off">Wyłącz sterowanie wideo</string>
+    <string name="menu_request_desktop">Wersja na komputer</string>
+    <string name="menu_request_mobile">Wersja mobilna</string>
+    <string name="menu_desktop_site">Wersja na komputer</string>
+    <string name="menu_mobile_site">Wersja mobilna</string>
+    <string name="menu_tabs">Karty (%1$s)</string>
+    <string name="menu_new_tab">Nowa karta</string>
+    <string name="menu_new_incognito_tab">Nowa karta incognito</string>
+    <string name="menu_edit_address">Edytuj adres</string>
+    <string name="menu_site_info">Informacje i ciasteczka</string>
+    <string name="menu_likes">Polubione</string>
+    <string name="menu_addons">Dodatki</string>
+    <string name="menu_get_addons">Pobierz dodatki (addons.mozilla.org)</string>
+    <string name="menu_settings">Ustawienia</string>
+    <string name="menu_closes">Wstecz lub ▶ zamyka menu</string>
+
+    <!-- context menu -->
+    <string name="context_menu_image">Obraz</string>
+    <string name="context_menu_video">Wideo</string>
+    <string name="context_menu_text_field">Pole tekstowe</string>
+    <string name="context_menu_video_controls">Sterowanie wideo</string>
+    <string name="context_menu_play_elsewhere">Odtwórz w innej aplikacji</string>
+    <string name="context_menu_paste">Wklej</string>
+    <string name="context_menu_copy_text">Kopiuj tekst</string>
+    <string name="context_menu_search_for">Wyszukaj to</string>
+    <string name="context_menu_open_link">Otwórz link</string>
+    <string name="context_menu_open_in_new_tab">Otwórz w nowej karcie</string>
+    <string name="context_menu_copy_link">Kopiuj link</string>
+    <string name="context_menu_link_copied">Link skopiowany</string>
+    <string name="context_menu_copy_link_text">Kopiuj tekst linku</string>
+    <string name="context_menu_like_link">Dodaj link do polubionych</string>
+    <string name="context_menu_open_on_phone">Otwórz na telefonie (QR)</string>
+    <string name="context_menu_open_image">Otwórz obraz</string>
+    <string name="context_menu_copy_image_address">Kopiuj adres obrazu</string>
+    <string name="context_menu_image_address_copied">Adres obrazu skopiowany</string>
+    <string name="context_menu_use_as_background">Ustaw jako tło startowe</string>
+    <string name="context_menu_copy_video_address">Kopiuj adres wideo</string>
+    <string name="context_menu_video_address_copied">Adres wideo skopiowany</string>
+    <string name="context_menu_copy_page_address">Kopiuj adres strony</string>
+    <string name="context_menu_address_copied">Adres skopiowany</string>
+
+    <!-- cursor -->
+    <string name="cursor_selecting">Zaznaczanie tekstu · przesuń kursor, by rozszerzyć · OK, gdy gotowe · Wstecz anuluje</string>
+    <string name="cursor_scroll_mode">Tryb przewijania · strzałki przewijają · OK wraca do kursora</string>
+    <string name="cursor_video_page">"Sterowanie wideo  ·  OK odtwórz / pauza  ·  ◀ ▶ 10 s  ·  ▲ ▼ lub Wstecz: kursor"</string>
+    <string name="cursor_video_full">"OK odtwórz / pauza  ·  ◀ ▶ 10 s  ·  ▲ ▼ kursor, do ustawień odtwarzacza  ·  Wstecz zamyka pełny ekran"</string>
+    <string name="cursor_video_cursor">Kursor · zostaw go na kilka sekund, a OK, ◀ ▶ znów sterują wideo</string>
+    <string name="cursor_edge_left">Naciśnij jeszcze raz ◀ %1$s</string>
+    <string name="cursor_edge_right">Naciśnij jeszcze raz ▶ %1$s</string>
+    <string name="cursor_continue_from">"Kontynuować od %1$s?  ·  OK: tak  ·  Wstecz: nie"</string>
+    <string name="cursor_edge_menu">– menu</string>
+    <string name="cursor_edge_quick_history">– historia i polubione</string>
+    <string name="cursor_edge_back">– wstecz</string>
+    <string name="cursor_edge_forward">– dalej</string>
+    <string name="cursor_edge_tabs">– karty</string>
+    <string name="cursor_edge_top_bar">– górny pasek</string>
+    <string name="cursor_edge_home">– ekran startowy</string>
+    <string name="cursor_edge_other">· %1$s</string>
+
+    <!-- tabs -->
+    <string name="tabs_title">Karty</string>
+    <string name="tabs_open">otwarte: %1$s</string>
+    <string name="tabs_hint">OK otwiera · ▼, potem OK na × zamyka · Wstecz wraca</string>
+    <string name="tabs_close">Zamknij kartę</string>
+    <string name="tabs_new_tab">Nowa karta</string>
+    <string name="tabs_new_incognito">Nowa karta incognito</string>
+    <string name="tabs_incognito">Incognito</string>
+    <string name="tabs_current">Bieżąca</string>
+    <string name="tabs_incognito_toast">Karta incognito: bez historii, ciasteczka znikną po zamknięciu</string>
+    <string name="tabs_opened_incognito">Otwarto w karcie incognito</string>
+    <string name="tabs_opened_new">Otwarto w nowej karcie</string>
+
+    <!-- quick history -->
+    <string name="quick_history">Historia</string>
+    <string name="quick_likes">Polubione</string>
+    <string name="quick_no_likes">Brak polubionych</string>
+    <string name="quick_empty">Historia jest pusta</string>
+    <string name="quick_open_now">otwarta teraz</string>
+    <string name="quick_all_likes">Wszystkie polubione</string>
+    <string name="quick_all_history">Cała historia</string>
+    <string name="quick_closes">Wstecz lub ◀ zamyka panel</string>
+
+    <!-- site panel -->
+    <string name="site_no_page">Brak strony</string>
+    <string name="site_secure">Połączenie jest bezpieczne</string>
+    <string name="site_not_secure">Połączenie nie jest bezpieczne</string>
+    <string name="site_clear_cookies">Wyczyść ciasteczka i dane strony</string>
+    <string name="site_confirm_clear">Naciśnij ponownie: wyloguj z %1$s</string>
+    <string name="site_copy_address">Kopiuj adres</string>
+
+    <!-- page -->
+    <string name="page_nothing_selected">Nic nie zaznaczono</string>
+    <string name="page_copied">Skopiowano</string>
+    <string name="page_clipboard_empty">Schowek jest pusty – najpierw coś skopiuj</string>
+    <string name="page_clipboard_empty_short">Schowek jest pusty</string>
+    <string name="page_pick_field">Najpierw wybierz pole tekstowe</string>
+    <string name="page_zoom">Powiększenie %1$s%%</string>
+    <string name="page_no_zoom">Tej strony nie da się powiększyć</string>
+
+    <!-- player -->
+    <string name="player_play_elsewhere">Odtwórz wideo w innej aplikacji</string>
+    <string name="player_open_in_app">Otwórz w aplikacji</string>
+    <string name="player_open_in">Otwórz w %1$s</string>
+    <string name="player_no_video">Na tej stronie nie ma wideo dla innej aplikacji</string>
+    <string name="player_no_app">Żadna aplikacja nie otworzy tej strony</string>
+    <string name="player_no_player">Brak odtwarzacza wideo – zainstaluj np. VLC z Google Play</string>
+    <string name="player_open_with">Otwórz za pomocą</string>
+
+    <!-- video -->
+    <string name="video_no_video">Na ekranie nie ma wideo do sterowania</string>
+    <string name="video_cant_control">Tym odtwarzaczem nie da się sterować przyciskami · użyj kursora</string>
+
+    <!-- browser -->
+    <string name="browser_crashed">Awaria: %1$s. Holt Web wrócił do ekranu startowego.</string>
+    <string name="browser_the_page">strona</string>
+    <string name="browser_back_closes">Wstecz zamyka</string>
+
+    <!-- stall -->
+    <string name="stall_title">%1$s nie odpowiada</string>
+    <string name="stall_this_page">Ta strona</string>
+    <string name="stall_text">Poczekaj jeszcze chwilę, wczytaj stronę ponownie albo zamknij ją i przejdź do ekranu startowego.</string>
+    <string name="stall_wait">Czekaj</string>
+    <string name="stall_refresh">Odśwież</string>
+    <string name="stall_go_home">Do startu</string>
+
+    <!-- open link -->
+    <string name="open_link_title">Otwórz link</string>
+    <string name="open_link_normal">Zwykła karta</string>
+    <string name="open_link_incognito">Incognito</string>
+    <string name="open_link_dont_ask">Nie pytaj więcej</string>
+    <string name="open_link_dont_ask_note">zmienisz to w Ustawienia → Strony i dane</string>
+    <string name="open_link_hint">"Incognito: bez historii, ciasteczka znikną po zamknięciu  ·  Wstecz: nie otwieraj"</string>
+
+    <!-- qr -->
+    <string name="qr_title">Zeskanuj, by otworzyć na telefonie</string>
+
+    <!-- history -->
+    <string name="history_title">Historia</string>
+    <string name="history_likes_title">Polubione</string>
+    <string name="history_search">Szukaj w historii</string>
+    <string name="history_all_time">Cały czas</string>
+    <string name="history_likes_only">Tylko polubione</string>
+    <string name="history_span_today">Dzisiaj</string>
+    <string name="history_span_week">Ostatnie 7 dni</string>
+    <string name="history_span_month">Ostatnie 30 dni</string>
+    <string name="history_span_all">Cała historia</string>
+    <string name="history_yesterday">Wczoraj</string>
+    <string name="history_day_format">EEEE, d MMMM</string>
+    <string name="history_nothing_found">Nic nie znaleziono</string>
+    <string name="history_nothing_yet">Na razie nic tu nie ma</string>
+    <string name="history_clear_cookies">Wyczyść ciasteczka…</string>
+    <string name="history_confirm_cookies">Naciśnij ponownie: wyloguj ze wszystkich stron</string>
+    <string name="history_clear_site_cookies">Wyczyść ciasteczka tej strony</string>
+    <string name="history_remove_visit">Usuń z historii</string>
+    <string name="history_cookies_cleared">Wyczyszczono ciasteczka %1$s</string>
+    <string name="history_all_cookies_cleared">Wyczyszczono wszystkie ciasteczka</string>
+    <string name="history_like_added">Dodano do polubionych</string>
+    <string name="history_like_removed">Usunięto z polubionych</string>
+    <string name="history_clear_button">Wyczyść historię…</string>
+    <string name="history_clear_title">Wyczyść historię</string>
+    <string name="history_clear_subtitle">Jak daleko wstecz? Polubione zostają.</string>
+    <plurals name="history_pages">
+        <item quantity="one">%1$d strona</item>
+        <item quantity="few">%1$d strony</item>
+        <item quantity="many">%1$d stron</item>
+        <item quantity="other">%1$d strony</item>
+    </plurals>
+    <string name="history_nothing">nic</string>
+    <string name="history_nothing_to_delete">Nie ma czego usuwać</string>
+    <string name="history_delete">Usuń: %1$s</string>
+    <string name="history_cleared">Historia wyczyszczona</string>
+    <string name="history_deleted_span">Usunięto z historii: %1$s (%2$s)</string>
+    <string name="history_auto_clear">Czyść automatycznie</string>
+    <string name="history_auto_never">Nigdy</string>
+    <string name="history_auto_on_close">Po zamknięciu Holt Web</string>
+    <string name="history_auto_day">Starsze niż dzień</string>
+    <string name="history_auto_week">Starsze niż 7 dni</string>
+    <string name="history_auto_month">Starsze niż 30 dni</string>
+    <string name="history_keep_it">zachowaj</string>
+    <string name="history_auto_kept">Historia zostaje, dopóki jej nie wyczyścisz</string>
+    <string name="history_auto_on_close_toast">Historia zostanie usunięta po zamknięciu Holt Web</string>
+    <string name="history_auto_deleted">Usunięto: %1$s (%2$s); od teraz dzieje się to samo</string>
+    <string name="history_auto_later">%1$s: historia będzie usuwana sama</string>
+
+    <!-- image picker -->
+    <string name="picker_title">Wybierz tło startowe</string>
+    <string name="picker_needs_access">Holt Web potrzebuje dostępu do zdjęć na tym telewizorze.</string>
+    <string name="picker_allow">Zezwól na dostęp</string>
+    <string name="picker_none">Brak zdjęć na tym telewizorze. Podłącz pendrive ze zdjęciami.</string>
+
+    <!-- add-ons -->
+    <string name="addons_ad_block_installed">Zainstalowano uBlock Origin</string>
+    <string name="addons_ad_block_failed">Nie udało się zainstalować uBlock Origin: %1$s</string>
+    <string name="addons_unknown_error">nieznany błąd</string>
+    <string name="addons_installing_toast">Instalowanie dodatku…</string>
+    <string name="addons_installed_name">Zainstalowano %1$s</string>
+    <string name="addons_install_failed">Nie udało się zainstalować dodatku: %1$s</string>
+    <string name="addons_an_addon">dodatek</string>
+    <string name="addons_this_addon">Ten dodatek</string>
+    <string name="addons_removed">Usunięto %1$s</string>
+    <string name="addons_checked_updates">Sprawdzono aktualizacje</string>
+    <string name="addons_no_panel">%1$s nie ma panelu</string>
+    <string name="addons_error_network">błąd sieci</string>
+    <string name="addons_error_hash">pobrany plik jest uszkodzony</string>
+    <string name="addons_error_corrupt">uszkodzony plik</string>
+    <string name="addons_error_unsigned">dodatek nie jest podpisany</string>
+    <string name="addons_error_cancelled">instalację anulowano</string>
+    <string name="addons_error_incompatible">niezgodny z tą wersją</string>
+    <string name="addons_error_blocked">zablokowany przez Mozillę</string>
+    <string name="addons_error_code">kod błędu %1$s</string>
+
+    <!-- updates -->
+    <string name="updates_check">Sprawdź aktualizacje</string>
+    <string name="updates_checking">Sprawdzanie…</string>
+    <string name="updates_is_out">Jest Holt Web %1$s</string>
+    <string name="updates_up_to_date">Masz najnowszą wersję.</string>
+    <string name="updates_latest">Masz najnowszą wersję (%1$s)</string>
+    <string name="updates_auto">Sprawdzaj nowe wersje automatycznie</string>
+    <string name="updates_auto_note">raz dziennie pyta GitHub o najnowsze wydanie</string>
+    <string name="updates_you_have">Masz %1$s</string>
+    <string name="updates_data_stays">Historia, polubione i ustawienia zostają.</string>
+    <string name="updates_downloading">Pobieranie… %1$s%%</string>
+    <string name="updates_installing">Instalowanie… Holt Web uruchomi się ponownie.</string>
+    <string name="updates_later">Później</string>
+    <string name="updates_update">Aktualizuj</string>
+    <string name="updates_try_again">Spróbuj ponownie</string>
+    <string name="updates_no_connection">Nie udało się połączyć z GitHubem. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="updates_download_failed">Pobieranie nie powiodło się.</string>
+    <string name="updates_damaged">Pobrany plik jest uszkodzony. Spróbuj ponownie.</string>
+    <string name="updates_install_not_started">Nie udało się rozpocząć instalacji.</string>
+    <string name="updates_cancelled">Aktualizację anulowano</string>
+    <string name="updates_install_failed">Android nie zainstalował aktualizacji.</string>
+    <string name="updates_install_failed_why">Android nie zainstalował aktualizacji: %1$s</string>
+
+    <!-- Holt Drop -->
+    <string name="holt_drop_subtitle">Osobna aplikacja, dzięki której telefony i komputery mogą wysyłać do tego telewizora. Linki otwierają się w Holt Web.</string>
+    <string name="holt_drop_quick_share_note">z każdego telefonu z Androidem: Udostępnij → Quick Share → telewizor. Na telefonie nie trzeba nic instalować.</string>
+    <string name="holt_drop_local_send_note">z iPhone\'a, Maca, Windowsa lub Linuksa, z darmową aplikacją LocalSend na tym urządzeniu.</string>
+    <string name="holt_drop_with_web">Z Holt Web: link otworzy się tutaj, tekst trafi do schowka telewizora, zdjęcie otworzy się w karcie (przytrzymaj OK, by ustawić je jako tło startowe).</string>
+    <string name="holt_drop_install">Zainstaluj</string>
+    <string name="holt_drop_update">Zaktualizuj do %1$s</string>
+    <string name="holt_drop_open">Otwórz</string>
+    <string name="holt_drop_checking">Szukam na GitHubie…</string>
+    <string name="holt_drop_downloading">Pobieranie… %1$s%%</string>
+    <string name="holt_drop_installing">Instalowanie…</string>
+    <string name="holt_drop_confirm">Android poprosi o potwierdzenie. Za pierwszym razem może poprosić o zezwolenie na instalacje z Holt Web.</string>
+    <string name="holt_drop_done">Holt Drop zainstalowany</string>
+    <string name="holt_drop_no_release">Nie znaleziono wydania Holt Drop na GitHubie.</string>
+    <string name="holt_drop_github">Holt Drop na GitHubie</string>
+
+    <!-- controllers -->
+    <string name="controllers_remote">Pilot</string>
+    <string name="controllers_remote_note">krótkie naciśnięcia to małe kroki, przytrzymaj, by przyspieszyć</string>
+    <string name="controllers_phone">Aplikacja na telefonie</string>
+    <string name="controllers_phone_note">szybkie stuknięcia i przesunięcia przyspieszają kursor</string>
+    <string name="controllers_new_title">Nowy pilot</string>
+    <string name="controllers_new_text">„%1$s” właśnie poruszył kursorem. Co to jest? Kursor porusza się trochę inaczej w każdym przypadku.</string>
+    <string name="controllers_looks_like">na to wygląda</string>
+    <string name="controllers_new_hint">"Wstecz: zapytaj następnym razem  ·  Zmienisz to w Ustawienia → Przyciski pilota"</string>
+    <string name="controllers_list_title">Piloty i telefony</string>
+    <string name="controllers_list_subtitle">O nowe urządzenie pytamy przy pierwszym naciśnięciu. W aplikacji na telefonie szybkie stuknięcia i przesunięcia przyspieszają kursor; na pilocie – przytrzymanie.</string>
+    <string name="controllers_none">Jeszcze żadnych.</string>
+    <string name="controllers_forget">Zapomnij</string>
+
+    <!-- remote keys -->
+    <string name="keys_hold">Przytrzymaj %1$s</string>
+    <string name="keys_back">Wstecz</string>
+    <string name="keys_menu">Menu</string>
+    <string name="keys_info">Info</string>
+    <string name="keys_guide">Przewodnik</string>
+    <string name="keys_play_pause">Odtwórz/Pauza</string>
+    <string name="keys_play">Odtwórz</string>
+    <string name="keys_pause">Pauza</string>
+    <string name="keys_fast_forward">Przewiń do przodu</string>
+    <string name="keys_rewind">Przewiń do tyłu</string>
+    <string name="keys_next">Następny</string>
+    <string name="keys_previous">Poprzedni</string>
+    <string name="keys_stop">Stop</string>
+    <string name="keys_channel_up">Kanał +</string>
+    <string name="keys_channel_down">Kanał −</string>
+    <string name="keys_page_up">Strona w górę</string>
+    <string name="keys_page_down">Strona w dół</string>
+    <string name="keys_red">Czerwony</string>
+    <string name="keys_green">Zielony</string>
+    <string name="keys_yellow">Żółty</string>
+    <string name="keys_blue">Niebieski</string>
+    <string name="keys_settings">Ustawienia</string>
+    <string name="keys_input">Źródło</string>
+    <string name="keys_search">Szukaj</string>
+    <string name="keys_bookmark">Zakładka</string>
+    <string name="keys_subtitles">Napisy</string>
+    <string name="keys_audio">Dźwięk</string>
+
+    <!-- remote -->
+    <string name="remote_reserved">%1$s jest potrzebny samej przeglądarce – wybierz inny przycisk (albo go przytrzymaj)</string>
+    <string name="remote_reset_done">Przywrócono domyślne przyciski</string>
+
+    <!-- remote actions -->
+    <string name="remote_actions_menu_label">Otwórz menu</string>
+    <string name="remote_actions_menu_note">menu przeglądarki ze wszystkimi akcjami</string>
+    <string name="remote_actions_top_bar_label">Przejdź do górnego paska</string>
+    <string name="remote_actions_top_bar_note">adres, karty i przyciski</string>
+    <string name="remote_actions_address_label">Edytuj adres</string>
+    <string name="remote_actions_address_note">wpisz stronę lub wyszukiwanie</string>
+    <string name="remote_actions_reload_label">Odśwież stronę</string>
+    <string name="remote_actions_like_label">Polub / odlub stronę</string>
+    <string name="remote_actions_quick_history_label">Panel historii</string>
+    <string name="remote_actions_quick_history_note">panel po prawej</string>
+    <string name="remote_actions_history_label">Ekran historii</string>
+    <string name="remote_actions_tabs_label">Karty</string>
+    <string name="remote_actions_tabs_note">wszystkie otwarte karty</string>
+    <string name="remote_actions_new_tab_label">Nowa karta</string>
+    <string name="remote_actions_home_label">Ekran startowy</string>
+    <string name="remote_actions_back_label">Wstecz</string>
+    <string name="remote_actions_forward_label">Dalej</string>
+    <string name="remote_actions_scroll_mode_label">Kursor / tryb przewijania</string>
+    <string name="remote_actions_scroll_mode_note">strzałki przewijają stronę</string>
+    <string name="remote_actions_video_controls_label">Kursor / sterowanie wideo</string>
+    <string name="remote_actions_video_controls_note">OK, ◀ ▶ odtwarzają, pauzują i przewijają wideo, także poza pełnym ekranem</string>
+    <string name="remote_actions_page_down_label">Strona w dół</string>
+    <string name="remote_actions_page_up_label">Strona w górę</string>
+
+    <!-- settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_sections_search">Wyszukiwanie</string>
+    <string name="settings_sections_appearance">Wygląd</string>
+    <string name="settings_sections_language">Język</string>
+    <string name="settings_sections_cursor">Kursor</string>
+    <string name="settings_sections_remote">Przyciski pilota</string>
+    <string name="settings_sections_addons">Dodatki</string>
+    <string name="settings_sections_sites">Strony i dane</string>
+    <string name="settings_sections_about">O aplikacji</string>
+
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_subtitle">Język Holt Web. Strony też dostają prośbę o ten język.</string>
+    <string name="settings_language_system">Język telewizora</string>
+
+    <string name="settings_search_title">Wyszukiwarka</string>
+    <string name="settings_search_subtitle">Używana przez pole wyszukiwania na ekranie startowym.</string>
+    <string name="settings_search_custom">Własna wyszukiwarka</string>
+    <string name="settings_search_custom_note" formatted="false">%s zostanie zastąpione twoim zapytaniem</string>
+    <string name="settings_search_in_use">Używana</string>
+    <string name="settings_search_use">Użyj</string>
+
+    <string name="settings_appearance_title">Wygląd</string>
+    <string name="settings_appearance_subtitle">Motyw Holt lub jeden z wariantów Catppuccin, kolor akcentu i czcionka interfejsu.</string>
+    <string name="settings_appearance_theme">Motyw</string>
+    <string name="settings_appearance_light">jasny</string>
+    <string name="settings_appearance_dark">ciemny</string>
+    <string name="settings_appearance_font">Czcionka</string>
+    <string name="settings_appearance_font_system">Systemowa</string>
+    <string name="settings_appearance_background">Tło startowe</string>
+    <string name="settings_appearance_wallpaper_none">Brak</string>
+    <string name="settings_appearance_wallpaper_aurora">Zorza</string>
+    <string name="settings_appearance_wallpaper_sunset">Zachód słońca</string>
+    <string name="settings_appearance_wallpaper_ocean">Ocean</string>
+    <string name="settings_appearance_wallpaper_bing">Zdjęcie dnia Bing</string>
+    <string name="settings_appearance_wallpaper_url">Obraz z linku</string>
+    <string name="settings_appearance_wallpaper_gallery">Z tego telewizora</string>
+    <string name="settings_appearance_christmas">Świąteczny klimat</string>
+    <string name="settings_appearance_christmas_note">Śnieg na ekranie startowym, który osiada na kartach (strząsają go, gdy je wybierasz), i czapka na logo.</string>
+    <string name="settings_appearance_accent">Kolor akcentu</string>
+    <string name="settings_appearance_background_set">Ustawiono tło startowe</string>
+    <string name="settings_appearance_background_updated">Zaktualizowano tło startowe</string>
+    <string name="settings_appearance_picture_failed">Nie da się użyć tego obrazu</string>
+    <string name="settings_appearance_picture_unreadable">Nie udało się odczytać tego obrazu</string>
+
+    <string name="settings_cursor_title">Kursor</string>
+    <string name="settings_cursor_subtitle">Jak szybko kursor przyspiesza, gdy trzymasz strzałkę (krótkie naciśnięcie zawsze przesuwa go o 8 pikseli), i jak jest duży.</string>
+    <string name="settings_cursor_speed">Szybkość</string>
+    <string name="settings_cursor_slow">Wolno</string>
+    <string name="settings_cursor_fast">Szybko</string>
+    <string name="settings_cursor_size">Rozmiar</string>
+    <string name="settings_cursor_small">Mały</string>
+    <string name="settings_cursor_large">Duży</string>
+    <string name="settings_cursor_keys_title">Przyciski pilota na stronie</string>
+    <string name="settings_cursor_keys1">OK – klik · ▶❚❚ – kursor / tryb przewijania · Wstecz – poprzednia strona</string>
+    <string name="settings_cursor_keys2">CH + / CH − – przewiń stronę w górę / w dół · Menu – menu przeglądarki</string>
+    <string name="settings_cursor_keys3">Kursor przy dolnej krawędzi przewija stronę · ▲ na górze przechodzi do górnego paska</string>
+    <string name="settings_cursor_nothing">nic</string>
+    <string name="settings_cursor_edges">◀ przy lewej krawędzi – %1$s · ▶ przy prawej krawędzi – %2$s</string>
+
+    <string name="settings_slider_focused">◀ ▶ by zmienić · ▲ ▼ by wyjść</string>
+    <string name="settings_slider_idle">Wybierz, by zmienić</string>
+
+    <string name="settings_remote_title">Przyciski pilota</string>
+    <string name="settings_remote_subtitle">Wybierz, który przycisk co robi. „Przytrzymaj” to naciśnięcie na pół sekundy.</string>
+    <string name="settings_remote_note">Strzałki i OK służą kursorowi; krótkie Wstecz to zawsze Wstecz. Niektóre przyciski (Home, asystent, przyciski aplikacji) zatrzymuje telewizor i nie docierają do przeglądarki.</string>
+    <string name="settings_remote_not_assigned">nieprzypisane</string>
+    <string name="settings_remote_assign">Przypisz</string>
+    <string name="settings_remote_reset">Przywróć domyślne</string>
+    <string name="settings_remote_edges_title">Krawędzie ekranu</string>
+    <string name="settings_remote_edges_subtitle">Gdy kursor jest już przy krawędzi ekranu, kolejne ◀ lub ▶ robi to.</string>
+    <string name="settings_remote_left_edge">◀ przy lewej krawędzi</string>
+    <string name="settings_remote_right_edge">▶ przy prawej krawędzi</string>
+    <string name="settings_remote_nothing">Nic</string>
+    <string name="settings_remote_press_for">Naciśnij przycisk dla</string>
+    <string name="settings_remote_press_note">Krótko naciśnij albo przytrzymaj pół sekundy, by użyć „przytrzymania” przycisku. Krótkie Wstecz anuluje; przytrzymanie Wstecz można przypisać.</string>
+
+    <string name="settings_addons_title">Dodatki</string>
+    <string name="settings_addons_subtitle">Dodatki Firefoksa z addons.mozilla.org. Otwórz sklep, wybierz dodatek i kliknij „Dodaj do Firefoksa”. Przypięte dodatki są na górnym pasku; kliknięcie otwiera ich panel.</string>
+    <string name="settings_addons_open_store">Otwórz addons.mozilla.org</string>
+    <string name="settings_addons_open_store_note">Znajdź dodatek i kliknij „Dodaj do Firefoksa”</string>
+    <string name="settings_addons_refresh">Odśwież listę</string>
+    <string name="settings_addons_by_name">Zainstaluj po nazwie</string>
+    <string name="settings_addons_by_name_hint">np. sponsorblock lub darkreader</string>
+    <string name="settings_addons_by_name_note">Ostatnia część adresu dodatku: addons.mozilla.org/…/addon/NAZWA</string>
+    <string name="settings_addons_install">Zainstaluj</string>
+    <string name="settings_addons_installed">Zainstalowane (%1$s)</string>
+    <string name="settings_addons_none">Brak dodatków.</string>
+    <string name="settings_addons_in_bar">Na pasku</string>
+    <string name="settings_addons_show_in_bar">Pokaż na pasku</string>
+    <string name="settings_addons_settings">Ustawienia</string>
+    <string name="settings_addons_turn_on">Włącz</string>
+    <string name="settings_addons_turn_off">Wyłącz</string>
+    <string name="settings_addons_update">Aktualizuj</string>
+    <string name="settings_addons_remove">Usuń</string>
+    <string name="settings_addons_confirm_remove">Naciśnij ponownie, by usunąć</string>
+
+    <string name="settings_sites_title">Strony i dane</string>
+    <string name="settings_sites_subtitle">Wersja stron na komputer zwykle lepiej działa na dużym ekranie.</string>
+    <string name="settings_sites_desktop">Wersje na komputer</string>
+    <string name="settings_sites_recommended">zalecane</string>
+    <string name="settings_sites_mobile">Wersje mobilne</string>
+    <string name="settings_sites_on_start">Po uruchomieniu Holt Web</string>
+    <string name="settings_sites_start_home">Ekran startowy</string>
+    <string name="settings_sites_start_last">Ostatnia sesja</string>
+    <string name="settings_sites_start_last_note">otwarte karty i ich historia</string>
+    <string name="settings_sites_outside_links">Linki z innych aplikacji (Holt Drop)</string>
+    <string name="settings_sites_link_normal">Zwykła karta</string>
+    <string name="settings_sites_link_incognito">Karta incognito</string>
+    <string name="settings_sites_link_ask">Pytaj za każdym razem</string>
+    <string name="settings_sites_history">Historia</string>
+    <string name="settings_sites_save_history">Zapisuj historię</string>
+    <string name="settings_sites_save_history_note">strony pojawiają się w Historii</string>
+    <string name="settings_sites_no_history">Nie zapisuj historii</string>
+    <string name="settings_sites_deletes_saved">usuwa też to, co zapisane</string>
+    <string name="settings_sites_history_off_toast">Historia wyczyszczona i nie jest już zapisywana</string>
+
+    <string name="settings_watching_title">Oglądaj dalej</string>
+    <string name="settings_watching_on">Zapamiętuj, gdzie wideo się zatrzymało</string>
+    <string name="settings_watching_on_note">następnym razem zacznij od tego miejsca</string>
+    <string name="settings_watching_off">Nie zapamiętuj</string>
+    <string name="settings_watching_off_note">zapomina też to, co zapisane</string>
+    <string name="settings_watching_off_toast">Pozycje wideo zapomniane i nie są już zapisywane</string>
+    <string name="settings_watching_forget">Zapomnij, gdzie wideo się zatrzymały</string>
+    <plurals name="settings_watching_forgot">
+        <item quantity="one">Zapomniano %1$d wideo</item>
+        <item quantity="few">Zapomniano %1$d wideo</item>
+        <item quantity="many">Zapomniano %1$d wideo</item>
+        <item quantity="other">Zapomniano %1$d wideo</item>
+    </plurals>
+    <string name="settings_watching_nothing">Nie ma czego zapominać</string>
+
+    <string name="settings_about_source">Kod źródłowy na GitHubie</string>
+    <string name="settings_about_intro">Pokaż wprowadzenie</string>
+    <string name="settings_about_engine">Przeglądarka na telewizor oparta na silniku Firefoksa (GeckoView %1$s).</string>
+    <string name="settings_about_local">Historia i polubione są przechowywane tylko na tym telewizorze.</string>
+    <string name="settings_about_licenses">Licencje open source</string>
+    <string name="settings_about_licenses_note">Sam Holt Web i to, z czego jest zbudowany. Otwórz kartę, by przeczytać licencję.</string>
+    <string name="settings_about_source_code">Kod źródłowy: %1$s</string>
+    <string name="settings_about_engine_components">Komponenty silnika (about:license)</string>
+    <string name="settings_about_license_hint">▲ ▼ przewijanie · Wstecz zamyka</string>
+
+    <!-- intro -->
+    <string name="intro_skip">Pomiń</string>
+    <string name="intro_next">Dalej</string>
+    <string name="intro_start">Zaczynamy</string>
+
+    <string name="intro_language_title">Język</string>
+    <string name="intro_language_body">Holt Web i otwierane strony będą używać tego języka.</string>
+    <string name="intro_language_note">Zmienisz go w każdej chwili w Ustawienia → Język.</string>
+
+    <string name="intro_engine_title">Witaj w Holt Web</string>
+    <string name="intro_engine_body1">Przeglądarka na telewizor i pilota, oparta na silniku Firefoksa (GeckoView).</string>
+    <string name="intro_engine_body2">Strony domyślnie otwierają się w wersji na komputer, tak jak na komputerze; wideo gra na pełnym ekranie.</string>
+    <string name="intro_engine_note">Kilka kart o tym, co potrafi. Możesz je pominąć.</string>
+    <string name="intro_engine_again">Aby znów zobaczyć te karty: Ustawienia → O aplikacji → Pokaż wprowadzenie.</string>
+
+    <string name="intro_addons_title">Dodatki Firefoksa</string>
+    <string name="intro_addons_body">Dodatki z addons.mozilla.org działają tu tak samo jak w Firefoksie.</string>
+    <string name="intro_addons_note">Ustawienia → Dodatki → Otwórz addons.mozilla.org, wybierz dodatek i kliknij „Dodaj do Firefoksa”. Przypięte dodatki dostają przycisk na górnym pasku.</string>
+    <string name="intro_addons_ublock">Blokuje reklamy i śledzenie – strony ładują się szybciej, a wideo startuje bez reklam.</string>
+    <string name="intro_addons_passwords">Zapamiętuje i wpisuje twoje dane logowania. Zaszyfrowane na tym telewizorze, bez konta.</string>
+    <string name="intro_addons_install">Zainstaluj</string>
+    <string name="intro_addons_installing">Instalowanie…</string>
+    <string name="intro_addons_installed">Zainstalowano ✓</string>
+    <string name="intro_addons_installed_off">Zainstalowany, wyłączony</string>
+
+    <string name="intro_drop_title">Wysyłaj do telewizora</string>
+    <string name="intro_drop_body">Holt Drop zmienia telewizor w odbiornik Quick Share (telefony z Androidem, bez instalowania czegokolwiek) i LocalSend (iPhone, Mac, Windows, Linux).</string>
+    <string name="intro_drop_note1">Link otworzy się tutaj w Holt Web, tekst trafi do schowka telewizora, zdjęcie otworzy się w karcie (przytrzymaj OK, by ustawić je jako tło startowe).</string>
+    <string name="intro_drop_note2">Holt Drop to osobna aplikacja; działa też samodzielnie. Później: Ustawienia → Holt Drop.</string>
+
+    <string name="intro_history_title">Twoja historia zostaje tutaj</string>
+    <string name="intro_history_body">Historia i polubione są tylko na tym telewizorze; nic nie jest nigdzie wysyłane.</string>
+    <string name="intro_history_note1">Nie chcesz jej wcale? Ustawienia → Strony i dane → Nie zapisuj historii (usuwa też to, co zapisane).</string>
+    <string name="intro_history_note2">Holt Web może też przy starcie otworzyć ostatnie karty: Ustawienia → Strony i dane → Po uruchomieniu Holt Web.</string>
+
+    <string name="intro_controls_title">Pilot</string>
+    <string name="intro_controls_arrows">Strzałki</string>
+    <string name="intro_controls_arrows_note">ruszaj kursorem; przytrzymaj, by przyspieszyć</string>
+    <string name="intro_controls_ok">OK</string>
+    <string name="intro_controls_ok_note">klik · przytrzymaj: menu linku, zaznaczanie, wklejanie</string>
+    <string name="intro_controls_channel">CH + / CH −</string>
+    <string name="intro_controls_channel_note">przewijanie strony</string>
+    <string name="intro_controls_top">▲ na samej górze</string>
+    <string name="intro_controls_top_note">górny pasek: adres, karty, dodatki</string>
+    <string name="intro_controls_left">◀ przy lewej krawędzi</string>
+    <string name="intro_controls_left_note">menu przeglądarki</string>
+    <string name="intro_controls_right">▶ przy prawej krawędzi</string>
+    <string name="intro_controls_right_note">historia i polubione</string>
+    <string name="intro_controls_menu">Menu lub przytrzymaj Wstecz</string>
+    <string name="intro_controls_menu_note">menu przeglądarki</string>
+    <string name="intro_controls_back">Wstecz</string>
+    <string name="intro_controls_back_note">poprzednia strona; na pierwszej – start</string>
+
+    <string name="intro_buttons_title">Twoje własne przyciski</string>
+    <string name="intro_buttons_body">Każdy przycisk pilota może robić coś innego: otwierać menu, nową kartę, karty, historię, odświeżać, polubić stronę, strona w górę lub w dół…</string>
+    <string name="intro_buttons_note1">Ustawienia → Przyciski pilota: wybierz akcję, naciśnij Przypisz, potem naciśnij przycisk. Przycisk może mieć jedną akcję dla krótkiego naciśnięcia i inną dla przytrzymania.</string>
+    <string name="intro_buttons_note2">Strzałki, OK i krótkie Wstecz zawsze działają tak samo.</string>
+</resources>

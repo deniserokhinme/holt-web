@@ -4,10 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.KeyMap
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.i18n.label
 
 /** Settings → Remote buttons: which button does what, and assigning a new one. */
 class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
@@ -51,12 +52,12 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
         capturing = null
         val binding = KeyMap.Binding(code, hold)
         if (KeyMap.reserved(code, hold)) {
-            toasts.show { remote.reserved.with("key" to binding.label(keys)) }
+            toasts.show { getString(R.string.remote_reserved, binding.label(this)) }
             return
         }
         map.assign(binding, action)
         version++
-        toasts.show { "${binding.label(keys)} → ${remoteActions.label(action)}" }
+        toasts.show { "${binding.label(this)} → ${getString(action.label)}" }
     }
 
     fun clear(action: RemoteAction) {
@@ -67,6 +68,6 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
     fun reset() {
         map.reset()
         version++
-        toasts.show { remote.resetDone }
+        toasts.show(R.string.remote_reset_done)
     }
 }

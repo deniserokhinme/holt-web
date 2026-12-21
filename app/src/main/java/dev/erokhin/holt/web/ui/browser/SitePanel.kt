@@ -35,8 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -48,8 +48,7 @@ fun SitePanel(app: HoltApp) {
     val secure = app.browser.url.startsWith("https://")
     val first = remember { FocusRequester() }
     var confirm by remember { mutableStateOf(false) }
-    val all = texts()
-    val s = all.site
+    val noPage = stringResource(R.string.site_no_page)
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f))) {
         Column(
             Modifier
@@ -64,12 +63,12 @@ fun SitePanel(app: HoltApp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (secure) Icons.Filled.Lock else HoltIcons.Shield, null, tint = if (secure) C.Green else C.Red, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(host.removePrefix("www.").ifBlank { s.noPage }, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(host.removePrefix("www.").ifBlank { noPage }, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-            Text(if (secure) s.secure else s.notSecure, color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(if (secure) R.string.site_secure else R.string.site_not_secure), color = C.Muted, fontSize = 10.sp)
             Spacer(Modifier.height(8.dp))
             PanelRow(
-                if (confirm) s.confirmClear.with("site" to host.removePrefix("www.")) else s.clearCookies,
+                if (confirm) stringResource(R.string.site_confirm_clear, host.removePrefix("www.")) else stringResource(R.string.site_clear_cookies),
                 HoltIcons.Cookie,
                 Modifier.focusRequester(first),
             ) {
@@ -78,13 +77,13 @@ fun SitePanel(app: HoltApp) {
                     app.nav.overlay = Overlay.NONE
                 } else confirm = true
             }
-            PanelRow(if (app.browser.tabDesktop) all.menu.requestMobile else all.menu.requestDesktop, HoltIcons.Phone) {
+            PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) {
                 app.browser.toggleTabDesktop()
             }
-            PanelRow(s.copyAddress, HoltIcons.Copy) { app.page.copyText(app.browser.url) { contextMenu.addressCopied }; app.nav.overlay = Overlay.NONE }
-            PanelRow(all.contextMenu.openOnPhone, HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
+            PanelRow(stringResource(R.string.site_copy_address), HoltIcons.Copy) { app.page.copyText(app.browser.url, R.string.context_menu_address_copied); app.nav.overlay = Overlay.NONE }
+            PanelRow(stringResource(R.string.context_menu_open_on_phone), HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
             Spacer(Modifier.height(4.dp))
-            Text(all.common.backCloses, color = C.Muted, fontSize = 9.sp)
+            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 9.sp)
         }
     }
     FocusSoon(first)

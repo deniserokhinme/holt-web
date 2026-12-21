@@ -47,7 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import java.io.File
@@ -88,23 +89,22 @@ fun ImagePicker(app: HoltApp) {
     }
 
     val back = remember { FocusRequester() }
-    val s = texts().picker
     Column(
         Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 48.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, texts().common.back, onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
+            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onClick = { app.nav.showImagePicker = false }, modifier = Modifier.focusRequester(back))
             Spacer(Modifier.width(12.dp))
-            Text(s.title, color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.picker_title), color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
         when {
             !granted -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(s.needsAccess, color = C.Text2, fontSize = 13.sp)
-                PillButton(s.allow, onClick = { launcher.launch(permission) }, primary = true)
+                Text(stringResource(R.string.picker_needs_access), color = C.Text2, fontSize = 13.sp)
+                PillButton(stringResource(R.string.picker_allow), onClick = { launcher.launch(permission) }, primary = true)
             }
             images.isEmpty() -> Text(
-                s.none,
+                stringResource(R.string.picker_none),
                 color = C.Muted, fontSize = 13.sp,
             )
             else -> LazyVerticalGrid(
@@ -129,7 +129,7 @@ fun ImagePicker(app: HoltApp) {
                                 context.contentResolver.openInputStream(img.uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
                                 app.settings.useWallpaperFile(file.absolutePath)
                                 app.nav.showImagePicker = false
-                            }.onFailure { app.toasts.show { settings.appearance.pictureUnreadable } }
+                            }.onFailure { app.toasts.show(R.string.settings_appearance_picture_unreadable) }
                         },
                         modifier = Modifier.height(96.dp),
                         shape = RoundedCornerShape(10.dp),

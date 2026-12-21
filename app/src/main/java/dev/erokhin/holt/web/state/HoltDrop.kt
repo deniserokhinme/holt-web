@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.R
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -60,7 +60,8 @@ class HoltDrop(
 
     private var lastCheck = 0L
 
-    private val s get() = toasts.texts().updates
+    /** The resources in the current language (messages are made on the download thread too). */
+    private val res get() = toasts.res()
 
     init {
         ContextCompat.registerReceiver(
@@ -111,21 +112,22 @@ class HoltDrop(
         state = State.Checking
         io.execute {
             val result = runCatching {
-                val r = GitHubApk.latest(REPO) ?: error(toasts.texts().holtDrop.noRelease)
+                val r = GitHubApk.latest(REPO) ?: error(res.getString(R.string.holt_drop_no_release))
                 main.post {
                     latest = r
                     state = State.Downloading(0f)
                 }
                 dir.listFiles()?.forEach { it.delete() }
                 val file = GitHubApk.download(
-                    r, File(dir, "holt-drop-${r.version}.apk"), s.downloadFailed, s.damaged,
+                    r, File(dir, "holt-drop-${r.version}.apk"),
+                    res.getString(R.string.updates_download_failed), res.getString(R.string.updates_damaged),
                     progress = { percent -> main.post { if (state is State.Downloading) state = State.Downloading(percent / 100f) } },
                 )
                 main.post { state = State.Installing }
                 GitHubApk.install(context, file, PACKAGE, ACTION_INSTALL_STATUS, quiet = false)
             }
             result.onFailure { e ->
-                main.post { state = State.Failed(e.message ?: s.downloadFailed) }
+                main.post { state = State.Failed(e.message ?: res.getString(R.string.updates_download_failed)) }
             }
         }
     }
@@ -152,16 +154,17 @@ class HoltDrop(
                     state = State.Idle
                     refresh()
                     dir.listFiles()?.forEach { it.delete() }
-                    toasts.show { holtDrop.done }
+                    toasts.show(R.string.holt_drop_done)
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     state = State.Idle
-                    toasts.show { updates.cancelled }
+                    toasts.show(R.string.updates_cancelled)
                 }
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     state = State.Failed(
-                        if (message.isNullOrBlank()) s.installFailed else s.installFailedWhy.with("reason" to message),
+                        if (message.isNullOrBlank()) res.getString(R.string.updates_install_failed)
+                        else res.getString(R.string.updates_install_failed_why, message),
                     )
                 }
             }
