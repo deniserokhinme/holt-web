@@ -52,6 +52,8 @@ import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.PageEntry
 import dev.erokhin.holt.web.data.WatchEntry
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.util.clockText
 import androidx.compose.material.icons.filled.PlayArrow
 import dev.erokhin.holt.web.ui.components.*
@@ -77,6 +79,8 @@ private fun Modifier.pullUp(room: androidx.compose.ui.unit.Dp) = layout { measur
 
 @Composable
 fun HomeScreen(app: HoltApp) {
+    val all = texts()
+    val s = all.home
     val version = app.library.version
     val likes = remember(version) { app.library.likes() }
     val recent = remember(version) { app.library.recent(6) }
@@ -98,10 +102,10 @@ fun HomeScreen(app: HoltApp) {
 
         // Likes. Rows span the full width so a focused (grown) card isn't clipped at the margin.
         Spacer(Modifier.height(51.dp))
-        RowTitle("Likes", Icons.Outlined.FavoriteBorder)
+        RowTitle(s.likes, Icons.Outlined.FavoriteBorder)
         if (likes.isEmpty()) {
             Text(
-                "Like sites with \u2665 in the top bar or the menu \u2014 they show up here.",
+                s.likesEmpty,
                 color = C.Muted,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(horizontal = Margin, vertical = 23.dp).height(110.dp - 30.dp),
@@ -122,7 +126,7 @@ fun HomeScreen(app: HoltApp) {
 
         // History
         Spacer(Modifier.height(14.dp))
-        RowTitle(if (watching.isEmpty()) "History" else "Continue watching · History", HoltIcons.History)
+        RowTitle(if (watching.isEmpty()) s.history else s.watchingHistory, HoltIcons.History)
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             // Extra room on top (pulled back up by the offset) for the snow piling up above the cards.
@@ -136,21 +140,21 @@ fun HomeScreen(app: HoltApp) {
                 }
             }
             items(recent, key = { it.url + it.time }) { entry ->
-                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} \u00B7 ${timeLabel(entry.time)}", snow = app.settings.christmas) {
+                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, all)}", snow = app.settings.christmas) {
                     app.browser.open(entry.url)
                 }
             }
             item {
-                HistoryCard("All history", "search by day and site", HoltIcons.History, snow = app.settings.christmas) { app.nav.showHistory() }
+                HistoryCard(s.allHistory, s.allHistoryNote, HoltIcons.History, snow = app.settings.christmas) { app.nav.showHistory() }
             }
         }
 
         Spacer(Modifier.weight(1f))
         Row(Modifier.padding(horizontal = Margin), horizontalArrangement = Arrangement.spacedBy(33.dp)) {
-            KeyHint("Ok", "open")
-            KeyHint("Arrows", "move")
-            KeyHint("Menu", "browser menu")
-            KeyHint("Back", "return to the site")
+            KeyHint(s.keyOk, s.keyOkNote)
+            KeyHint(s.keyArrows, s.keyArrowsNote)
+            KeyHint(s.keyMenu, s.keyMenuNote)
+            KeyHint(s.keyBack, s.keyBackNote)
         }
     }
     if (app.settings.christmas) Snowfall()
@@ -163,6 +167,7 @@ fun HomeScreen(app: HoltApp) {
 
 @Composable
 private fun Header(app: HoltApp) {
+    val s = texts().home
     Row(Modifier.padding(horizontal = Margin).height(40.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
             Box(
@@ -187,17 +192,17 @@ private fun Header(app: HoltApp) {
         // A newer Holt Web on GitHub (until "Later").
         val update = app.updates.offered
         if (update != null) {
-            PillButton("Update to ${update.version}", onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
+            PillButton(s.updateTo.with("version" to update.version), onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
             Spacer(Modifier.width(14.dp))
         }
         val tabs = app.browser.tabs.count { it.hasPage }
         if (tabs > 0) {
-            PillButton(if (tabs == 1) "1 tab" else "$tabs tabs", onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)
+            PillButton(s.tabs.count(tabs), onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)
             Spacer(Modifier.width(14.dp))
         }
-        PillButton("History", onClick = { app.nav.showHistory() }, icon = HoltIcons.History, large = true)
+        PillButton(s.history, onClick = { app.nav.showHistory() }, icon = HoltIcons.History, large = true)
         Spacer(Modifier.width(14.dp))
-        IconCircle(Icons.Outlined.Settings, "Settings", onClick = { app.nav.showSettings() }, size = 40.dp)
+        IconCircle(Icons.Outlined.Settings, s.settings, onClick = { app.nav.showSettings() }, size = 40.dp)
         Spacer(Modifier.width(36.dp))
         Clock()
     }
@@ -215,6 +220,7 @@ private fun RowTitle(text: String, icon: ImageVector) {
 /** Liked site: a screenshot of the page (once we have one) with the title over a dark gradient. */
 @Composable
 private fun LikeCard(entry: PageEntry, thumbnail: ImageBitmap?, aspect: Float, modifier: Modifier, onClick: () -> Unit) {
+    val all = texts()
     FocusBox(
         onClick = onClick,
         // Shaped like the page, so its screenshot fits whole.
@@ -252,7 +258,7 @@ private fun LikeCard(entry: PageEntry, thumbnail: ImageBitmap?, aspect: Float, m
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "${hostOf(entry.url).removePrefix("www.")} \u00B7 ${timeLabel(entry.time)}",
+                "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, all)}",
                 color = Color(0xFFEFF1F6).copy(alpha = 0.6f),
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -289,6 +295,7 @@ private fun HistoryCard(title: String, sub: String, icon: ImageVector? = null, s
 /** An unfinished video: its page, how far it got and how much is left, with a progress bar. */
 @Composable
 private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
+    val s = texts().home
     FocusBox(
         onClick = onClick,
         modifier = Modifier.snowCap(snow).size(width = 237.dp, height = 81.dp),
@@ -310,7 +317,7 @@ private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 val left = ((entry.duration - entry.position) / 60).toInt().coerceAtLeast(1)
                 Text(
-                    "${clockText(entry.position)} · $left min left",
+                    s.minutesLeft.with("time" to clockText(entry.position), "n" to left),
                     color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -341,6 +348,7 @@ private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun SearchBar(app: HoltApp, modifier: Modifier) {
+    val all = texts()
     FillBox(
         onClick = { app.nav.searchFromHome() },
         modifier = modifier.fillMaxWidth().height(48.dp),
@@ -355,8 +363,9 @@ private fun SearchBar(app: HoltApp, modifier: Modifier) {
             val incognito = app.browser.incognito
             Icon(if (incognito) HoltIcons.Incognito else Icons.Filled.Search, null, tint = C.content(focused), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(13.dp))
+            val search = all.home.searchHint.with("engine" to (app.settings.engineName ?: all.search.customName))
             Text(
-                (if (incognito) "Incognito · " else "") + "Search ${app.settings.engineName} or type an address",
+                if (incognito) all.home.incognitoSearch.with("search" to search) else search,
                 color = C.content(focused),
                 fontSize = 16.sp,
                 maxLines = 1,

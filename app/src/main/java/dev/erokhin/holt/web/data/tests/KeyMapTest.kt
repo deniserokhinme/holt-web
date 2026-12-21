@@ -6,6 +6,7 @@ import dev.erokhin.holt.web.data.KeyMap
 import dev.erokhin.holt.web.data.KeyMap.Binding
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.i18n.Languages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -96,9 +97,10 @@ class KeyMapTest {
 
     @Test
     fun buttonNames() {
-        assertEquals("Channel +", KeyMap.keyName(KeyEvent.KEYCODE_CHANNEL_UP))
-        assertEquals("5", KeyMap.keyName(KeyEvent.KEYCODE_5))
-        assertEquals("Hold Back", Binding(KeyEvent.KEYCODE_BACK, hold = true).label)
+        val keys = Languages(ApplicationProvider.getApplicationContext(), { "en" }, {}).apply { start() }.texts.keys
+        assertEquals("Channel +", KeyMap.keyName(KeyEvent.KEYCODE_CHANNEL_UP, keys))
+        assertEquals("5", KeyMap.keyName(KeyEvent.KEYCODE_5, keys))
+        assertEquals("Hold Back", Binding(KeyEvent.KEYCODE_BACK, hold = true).label(keys))
         // Other buttons get the system's name for them, which Robolectric doesn't have.
     }
 

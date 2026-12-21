@@ -173,13 +173,14 @@ private fun TopBar(app: HoltApp) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BarButton(app, "back", Icons.AutoMirrored.Filled.ArrowBack, "Back", enabled = app.browser.canGoBack) { app.browser.goBack() }
-        BarButton(app, "forward", Icons.AutoMirrored.Filled.ArrowForward, "Forward", enabled = app.browser.canGoForward) { app.browser.goForward() }
-        BarButton(app, "reload", Icons.Filled.Refresh, "Reload") { app.browser.reload() }
-        BarButton(app, "home", Icons.Outlined.Home, "Home") { app.nav.barFocus = false; app.nav.show(Screen.HOME) }
+        val s = dev.erokhin.holt.web.i18n.texts().bar
+        BarButton(app, "back", Icons.AutoMirrored.Filled.ArrowBack, s.back, enabled = app.browser.canGoBack) { app.browser.goBack() }
+        BarButton(app, "forward", Icons.AutoMirrored.Filled.ArrowForward, s.forward, enabled = app.browser.canGoForward) { app.browser.goForward() }
+        BarButton(app, "reload", Icons.Filled.Refresh, s.reload) { app.browser.reload() }
+        BarButton(app, "home", Icons.Outlined.Home, s.home) { app.nav.barFocus = false; app.nav.show(Screen.HOME) }
         Spacer(Modifier.width(10.dp))
         // Site settings: info, cookies, desktop/mobile version.
-        BarButton(app, "site", HoltIcons.Tune, "Site settings") {
+        BarButton(app, "site", HoltIcons.Tune, s.siteSettings) {
             app.nav.barFocus = false
             app.nav.overlay = Overlay.SITE
         }
@@ -194,7 +195,7 @@ private fun TopBar(app: HoltApp) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (app.browser.incognito) {
-                    Icon(HoltIcons.Incognito, "Incognito tab", tint = if (focused) C.OnAccent else C.Text, modifier = Modifier.size(18.dp))
+                    Icon(HoltIcons.Incognito, s.incognitoTab, tint = if (focused) C.OnAccent else C.Text, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(10.dp))
                 }
                 Text(
@@ -217,14 +218,14 @@ private fun TopBar(app: HoltApp) {
         Spacer(Modifier.width(10.dp))
         // Pinned add-ons (uBlock by default): icon, badge, click opens the add-on's popup.
         app.addons.pinnedExtensions().forEach { ext -> AddonButton(app, ext) }
-        BarButton(app, "history", HoltIcons.History, "History") { app.nav.showQuick() }
+        BarButton(app, "history", HoltIcons.History, s.history) { app.nav.showQuick() }
         BarButton(
             app,
             "like",
             if (app.browser.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            if (app.browser.liked) "Remove from likes" else "Like",
+            if (app.browser.liked) s.unlike else s.like,
         ) { app.browser.toggleLike() }
-        BarButton(app, "menu", Icons.Filled.Menu, "Menu") { app.nav.toggle(Overlay.MENU) }
+        BarButton(app, "menu", Icons.Filled.Menu, s.menu) { app.nav.toggle(Overlay.MENU) }
     }
     }
 }
@@ -290,7 +291,7 @@ private fun TabsButton(app: HoltApp) {
     BarFocusable(app, "tabs", Modifier.height(32.dp), onClick = { app.browser.showTabs() }) { focused ->
         BarCircle(focused, Modifier.fillMaxHeight().padding(horizontal = 0.dp)) {
             Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(HoltIcons.Tabs, "Tabs", tint = C.content(focused), modifier = Modifier.size(18.dp))
+                Icon(HoltIcons.Tabs, dev.erokhin.holt.web.i18n.texts().bar.tabs, tint = C.content(focused), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("$count", color = C.content(focused), fontSize = 14.sp)
             }

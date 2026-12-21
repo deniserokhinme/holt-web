@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.SearchEngines
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -44,7 +45,8 @@ class PrefsTest {
         prefs.engineId = SearchEngines.CUSTOM
         prefs.customTemplate = "https://search.example/?find=%s&lang=de"
         assertEquals("https://search.example/?find=tv%20browser&lang=de", prefs.toUrl("tv browser"))
-        assertEquals("your search engine", prefs.engineName)
+        // No name of its own: the UI shows "your search engine" in the app's language.
+        assertNull(prefs.engineName)
     }
 
     @Test

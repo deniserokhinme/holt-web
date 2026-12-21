@@ -29,7 +29,7 @@ class SharedPictures(
             val file = runCatching { copy(uri, ext) }.getOrNull()
             main.post {
                 if (file != null) browser.open(Uri.fromFile(file).toString())
-                else toasts.show("Couldn't read that picture")
+                else toasts.show { settings.appearance.pictureUnreadable }
             }
         }
     }

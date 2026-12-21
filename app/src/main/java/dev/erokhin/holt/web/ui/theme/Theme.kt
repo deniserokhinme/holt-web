@@ -316,6 +316,21 @@ object HoltIcons {
         curveTo(11f, 15.3f, 13f, 15.3f, 14f, 16f)
     }
 
+    /** A globe: the app's language. */
+    val Globe: ImageVector = stroke("globe") {
+        moveTo(21f, 12f)
+        arcTo(9f, 9f, 0f, true, true, 3f, 12f)
+        arcTo(9f, 9f, 0f, true, true, 21f, 12f)
+        close()
+        moveTo(3f, 12f); lineTo(21f, 12f)
+        moveTo(12f, 3f)
+        curveTo(14.5f, 5.5f, 15.5f, 8.5f, 15.5f, 12f)
+        curveTo(15.5f, 15.5f, 14.5f, 18.5f, 12f, 21f)
+        curveTo(9.5f, 18.5f, 8.5f, 15.5f, 8.5f, 12f)
+        curveTo(8.5f, 8.5f, 9.5f, 5.5f, 12f, 3f)
+        close()
+    }
+
     /** A key: passwords. */
     val Key: ImageVector = stroke("key") {
         moveTo(12f, 8f)

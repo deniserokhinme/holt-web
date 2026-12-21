@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -46,6 +48,8 @@ fun SitePanel(app: HoltApp) {
     val secure = app.browser.url.startsWith("https://")
     val first = remember { FocusRequester() }
     var confirm by remember { mutableStateOf(false) }
+    val all = texts()
+    val s = all.site
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f))) {
         Column(
             Modifier
@@ -60,12 +64,12 @@ fun SitePanel(app: HoltApp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (secure) Icons.Filled.Lock else HoltIcons.Shield, null, tint = if (secure) C.Green else C.Red, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(host.removePrefix("www.").ifBlank { "No page" }, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(host.removePrefix("www.").ifBlank { s.noPage }, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-            Text(if (secure) "Connection is secure" else "Connection is not secure", color = C.Muted, fontSize = 10.sp)
+            Text(if (secure) s.secure else s.notSecure, color = C.Muted, fontSize = 10.sp)
             Spacer(Modifier.height(8.dp))
             PanelRow(
-                if (confirm) "Press again: sign out of ${host.removePrefix("www.")}" else "Clear cookies and site data",
+                if (confirm) s.confirmClear.with("site" to host.removePrefix("www.")) else s.clearCookies,
                 HoltIcons.Cookie,
                 Modifier.focusRequester(first),
             ) {
@@ -74,13 +78,13 @@ fun SitePanel(app: HoltApp) {
                     app.nav.overlay = Overlay.NONE
                 } else confirm = true
             }
-            PanelRow(if (app.browser.tabDesktop) "Request mobile site" else "Request desktop site", HoltIcons.Phone) {
+            PanelRow(if (app.browser.tabDesktop) all.menu.requestMobile else all.menu.requestDesktop, HoltIcons.Phone) {
                 app.browser.toggleTabDesktop()
             }
-            PanelRow("Copy address", HoltIcons.Copy) { app.page.copyText(app.browser.url, "Address copied"); app.nav.overlay = Overlay.NONE }
-            PanelRow("Open on phone (QR)", HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
+            PanelRow(s.copyAddress, HoltIcons.Copy) { app.page.copyText(app.browser.url) { contextMenu.addressCopied }; app.nav.overlay = Overlay.NONE }
+            PanelRow(all.contextMenu.openOnPhone, HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
             Spacer(Modifier.height(4.dp))
-            Text("Back closes", color = C.Muted, fontSize = 9.sp)
+            Text(all.common.backCloses, color = C.Muted, fontSize = 9.sp)
         }
     }
     FocusSoon(first)

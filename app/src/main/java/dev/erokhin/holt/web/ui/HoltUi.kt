@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.LocalTexts
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.ui.browser.*
@@ -30,8 +31,8 @@ fun HoltUi(app: HoltApp) {
     val cursor = app.cursor
     val bounds = remember { arrayOf(Rect.Zero, Rect.Zero) } // screen, page
 
-    // Every Text picks up the chosen interface font.
-    CompositionLocalProvider(LocalTextStyle provides TextStyle(
+    // Every Text picks up the chosen interface font; texts() gives the chosen language.
+    CompositionLocalProvider(LocalTexts provides app.languages.texts, LocalTextStyle provides TextStyle(
         fontFamily = C.Font,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         // Selected items grow; without this, scaled text is drawn with different hinting and looks like another font.

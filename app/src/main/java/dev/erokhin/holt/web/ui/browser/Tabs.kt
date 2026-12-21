@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.engine.Tab
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import dev.erokhin.holt.web.util.hostOf
@@ -52,6 +54,7 @@ fun TabsOverlay(app: HoltApp) {
     val tabs = app.browser.tabs.toList()
     val currentId = app.browser.currentTabId
     val currentFocus = remember { FocusRequester() }
+    val s = texts().tabs
     // Cards are shaped like the page (the tab list covers it, but it's laid out underneath).
     val cardAspect = remember { app.engine.pageAspect }
     Box(Modifier.fillMaxSize().background(C.Bg).padding(top = 27.dp)) {
@@ -59,11 +62,11 @@ fun TabsOverlay(app: HoltApp) {
             Row(Modifier.padding(horizontal = 58.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(HoltIcons.Tabs, null, tint = C.Text, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("Tabs", color = C.Text, fontSize = 20.sp)
+                Text(s.title, color = C.Text, fontSize = 20.sp)
                 Spacer(Modifier.width(10.dp))
-                Text("${tabs.size} open", color = C.Muted, fontSize = 14.sp)
+                Text(s.open.with("n" to tabs.size), color = C.Muted, fontSize = 14.sp)
                 Spacer(Modifier.weight(1f))
-                Text("OK opens \u00B7 \u25BC then OK on \u00D7 closes \u00B7 Back returns", color = C.Muted, fontSize = 12.sp)
+                Text(s.hint, color = C.Muted, fontSize = 12.sp)
             }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(4),
@@ -78,14 +81,14 @@ fun TabsOverlay(app: HoltApp) {
                         TabCard(tab, current, cardAspect, if (current) Modifier.focusRequester(currentFocus) else Modifier) {
                             app.browser.switchTab(tab.id)
                         }
-                        IconCircle(Icons.Filled.Close, "Close tab", onClick = { app.browser.closeTab(tab.id) }, size = 28.dp)
+                        IconCircle(Icons.Filled.Close, s.close, onClick = { app.browser.closeTab(tab.id) }, size = 28.dp)
                     }
                 }
                 item(key = "new") {
-                    NewTabCard(Icons.Filled.Add, "New tab", cardAspect) { app.browser.newTab() }
+                    NewTabCard(Icons.Filled.Add, s.newTab, cardAspect) { app.browser.newTab() }
                 }
                 item(key = "new-incognito") {
-                    NewTabCard(HoltIcons.Incognito, "New incognito tab", cardAspect) { app.browser.newIncognitoTab() }
+                    NewTabCard(HoltIcons.Incognito, s.newIncognito, cardAspect) { app.browser.newIncognitoTab() }
                 }
             }
         }
@@ -118,6 +121,7 @@ private fun NewTabCard(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 /** A tab: a screenshot of its page (or a monogram until there is one) with the title over a gradient. */
 @Composable
 private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifier, onClick: () -> Unit) {
+    val s = texts().tabs
     val empty = !tab.hasPage
     val thumbnail = tab.thumbnail
     FocusBox(
@@ -154,7 +158,7 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
             verticalArrangement = Arrangement.Bottom,
         ) {
             Text(
-                if (empty) "New tab" else tab.title.ifBlank { hostOf(tab.url) },
+                if (empty) s.newTab else tab.title.ifBlank { hostOf(tab.url) },
                 color = Color(0xFFEFF1F6),
                 fontSize = 14.sp,
                 maxLines = 1,
@@ -182,13 +186,13 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
                 ) {
                     Icon(HoltIcons.Incognito, null, tint = Color.White, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Incognito", color = Color.White, fontSize = 10.sp)
+                    Text(s.incognito, color = Color.White, fontSize = 10.sp)
                 }
             }
         }
         if (current) {
             Text(
-                "Current",
+                s.current,
                 color = C.OnAccent,
                 fontSize = 10.sp,
                 modifier = Modifier

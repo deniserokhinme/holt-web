@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.data.PageEntry
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -47,7 +49,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private enum class Range(val label: String) { ALL("All time"), TODAY("Today"), WEEK("Last 7 days"), LIKES("Likes only") }
+private enum class Range(val label: (Texts.History) -> String) {
+    ALL({ it.allTime }), TODAY({ it.spanToday }), WEEK({ it.spanWeek }), LIKES({ it.likesOnly }),
+}
 
 private sealed interface HistoryItem {
     data class Header(val label: String) : HistoryItem
@@ -61,8 +65,10 @@ fun HistoryScreen(app: HoltApp) {
     var confirmCookies by remember { mutableStateOf(false) }
     val version = app.library.version
     val firstRow = remember { FocusRequester() }
+    val all = texts()
+    val s = all.history
 
-    val items = remember(version, query, range) { buildItems(app, query, range) }
+    val items = remember(version, query, range, all) { buildItems(app, query, range, all) }
 
     Column(
         Modifier
@@ -72,9 +78,9 @@ fun HistoryScreen(app: HoltApp) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = { app.nav.leaveSecondary() })
+            IconCircle(Icons.AutoMirrored.Filled.ArrowBack, all.common.back, onClick = { app.nav.leaveSecondary() })
             Spacer(Modifier.width(12.dp))
-            Text(if (range == Range.LIKES) "Likes" else "History", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(if (range == Range.LIKES) s.likesTitle else s.title, color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
             HistorySearch(query) { query = it }
         }
@@ -90,7 +96,7 @@ fun HistoryScreen(app: HoltApp) {
                     grow = false,
                 ) {
                     Text(
-                        r.label,
+                        r.label(s),
                         color = if (active) C.Bg else C.Text,
                         fontSize = 10.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
@@ -100,7 +106,7 @@ fun HistoryScreen(app: HoltApp) {
             }
             Spacer(Modifier.weight(1f))
             PillButton(
-                if (confirmCookies) "Press again: sign out of all sites" else "Clear cookies…",
+                if (confirmCookies) s.confirmCookies else s.clearCookies,
                 onClick = {
                     if (confirmCookies) {
                         app.browser.clearAllCookies(); confirmCookies = false
@@ -112,12 +118,12 @@ fun HistoryScreen(app: HoltApp) {
                 primary = confirmCookies,
             )
             Spacer(Modifier.width(6.dp))
-            ClearHistoryButton(app, "Clear history…", icon = true)
+            ClearHistoryButton(app, s.clearButton, icon = true)
         }
 
         if (items.isEmpty()) {
             Text(
-                if (query.isNotBlank()) "Nothing found" else "Nothing here yet",
+                if (query.isNotBlank()) s.nothingFound else s.nothingYet,
                 color = C.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 20.dp),
             )
         }
@@ -151,6 +157,8 @@ fun HistoryScreen(app: HoltApp) {
 
 @Composable
 private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode: Boolean, modifier: Modifier) {
+    val all = texts()
+    val s = all.history
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         FocusBox(
             onClick = { app.browser.open(entry.url) },
@@ -160,7 +168,7 @@ private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (likesMode) timeLabel(entry.time) else SimpleDateFormat("HH:mm", Locale.ENGLISH).format(Date(entry.time)),
+                    if (likesMode) timeLabel(entry.time, all) else SimpleDateFormat("HH:mm", Locale.ENGLISH).format(Date(entry.time)),
                     color = C.Muted, fontSize = 10.sp, modifier = Modifier.width(38.dp),
                 )
                 Spacer(Modifier.width(6.dp))
@@ -171,21 +179,21 @@ private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode
                 Text(hostOf(entry.url).removePrefix("www."), color = C.Muted, fontSize = 10.sp, maxLines = 1)
                 if (liked && !likesMode) {
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Filled.Favorite, "Liked", tint = C.Accent, modifier = Modifier.size(11.dp))
+                    Icon(Icons.Filled.Favorite, all.menu.liked, tint = C.Accent, modifier = Modifier.size(11.dp))
                 }
             }
         }
         // Like and remove buttons sit to the right of each row (press ▶).
         IconCircle(
             if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            if (liked) "Remove from likes" else "Like",
+            if (liked) all.bar.unlike else all.bar.like,
             onClick = { app.library.setLiked(entry.url, entry.title, !liked) },
             tint = if (liked) C.Accent else C.Text,
             size = 32.dp,
         )
-        IconCircle(HoltIcons.Cookie, "Clear cookies for this site", onClick = { app.browser.clearSiteCookies(hostOf(entry.url)) }, size = 32.dp)
+        IconCircle(HoltIcons.Cookie, s.clearSiteCookies, onClick = { app.browser.clearSiteCookies(hostOf(entry.url)) }, size = 32.dp)
         if (!likesMode) {
-            IconCircle(Icons.Filled.Close, "Remove from history", onClick = { app.library.deleteVisit(entry) }, size = 32.dp)
+            IconCircle(Icons.Filled.Close, s.removeVisit, onClick = { app.library.deleteVisit(entry) }, size = 32.dp)
         }
     }
 }
@@ -195,7 +203,7 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
     TvTextField(
         value = query,
         onValueChange = onChange,
-        placeholder = "Search history",
+        placeholder = texts().history.search,
         onSubmit = { },
         modifier = Modifier.width(310.dp).height(32.dp),
         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
@@ -204,7 +212,7 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
     )
 }
 
-private fun buildItems(app: HoltApp, query: String, range: Range): List<HistoryItem> {
+private fun buildItems(app: HoltApp, query: String, range: Range, s: Texts): List<HistoryItem> {
     val likedUrls = app.library.likes().map { it.url }.toHashSet()
     if (range == Range.LIKES) {
         return app.library.likes(query).map { HistoryItem.Row(it, true) }
@@ -221,11 +229,11 @@ private fun buildItems(app: HoltApp, query: String, range: Range): List<HistoryI
     val entries = app.library.history(query, since)
     val result = mutableListOf<HistoryItem>()
     var lastLabel = ""
-    val dayFormat = SimpleDateFormat("EEEE, d MMMM", Locale.ENGLISH)
+    val dayFormat = SimpleDateFormat(s.history.dayFormat, s.locale)
     for (e in entries) {
         val label = when {
-            e.time >= startOfToday -> "Today"
-            e.time >= startOfToday - day -> "Yesterday"
+            e.time >= startOfToday -> s.history.spanToday
+            e.time >= startOfToday - day -> s.history.yesterday
             else -> dayFormat.format(Date(e.time))
         }
         if (label != lastLabel) {

@@ -25,33 +25,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
 @Composable
 internal fun RemoteSection(app: HoltApp) {
-    Heading("Remote buttons", "Choose which button does what. “Hold” means pressing it for half a second.")
+    val all = texts()
+    val s = all.settings.remote
+    Heading(s.title, s.subtitle)
     Text(
-        "Arrows and OK are for the cursor; a short Back is always Back. Some buttons (Home, the assistant, app buttons) " +
-            "are kept by the TV and never reach the browser.",
+        s.note,
         color = C.Muted, fontSize = 10.sp, lineHeight = 14.sp,
     )
     val version = app.keys.version
     RemoteAction.entries.forEach { action ->
-        val keys = remember(version) { app.keys.keysFor(action).joinToString(", ") { it.label } }
+        val keys = remember(version, all) { app.keys.keysFor(action).joinToString(", ") { it.label(all.keys) } }
+        val a = all.remoteActions.of(action)
         val assignFocus = remember { androidx.compose.ui.focus.FocusRequester() }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(action.label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(a.label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    keys.ifEmpty { "not assigned" } + if (action.note.isNotEmpty()) "  ·  ${action.note}" else "",
+                    keys.ifEmpty { s.notAssigned } + if (a.note.isNotEmpty()) "  ·  ${a.note}" else "",
                     color = if (keys.isEmpty()) C.Muted else C.Accent, fontSize = 10.sp,
                 )
             }
-            PillButton("Assign", onClick = { app.keys.capturing = action }, modifier = Modifier.focusRequester(assignFocus))
+            PillButton(s.assign, onClick = { app.keys.capturing = action }, modifier = Modifier.focusRequester(assignFocus))
             if (keys.isNotEmpty()) {
-                PillButton("Clear", onClick = {
+                PillButton(all.common.clear, onClick = {
                     // Clear disappears once nothing is assigned; hand focus to Assign first so it
                     // stays on this row instead of jumping to the top of the screen.
                     runCatching { assignFocus.requestFocus() }
@@ -61,15 +64,15 @@ internal fun RemoteSection(app: HoltApp) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    PillButton("Reset to defaults", onClick = { app.keys.reset() })
+    PillButton(s.reset, onClick = { app.keys.reset() })
 
     Spacer(Modifier.height(10.dp))
     ControllersList(app)
 
     Spacer(Modifier.height(10.dp))
-    Heading("Screen edges", "With the cursor already at the edge of the screen, pressing ◀ or ▶ once more does this.")
-    EdgeChoice("◀ at the left edge", app.keys.leftEdge) { app.keys.leftEdge = it }
-    EdgeChoice("▶ at the right edge", app.keys.rightEdge) { app.keys.rightEdge = it }
+    Heading(s.edgesTitle, s.edgesSubtitle)
+    EdgeChoice(s.leftEdge, app.keys.leftEdge) { app.keys.leftEdge = it }
+    EdgeChoice(s.rightEdge, app.keys.rightEdge) { app.keys.rightEdge = it }
 }
 
 /** What pushing against one edge can do (null = nothing, the cursor just stops). */
@@ -82,11 +85,12 @@ private val edgeActions: List<RemoteAction?> = listOf(
 
 @Composable
 private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (RemoteAction?) -> Unit) {
+    val all = texts()
     Label(title)
     edgeActions.chunked(2).forEach { pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             pair.forEach { action ->
-                OptionRow(action?.label ?: "Nothing", null, action == selected, Modifier.weight(1f)) { onSelect(action) }
+                OptionRow(action?.let { all.remoteActions.label(it) } ?: all.settings.remote.nothing, null, action == selected, Modifier.weight(1f)) { onSelect(action) }
             }
         }
     }
@@ -96,6 +100,7 @@ private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (Remote
 @Composable
 fun KeyCaptureOverlay(app: HoltApp) {
     val action = app.keys.capturing ?: return
+    val all = texts()
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.75f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier
@@ -106,11 +111,10 @@ fun KeyCaptureOverlay(app: HoltApp) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Press a button for", color = C.Text2, fontSize = 12.sp)
-            Text(action.label, color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(all.settings.remote.pressFor, color = C.Text2, fontSize = 12.sp)
+            Text(all.remoteActions.label(action), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "Short press, or hold it for half a second to use the button’s “hold”. " +
-                    "A short Back cancels; holding Back can be assigned.",
+                all.settings.remote.pressNote,
                 color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )

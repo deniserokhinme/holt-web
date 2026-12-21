@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import dev.erokhin.holt.web.util.hostOf
@@ -59,6 +61,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun AddressEditor(app: HoltApp) {
+    val s = texts()
     val start = if (app.nav.addressFromHome) "" else app.browser.url.takeUnless { it.startsWith("about:") } ?: ""
     var field by remember { mutableStateOf(TextFieldValue(start, selection = TextRange(0, start.length))) }
     val focus = remember { FocusRequester() }
@@ -118,14 +121,14 @@ fun AddressEditor(app: HoltApp) {
                     focusScale = 1.1f,
                 ) { focused ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Close, "Clear", tint = if (focused) C.Accent else C.OnAccent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Close, s.common.clear, tint = if (focused) C.Accent else C.OnAccent, modifier = Modifier.size(18.dp))
                     }
                 }
             }
         }
         Spacer(Modifier.height(2.dp))
         if (clip != null && clip != typed) {
-            SuggestionRow(HoltIcons.Paste, "Paste from clipboard", "\u201C" + clip.take(60) + "\u201D") {
+            SuggestionRow(HoltIcons.Paste, s.address.pasteClipboard, "“" + clip.take(60) + "”") {
                 field = TextFieldValue(clip, selection = TextRange(clip.length))
                 runCatching { focus.requestFocus() }
             }
@@ -134,15 +137,15 @@ fun AddressEditor(app: HoltApp) {
             val looksLikeSite = !typed.contains(' ') && typed.contains('.')
             SuggestionRow(
                 if (looksLikeSite) HoltIcons.Link else Icons.Filled.Search,
-                if (looksLikeSite) typed else "Search ${app.settings.engineName} for \u201C$typed\u201D",
-                if (looksLikeSite) "Go to site" else null,
+                if (looksLikeSite) typed else s.address.searchFor.with("engine" to (app.settings.engineName ?: s.search.customName), "query" to typed),
+                if (looksLikeSite) s.address.goToSite else null,
             ) { go(typed) }
         }
         suggestions.forEach { e ->
             SuggestionRow(null, e.title.ifBlank { hostOf(e.url) }, e.url.substringAfter("://", e.url).removePrefix("www."), url = e.url) { go(e.url) }
         }
         Text(
-            "\u25BC to pick a suggestion \u00B7 Back closes",
+            s.address.hint,
             color = C.Muted,
             fontSize = 12.sp,
             modifier = Modifier.padding(start = 12.dp, top = 4.dp),

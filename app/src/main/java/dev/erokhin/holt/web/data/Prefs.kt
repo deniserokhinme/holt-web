@@ -2,19 +2,21 @@ package dev.erokhin.holt.web.data
 
 import android.content.Context
 import android.net.Uri
+import dev.erokhin.holt.web.i18n.Texts
 
-data class SearchEngine(val id: String, val name: String, val template: String, val note: String? = null)
+/** [note]: the note under its name, in the app's language. */
+data class SearchEngine(val id: String, val name: String, val template: String, val note: ((Texts.Search) -> String)? = null)
 
 object SearchEngines {
     const val CUSTOM = "custom"
 
     val all = listOf(
-        SearchEngine("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s", "private"),
-        SearchEngine("ddglite", "DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/?q=%s", "fastest, text only"),
+        SearchEngine("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s") { it.notePrivate },
+        SearchEngine("ddglite", "DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/?q=%s") { it.noteLite },
         SearchEngine("google", "Google", "https://www.google.com/search?q=%s"),
-        SearchEngine("startpage", "Startpage", "https://www.startpage.com/do/search?q=%s", "Google results, private"),
+        SearchEngine("startpage", "Startpage", "https://www.startpage.com/do/search?q=%s") { it.noteStartpage },
         SearchEngine("ecosia", "Ecosia", "https://www.ecosia.org/search?q=%s"),
-        SearchEngine("kagi", "Kagi", "https://kagi.com/search?q=%s", "needs an account"),
+        SearchEngine("kagi", "Kagi", "https://kagi.com/search?q=%s") { it.noteKagi },
     )
 }
 
@@ -105,6 +107,11 @@ class Prefs(context: Context) {
         get() = sp.getString("wallpaper_file", "") ?: ""
         set(v) = sp.edit().putString("wallpaper_file", v).apply()
 
+    /** The app's language: a code (assets/i18n/<code>.json), or "" to follow the TV. */
+    var language: String
+        get() = sp.getString("language", "") ?: ""
+        set(v) = sp.edit().putString("language", v).apply()
+
     /** Continue watching: remember where long videos stopped (on by default). */
     var rememberVideos: Boolean
         get() = sp.getBoolean("remember_videos", true)
@@ -145,8 +152,9 @@ class Prefs(context: Context) {
         get() = sp.getString("dismissed_update", "") ?: ""
         set(v) = sp.edit().putString("dismissed_update", v).apply()
 
-    val engineName: String
-        get() = if (engineId == SearchEngines.CUSTOM) "your search engine"
+    /** The search engine's name; null for the user's own (the UI says "your search engine"). */
+    val engineName: String?
+        get() = if (engineId == SearchEngines.CUSTOM) null
         else SearchEngines.all.firstOrNull { it.id == engineId }?.name ?: "DuckDuckGo"
 
     private val template: String

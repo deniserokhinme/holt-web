@@ -11,6 +11,8 @@ import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.copySelection
 import dev.erokhin.holt.web.engine.typeText
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.util.Clip
 import dev.erokhin.holt.web.util.hostOf
 import org.mozilla.geckoview.GeckoSession
@@ -102,7 +104,7 @@ class PageTools(
 
     private fun showSelectedText(text: String) {
         if (text.isEmpty()) {
-            toasts.show("Nothing selected")
+            toasts.show { page.nothingSelected }
             return
         }
         contextElement = null
@@ -130,9 +132,10 @@ class PageTools(
 
     // --- Clipboard ---
 
-    fun copyText(text: String, message: String = "Copied") {
+    /** Copies [text] and says so ([message]: what was copied; default "Copied"). */
+    fun copyText(text: String, message: (Texts.() -> String)? = null) {
         Clip.copy(context, text)
-        toasts.show(message)
+        toasts.show(message ?: { this.page.copied })
     }
 
     fun clipboardText(): String? = Clip.text(context)
@@ -141,13 +144,13 @@ class PageTools(
     fun pasteIntoPage() {
         val text = clipboardText()
         if (text == null) {
-            toasts.show("Clipboard is empty — copy something")
+            toasts.show { page.clipboardEmpty }
             return
         }
         // The helper remembers the field the user was in (our menu took focus from it); without it,
         // type into whatever Gecko still has focused.
         if (!helper.paste(text)) {
-            engine.typeText(text) { ok -> if (!ok) toasts.show("Pick a text field first") }
+            engine.typeText(text) { ok -> if (!ok) toasts.show { page.pickField } }
         }
     }
 
@@ -167,7 +170,8 @@ class PageTools(
         val host = hostOf(engine.current.url)
         if (host.isNotBlank()) zoomByHost[host] = rounded
         pageZoom = rounded
-        toasts.show(if (helper.setZoom(rounded)) "Zoom ${(rounded * 100).toInt()}%" else "This page can't be zoomed")
+        val zoomed = helper.setZoom(rounded)
+        toasts.show { if (zoomed) page.zoom.with("percent" to (rounded * 100).toInt()) else page.noZoom }
     }
 
     /** Another tab or site is on screen. */
@@ -187,7 +191,7 @@ class PageTools(
         override fun onSelectedText(text: String) = showSelectedText(text)
 
         override fun onPasted(ok: Boolean) {
-            if (!ok) toasts.show("Pick a text field first")
+            if (!ok) toasts.show { page.pickField }
         }
     }
 }

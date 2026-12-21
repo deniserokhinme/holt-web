@@ -53,6 +53,7 @@ and work with the cursor; Back closes them.
 
 ## Settings
 - Search engine: 6 built in, or your own with `%s`.
+- Language: English, German or Polish, or the TV's own (the default); sites get the same one.
 - Appearance: themes, fonts, home background, and the Christmas vibe — snow falls on the home screen
   and piles up on the cards; lumps break off the full drifts, roll to the bottom and build a snowman.
 - Cursor: speed and size.
@@ -60,7 +61,7 @@ and work with the cursor; Back closes them.
 - Site version, and Sites & data: history, cookies, what opens on start.
 
 ## Intro
-On first launch a few cards: the engine, Firefox add-ons (with uBlock Origin and Show my Password to install), Holt Drop,
+On first launch a few cards: the language (switches at once), the engine, Firefox add-ons (with uBlock Origin and Show my Password to install), Holt Drop,
 history, the remote and its buttons. They can be skipped, and shown again from Settings → About.
 
 ## Updates

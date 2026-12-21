@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
+import dev.erokhin.holt.web.i18n.texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.ui.components.FocusSoon
 import dev.erokhin.holt.web.ui.components.PillButton
@@ -43,6 +45,8 @@ import dev.erokhin.holt.web.ui.theme.C
 fun ControllerQuestion(app: HoltApp) {
     val q = app.controllers.asking ?: return
     val guessRow = remember(q.key) { FocusRequester() }
+    val all = texts()
+    val s = all.controllers
     Box(
         Modifier
             .fillMaxSize()
@@ -62,22 +66,22 @@ fun ControllerQuestion(app: HoltApp) {
                 .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("New remote control", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(s.newTitle, color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "“${q.name}” just moved the cursor. What is it? The cursor moves a bit differently for each.",
+                s.newText.with("name" to q.name),
                 color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
             )
             Spacer(Modifier.height(8.dp))
             ControllerKind.entries.forEach { kind ->
                 OptionRow(
-                    kind.label,
-                    if (kind == q.guess) "looks like it" else null,
+                    kind.label(s),
+                    if (kind == q.guess) s.looksLike else null,
                     selected = kind == q.guess,
                     modifier = if (kind == q.guess) Modifier.focusRequester(guessRow) else Modifier,
                 ) { app.controllers.answer(kind) }
             }
             Spacer(Modifier.height(6.dp))
-            Text("Back: ask next time  ·  Change it any time in Settings → Remote buttons", color = C.Muted, fontSize = 10.sp)
+            Text(s.newHint, color = C.Muted, fontSize = 10.sp)
         }
     }
     FocusSoon(guessRow)
@@ -86,19 +90,20 @@ fun ControllerQuestion(app: HoltApp) {
 /** Settings → Remote buttons: the remotes and phone apps seen so far, and what each is. */
 @Composable
 internal fun ControllersList(app: HoltApp) {
-    Heading("Remotes and phones", "A new one is asked about on its first press. A phone app’s quick taps and swipes speed the cursor up; on a remote, holding does.")
+    val s = texts().controllers
+    Heading(s.listTitle, s.listSubtitle)
     val known = app.controllers.known
     if (known.isEmpty()) {
-        Text("None yet.", color = C.Muted, fontSize = 11.sp)
+        Text(s.none, color = C.Muted, fontSize = 11.sp)
         return
     }
     known.forEach { c ->
         Label(c.name)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ControllerKind.entries.forEach { kind ->
-                OptionRow(kind.label, null, c.kind == kind, Modifier.weight(1f)) { app.controllers.set(c.key, c.name, kind) }
+                OptionRow(kind.label(s), null, c.kind == kind, Modifier.weight(1f)) { app.controllers.set(c.key, c.name, kind) }
             }
-            PillButton("Forget", onClick = { app.controllers.forget(c.key) })
+            PillButton(s.forget, onClick = { app.controllers.forget(c.key) })
         }
     }
 }

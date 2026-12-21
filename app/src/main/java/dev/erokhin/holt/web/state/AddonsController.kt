@@ -14,6 +14,7 @@ import dev.erokhin.holt.web.engine.AdBlockState
 import dev.erokhin.holt.web.engine.AddonManager
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
+import dev.erokhin.holt.web.i18n.with
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebExtension
@@ -93,23 +94,24 @@ class AddonsController(
 
     fun installAdBlock() = manager.installAdBlock(::onAdBlockState)
 
-    private fun onAdBlockState(state: AdBlockState, error: String?) {
+    private fun onAdBlockState(state: AdBlockState, failure: Throwable?) {
+        val error = failure?.let { AddonManager.describe(it, toasts.texts().addons) }
         adBlock = state
         adBlockError = error
         when (state) {
-            AdBlockState.ACTIVE -> toasts.show("uBlock Origin installed")
-            AdBlockState.FAILED -> toasts.show("Couldn't install uBlock Origin: ${error ?: "unknown error"}")
+            AdBlockState.ACTIVE -> toasts.show { addons.adBlockInstalled }
+            AdBlockState.FAILED -> toasts.show { addons.adBlockFailed.with("error" to (error ?: addons.unknownError)) }
             else -> Unit
         }
         if (state == AdBlockState.ACTIVE || state == AdBlockState.FAILED) refresh()
     }
 
     fun install(url: String) {
-        toasts.show("Installing add-on…")
+        toasts.show { addons.installingToast }
         manager.install(url) { result ->
             result.fold(
-                { toasts.show("Installed ${it.metaData.name ?: "add-on"}") },
-                { toasts.show("Couldn't install add-on: ${AddonManager.describe(it)}") },
+                { ext -> toasts.show { addons.installedName.with("name" to (ext.metaData.name ?: addons.anAddon)) } },
+                { e -> toasts.show { addons.installFailed.with("reason" to AddonManager.describe(e, addons)) } },
             )
             refresh()
         }
@@ -130,9 +132,9 @@ class AddonsController(
             result.fold(
                 { ext ->
                     if (ext.id !in pinned) togglePin(ext)
-                    toasts.show("Installed ${ext.metaData.name ?: "add-on"}")
+                    toasts.show { addons.installedName.with("name" to (ext.metaData.name ?: addons.anAddon)) }
                 },
-                { toasts.show("Couldn't install add-on: ${AddonManager.describe(it)}") },
+                { e -> toasts.show { addons.installFailed.with("reason" to AddonManager.describe(e, addons)) } },
             )
             refresh()
         }
@@ -141,12 +143,12 @@ class AddonsController(
     fun setEnabled(ext: WebExtension, enabled: Boolean) = manager.setEnabled(ext, enabled) { refresh() }
 
     fun uninstall(ext: WebExtension) = manager.uninstall(ext) {
-        toasts.show("Removed ${ext.metaData.name ?: "add-on"}")
+        toasts.show { addons.removed.with("name" to (ext.metaData.name ?: addons.anAddon)) }
         refresh()
     }
 
     fun update(ext: WebExtension) = manager.update(ext) {
-        toasts.show("Checked for updates")
+        toasts.show { addons.checkedUpdates }
         refresh()
     }
 
@@ -255,7 +257,7 @@ class AddonsController(
         when {
             page != null -> newPopupSession(ext).loadUri(base.trimEnd('/') + "/" + page)
             ext.metaData.optionsPageUrl != null -> openOptions(ext)
-            else -> toasts.show("${ext.metaData.name ?: "This add-on"} has no panel")
+            else -> toasts.show { addons.noPanel.with("name" to (ext.metaData.name ?: addons.thisAddon)) }
         }
     }
 }

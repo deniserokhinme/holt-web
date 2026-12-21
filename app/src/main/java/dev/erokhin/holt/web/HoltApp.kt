@@ -10,6 +10,9 @@ import dev.erokhin.holt.web.data.Thumbnails
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.Tab
+import dev.erokhin.holt.web.i18n.Languages
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
@@ -37,7 +40,13 @@ import org.mozilla.geckoview.GeckoSession
 class HoltApp(context: Context) {
     private val prefs = Prefs(context)
 
-    val toasts = Toaster()
+    /** The app's language (Settings → Appearance, the intro's first card); loaded before anything shows a text. */
+    val languages = Languages(context, saved = { prefs.language }, save = { prefs.language = it }).apply { start() }
+
+    /** The texts on screen, in the chosen language (Compose state). */
+    val s: Texts get() = languages.texts
+
+    val toasts = Toaster(texts = { languages.texts })
     val engine = BrowserEngine(context)
     val nav = Navigator(hasPage = { engine.current.hasPage })
     private val store = Store(context)
@@ -53,7 +62,7 @@ class HoltApp(context: Context) {
     val keys = KeyBindings(prefs, toasts)
     val controllers = Controllers(prefs)
     val cursor = CursorController(engine, CursorEvents())
-    val video = VideoControls(helper, browser, nav, cursor)
+    val video = VideoControls(helper, browser, nav, cursor, texts = { languages.texts })
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
 
@@ -61,6 +70,9 @@ class HoltApp(context: Context) {
     private var restored = false
 
     init {
+        // Sites get the same language (Accept-Language, navigator.languages).
+        languages.onChange = { engine.runtime.settings.setLocales(Languages.webLocales(it)) }
+        languages.onChange(languages.locale)
         settings.applyAppearance()
         engine.setDefaultDesktop(prefs.desktopMode)
         engine.events = EngineEvents()
@@ -293,7 +305,7 @@ class HoltApp(context: Context) {
             nav.show(Screen.HOME)
             if (!crashed) return
             val host = url.substringAfter("://").substringBefore('/').removePrefix("www.")
-            toasts.show("${host.ifBlank { "The page" }} crashed, so Holt Web returned home.")
+            toasts.show { this.browser.crashed.with("site" to host.ifBlank { this.browser.thePage }) }
         }
     }
 

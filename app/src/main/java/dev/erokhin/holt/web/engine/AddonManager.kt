@@ -1,6 +1,8 @@
 package dev.erokhin.holt.web.engine
 
 import android.util.Log
+import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.i18n.with
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -52,12 +54,12 @@ class AddonManager(private val runtime: GeckoRuntime) {
         )
     }
 
-    fun installAdBlock(onState: (AdBlockState, String?) -> Unit) {
+    fun installAdBlock(onState: (AdBlockState, Throwable?) -> Unit) {
         onState(AdBlockState.INSTALLING, null)
         install(UBO_URL) { result ->
             result.fold(
                 { onState(AdBlockState.ACTIVE, null) },
-                { onState(AdBlockState.FAILED, describe(it)) },
+                { onState(AdBlockState.FAILED, it) },
             )
         }
     }
@@ -121,18 +123,19 @@ class AddonManager(private val runtime: GeckoRuntime) {
         const val STORE_URL = "https://addons.mozilla.org/android/"
 
         /** Human-readable install error, including GeckoView's error code. */
-        fun describe(e: Throwable): String {
+        /** Why an install failed, in the app's language ([s]); otherwise GeckoView's own message. */
+        fun describe(e: Throwable, s: Texts.Addons): String {
             val code = (e as? WebExtension.InstallException)?.code
             val reason = when (code) {
                 null -> null
-                WebExtension.InstallException.ErrorCodes.ERROR_NETWORK_FAILURE -> "network failure"
-                WebExtension.InstallException.ErrorCodes.ERROR_INCORRECT_HASH -> "download corrupted"
-                WebExtension.InstallException.ErrorCodes.ERROR_CORRUPT_FILE -> "corrupt file"
-                WebExtension.InstallException.ErrorCodes.ERROR_SIGNEDSTATE_REQUIRED -> "add-on is not signed"
-                WebExtension.InstallException.ErrorCodes.ERROR_USER_CANCELED -> "install was cancelled"
-                WebExtension.InstallException.ErrorCodes.ERROR_INCOMPATIBLE -> "not compatible with this version"
-                WebExtension.InstallException.ErrorCodes.ERROR_BLOCKLISTED -> "blocked by Mozilla"
-                else -> "error code $code"
+                WebExtension.InstallException.ErrorCodes.ERROR_NETWORK_FAILURE -> s.errorNetwork
+                WebExtension.InstallException.ErrorCodes.ERROR_INCORRECT_HASH -> s.errorHash
+                WebExtension.InstallException.ErrorCodes.ERROR_CORRUPT_FILE -> s.errorCorrupt
+                WebExtension.InstallException.ErrorCodes.ERROR_SIGNEDSTATE_REQUIRED -> s.errorUnsigned
+                WebExtension.InstallException.ErrorCodes.ERROR_USER_CANCELED -> s.errorCancelled
+                WebExtension.InstallException.ErrorCodes.ERROR_INCOMPATIBLE -> s.errorIncompatible
+                WebExtension.InstallException.ErrorCodes.ERROR_BLOCKLISTED -> s.errorBlocked
+                else -> s.errorCode.with("code" to code)
             }
             return reason ?: (e.message ?: e.javaClass.simpleName)
         }
