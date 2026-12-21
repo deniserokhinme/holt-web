@@ -15,7 +15,11 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.LocalTexts
+import dev.erokhin.holt.web.i18n.Languages
+import android.content.ContextWrapper
+import android.content.res.Resources
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.ui.browser.*
@@ -31,8 +35,21 @@ fun HoltUi(app: HoltApp) {
     val cursor = app.cursor
     val bounds = remember { arrayOf(Rect.Zero, Rect.Zero) } // screen, page
 
-    // Every Text picks up the chosen interface font; texts() gives the chosen language.
-    CompositionLocalProvider(LocalTexts provides app.languages.texts, LocalTextStyle provides TextStyle(
+    // The app's own language, not the TV's: stringResource() reads the chosen one, switching redraws.
+    val activity = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val locale = app.languages.locale
+    val localized = remember(activity, configuration, locale) {
+        val res = Languages.localized(activity, locale, configuration).resources
+        object : ContextWrapper(activity) {
+            override fun getResources(): Resources = res
+        }
+    }
+    // Every Text picks up the chosen interface font.
+    CompositionLocalProvider(
+        LocalContext provides localized,
+        LocalConfiguration provides localized.resources.configuration,
+        LocalTextStyle provides TextStyle(
         fontFamily = C.Font,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
         // Selected items grow; without this, scaled text is drawn with different hinting and looks like another font.

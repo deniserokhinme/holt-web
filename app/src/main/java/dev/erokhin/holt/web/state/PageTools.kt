@@ -3,6 +3,7 @@ package dev.erokhin.holt.web.state
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,8 +12,7 @@ import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.copySelection
 import dev.erokhin.holt.web.engine.typeText
-import dev.erokhin.holt.web.i18n.Texts
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.util.Clip
 import dev.erokhin.holt.web.util.hostOf
 import org.mozilla.geckoview.GeckoSession
@@ -104,7 +104,7 @@ class PageTools(
 
     private fun showSelectedText(text: String) {
         if (text.isEmpty()) {
-            toasts.show { page.nothingSelected }
+            toasts.show(R.string.page_nothing_selected)
             return
         }
         contextElement = null
@@ -133,9 +133,9 @@ class PageTools(
     // --- Clipboard ---
 
     /** Copies [text] and says so ([message]: what was copied; default "Copied"). */
-    fun copyText(text: String, message: (Texts.() -> String)? = null) {
+    fun copyText(text: String, @StringRes message: Int? = null) {
         Clip.copy(context, text)
-        toasts.show(message ?: { this.page.copied })
+        toasts.show(message ?: R.string.page_copied)
     }
 
     fun clipboardText(): String? = Clip.text(context)
@@ -144,13 +144,13 @@ class PageTools(
     fun pasteIntoPage() {
         val text = clipboardText()
         if (text == null) {
-            toasts.show { page.clipboardEmpty }
+            toasts.show(R.string.page_clipboard_empty)
             return
         }
         // The helper remembers the field the user was in (our menu took focus from it); without it,
         // type into whatever Gecko still has focused.
         if (!helper.paste(text)) {
-            engine.typeText(text) { ok -> if (!ok) toasts.show { page.pickField } }
+            engine.typeText(text) { ok -> if (!ok) toasts.show(R.string.page_pick_field) }
         }
     }
 
@@ -171,7 +171,7 @@ class PageTools(
         if (host.isNotBlank()) zoomByHost[host] = rounded
         pageZoom = rounded
         val zoomed = helper.setZoom(rounded)
-        toasts.show { if (zoomed) page.zoom.with("percent" to (rounded * 100).toInt()) else page.noZoom }
+        if (zoomed) toasts.show(R.string.page_zoom, (rounded * 100).toInt()) else toasts.show(R.string.page_no_zoom)
     }
 
     /** Another tab or site is on screen. */
@@ -191,7 +191,7 @@ class PageTools(
         override fun onSelectedText(text: String) = showSelectedText(text)
 
         override fun onPasted(ok: Boolean) {
-            if (!ok) toasts.show { page.pickField }
+            if (!ok) toasts.show(R.string.page_pick_field)
         }
     }
 }

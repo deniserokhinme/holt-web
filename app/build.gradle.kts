@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 /**
@@ -100,8 +99,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     // QR code for "Send from phone".
     implementation("com.google.zxing:core:3.5.3")
-    // The texts of each language (assets/i18n) into the Texts classes.
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("androidx.activity:activity-compose:1.10.1")
 
     implementation(platform("androidx.compose:compose-bom:2025.06.00"))

@@ -29,9 +29,8 @@ Layers from top to bottom; each one knows only about the layers below it.
   `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`
   (the built-in extension's protocol), `SiteData` (cookies).
 - `data/` — `Prefs` (settings, search engines), `Store` (SQLite: history and likes), `KeyMap` (button assignments).
-- `i18n/` — the app's languages: `Languages` reads the chosen `assets/i18n/<code>.json` into `Texts`
-  (typed classes that mirror the JSON), `Plural` for counts, `with` for `{name}` placeholders. See
-  [Languages](#languages) below.
+- `i18n/` — the app's languages: `Languages` (the chosen one's `Resources`), helpers for Compose
+  (`resources()`, `appLocale()`) and remote-action names. See [Languages](#languages) below.
 - `ui/` — Compose: `HoltUi` (root), `theme/`, `components/`, `browser/` (top bar, cursor, menu, tabs,
   address bar, panels), `home/`, `history/`, `settings/`.
 - `util/` — `Clip` (clipboard), `hostOf`.
@@ -39,19 +38,21 @@ Layers from top to bottom; each one knows only about the layers below it.
 
 ## Languages
 
-Every text on screen comes from `assets/i18n/`: one JSON file per language (`en.json`, `de.json`,
-`pl.json`), the list of languages is the list of files. On start and on every change `Languages`
-reads the chosen file over `en.json` (a key a language lacks is English) into a `Texts` object;
-the UI gets it with `texts()` (`LocalTexts`, provided in `HoltUi`), controllers through
-`Toaster.texts` (`toasts.show { history.likeAdded }`). Switching redraws everything at once, and
-sites are asked for the same language (Accept-Language).
+Every text on screen is a standard string resource: `res/values/strings.xml` (English, also the
+fallback), `values-de`, `values-pl`. The language is chosen in the app, not by the TV, so
+`Languages` keeps `Resources` for the chosen locale (`createConfigurationContext`), and `HoltUi`
+provides a `LocalContext` with them: the UI just uses `stringResource(R.string.…)` and
+`pluralStringResource`, controllers `toasts.show(R.string.…)` or `languages.resources`. Switching
+redraws everything at once, no restart, and sites are asked for the same language (Accept-Language).
 
-No language chosen (the default) follows the TV's language when there's a file for it, otherwise
+No language chosen (the default) follows the TV's language when the app has it, otherwise
 English. The choice is in Settings → Language and on the intro's first card.
 
-- **A new text**: a field in `Texts.kt` and the same key in `en.json`, then in the other files
-  (`LanguagesTest` fails while a file lacks a key or has an extra one).
-- **A new language**: copy `en.json` to `<code>.json` (`fr.json`), set `_meta.code` and `_meta.name`
-  (the language's own name, "Français") and translate the values. Nothing else to change.
-- Placeholders are `{name}`: `s.page.zoom.with("percent" to 120)`. Counts are objects with the
-  language's plural forms (`one`, `few`, `many`, `other`; `{n}` is the number): `s.history.pages.count(5)`.
+- **A new text**: a `<string>` in `values/strings.xml`, then the same name in the other languages
+  (`LanguagesTest` fails while one lacks a name, has an extra one, or takes other arguments).
+  Names follow the screen and the thing: `settings_cursor_size`.
+- **A new language**: a `values-<code>/strings.xml` with every name translated, and the code in
+  `Languages.CODES`. Its name in the list is the system's ("Français").
+- Arguments are positional so a translation can reorder them (`%1$s`, `%2$s`); counts are
+  `<plurals>` with the language's forms (`one`, `few`, `many`, `other`). A literal `%` is `%%`.
+  Strings with double spaces are quoted so they're kept.

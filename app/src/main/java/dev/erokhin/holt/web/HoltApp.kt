@@ -11,8 +11,6 @@ import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.Tab
 import dev.erokhin.holt.web.i18n.Languages
-import dev.erokhin.holt.web.i18n.Texts
-import dev.erokhin.holt.web.i18n.with
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
@@ -44,10 +42,7 @@ class HoltApp(context: Context) {
     /** The app's language (Settings → Appearance, the intro's first card); loaded before anything shows a text. */
     val languages = Languages(context, saved = { prefs.language }, save = { prefs.language = it }).apply { start() }
 
-    /** The texts on screen, in the chosen language (Compose state). */
-    val s: Texts get() = languages.texts
-
-    val toasts = Toaster(texts = { languages.texts })
+    val toasts = Toaster(res = { languages.resources })
     val engine = BrowserEngine(context)
     val nav = Navigator(hasPage = { engine.current.hasPage })
     private val store = Store(context)
@@ -63,7 +58,7 @@ class HoltApp(context: Context) {
     val keys = KeyBindings(prefs, toasts)
     val controllers = Controllers(prefs)
     val cursor = CursorController(engine, CursorEvents())
-    val video = VideoControls(helper, browser, nav, cursor, texts = { languages.texts })
+    val video = VideoControls(helper, browser, nav, cursor, res = { languages.resources })
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
     /** The companion app for sending from phones and computers: installed from here if wanted. */
@@ -308,7 +303,7 @@ class HoltApp(context: Context) {
             nav.show(Screen.HOME)
             if (!crashed) return
             val host = url.substringAfter("://").substringBefore('/').removePrefix("www.")
-            toasts.show { this.browser.crashed.with("site" to host.ifBlank { this.browser.thePage }) }
+            toasts.show { getString(R.string.browser_crashed, host.ifBlank { getString(R.string.browser_the_page) }) }
         }
     }
 

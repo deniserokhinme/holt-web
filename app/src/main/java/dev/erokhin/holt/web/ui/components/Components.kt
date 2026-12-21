@@ -396,7 +396,9 @@ fun TvTextField(
                     grow = false,
                 ) {
                     Text(
-                        if (text != null) dev.erokhin.holt.web.i18n.texts().contextMenu.paste else dev.erokhin.holt.web.i18n.texts().page.clipboardEmptyShort,
+                        androidx.compose.ui.res.stringResource(
+                            if (text != null) dev.erokhin.holt.web.R.string.context_menu_paste else dev.erokhin.holt.web.R.string.page_clipboard_empty_short,
+                        ),
                         color = if (text != null) C.Text else C.Muted,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

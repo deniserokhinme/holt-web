@@ -1,11 +1,11 @@
 package dev.erokhin.holt.web.data
 
+import android.content.res.Resources
 import android.view.KeyEvent
-import dev.erokhin.holt.web.i18n.Texts
-import dev.erokhin.holt.web.i18n.with
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.util.OK_KEYS
 
-/** Things a remote button can do in the browser (their names: [Texts.RemoteActions]). */
+/** Things a remote button can do in the browser (their names: `RemoteAction.label` in i18n). */
 enum class RemoteAction {
     MENU,
     TOP_BAR,
@@ -38,7 +38,8 @@ class KeyMap(private val prefs: Prefs) {
         fun encode() = (if (hold) "h" else "") + code
 
         /** "Menu", "Hold Back" in the app's language. */
-        fun label(s: Texts.Keys): String = if (hold) s.hold.with("key" to keyName(code, s)) else keyName(code, s)
+        fun label(res: Resources): String =
+            if (hold) res.getString(R.string.keys_hold, keyName(code, res)) else keyName(code, res)
     }
 
     var bindings: Map<Binding, RemoteAction> = load()
@@ -106,36 +107,42 @@ class KeyMap(private val prefs: Prefs) {
             Binding(KeyEvent.KEYCODE_PROG_BLUE, false) to RemoteAction.TABS,
         )
 
-        fun keyName(code: Int, s: Texts.Keys): String = when (code) {
-            KeyEvent.KEYCODE_BACK -> s.back
-            KeyEvent.KEYCODE_MENU -> s.menu
-            KeyEvent.KEYCODE_INFO -> s.info
-            KeyEvent.KEYCODE_GUIDE -> s.guide
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> s.playPause
-            KeyEvent.KEYCODE_MEDIA_PLAY -> s.play
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> s.pause
-            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> s.fastForward
-            KeyEvent.KEYCODE_MEDIA_REWIND -> s.rewind
-            KeyEvent.KEYCODE_MEDIA_NEXT -> s.next
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> s.previous
-            KeyEvent.KEYCODE_MEDIA_STOP -> s.stop
-            KeyEvent.KEYCODE_CHANNEL_UP -> s.channelUp
-            KeyEvent.KEYCODE_CHANNEL_DOWN -> s.channelDown
-            KeyEvent.KEYCODE_PAGE_UP -> s.pageUp
-            KeyEvent.KEYCODE_PAGE_DOWN -> s.pageDown
-            KeyEvent.KEYCODE_PROG_RED -> s.red
-            KeyEvent.KEYCODE_PROG_GREEN -> s.green
-            KeyEvent.KEYCODE_PROG_YELLOW -> s.yellow
-            KeyEvent.KEYCODE_PROG_BLUE -> s.blue
-            KeyEvent.KEYCODE_SETTINGS -> s.settings
-            KeyEvent.KEYCODE_TV_INPUT -> s.input
-            KeyEvent.KEYCODE_SEARCH -> s.search
-            KeyEvent.KEYCODE_BOOKMARK -> s.bookmark
-            KeyEvent.KEYCODE_CAPTIONS -> s.subtitles
-            KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> s.audio
-            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> "${code - KeyEvent.KEYCODE_0}"
-            else -> KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase()
-                .replace('_', ' ').replaceFirstChar { it.uppercase() }
+        fun keyName(code: Int, res: Resources): String {
+            val name = when (code) {
+                KeyEvent.KEYCODE_BACK -> R.string.keys_back
+                KeyEvent.KEYCODE_MENU -> R.string.keys_menu
+                KeyEvent.KEYCODE_INFO -> R.string.keys_info
+                KeyEvent.KEYCODE_GUIDE -> R.string.keys_guide
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> R.string.keys_play_pause
+                KeyEvent.KEYCODE_MEDIA_PLAY -> R.string.keys_play
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> R.string.keys_pause
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> R.string.keys_fast_forward
+                KeyEvent.KEYCODE_MEDIA_REWIND -> R.string.keys_rewind
+                KeyEvent.KEYCODE_MEDIA_NEXT -> R.string.keys_next
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> R.string.keys_previous
+                KeyEvent.KEYCODE_MEDIA_STOP -> R.string.keys_stop
+                KeyEvent.KEYCODE_CHANNEL_UP -> R.string.keys_channel_up
+                KeyEvent.KEYCODE_CHANNEL_DOWN -> R.string.keys_channel_down
+                KeyEvent.KEYCODE_PAGE_UP -> R.string.keys_page_up
+                KeyEvent.KEYCODE_PAGE_DOWN -> R.string.keys_page_down
+                KeyEvent.KEYCODE_PROG_RED -> R.string.keys_red
+                KeyEvent.KEYCODE_PROG_GREEN -> R.string.keys_green
+                KeyEvent.KEYCODE_PROG_YELLOW -> R.string.keys_yellow
+                KeyEvent.KEYCODE_PROG_BLUE -> R.string.keys_blue
+                KeyEvent.KEYCODE_SETTINGS -> R.string.keys_settings
+                KeyEvent.KEYCODE_TV_INPUT -> R.string.keys_input
+                KeyEvent.KEYCODE_SEARCH -> R.string.keys_search
+                KeyEvent.KEYCODE_BOOKMARK -> R.string.keys_bookmark
+                KeyEvent.KEYCODE_CAPTIONS -> R.string.keys_subtitles
+                KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> R.string.keys_audio
+                else -> null
+            }
+            return when {
+                name != null -> res.getString(name)
+                code in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> "${code - KeyEvent.KEYCODE_0}"
+                else -> KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase()
+                    .replace('_', ' ').replaceFirstChar { it.uppercase() }
+            }
         }
     }
 }

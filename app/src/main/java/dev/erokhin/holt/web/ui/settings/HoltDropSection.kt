@@ -18,8 +18,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.HoltDrop
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.theme.C
@@ -31,23 +31,22 @@ import dev.erokhin.holt.web.ui.theme.HoltIcons
  */
 @Composable
 internal fun HoltDropSection(app: HoltApp) {
-    val t = texts().holtDrop
     val d = app.holtDrop
     LaunchedEffect(Unit) { d.checkLatest() }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GitHubTitle(listOfNotNull("Holt Drop", d.installed).joinToString(" "), t.github) { app.browser.open(HoltDrop.PAGE) }
+        GitHubTitle(listOfNotNull("Holt Drop", d.installed).joinToString(" "), stringResource(R.string.holt_drop_github)) { app.browser.open(HoltDrop.PAGE) }
         Spacer(Modifier.weight(1f))
         HoltDropButton(app)
     }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.offset(y = (-6).dp)) {
-        Text(t.subtitle, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
-        if (d.busy) Text(t.confirm, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+        Text(stringResource(R.string.holt_drop_subtitle), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+        if (d.busy) Text(stringResource(R.string.holt_drop_confirm), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
         HoltDropProblem(app)
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Way(t.quickShare, t.quickShareNote)
-        Way(t.localSend, t.localSendNote)
-        Text(t.withWeb, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+        Way(stringResource(R.string.holt_drop_quick_share), stringResource(R.string.holt_drop_quick_share_note))
+        Way(stringResource(R.string.holt_drop_local_send), stringResource(R.string.holt_drop_local_send_note))
+        Text(stringResource(R.string.holt_drop_with_web), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
     }
 }
 
@@ -71,19 +70,18 @@ private fun Way(name: String, how: String) {
 @Composable
 fun HoltDropButton(app: HoltApp) {
     val d = app.holtDrop
-    val t = texts().holtDrop
     when (val st = d.state) {
-        HoltDrop.State.Checking -> Text(t.checking, color = C.Muted, fontSize = 11.sp)
+        HoltDrop.State.Checking -> Text(stringResource(R.string.holt_drop_checking), color = C.Muted, fontSize = 11.sp)
         is HoltDrop.State.Downloading ->
-            Text(t.downloading.with("percent" to (st.progress * 100).toInt()), color = C.Muted, fontSize = 11.sp)
-        HoltDrop.State.Installing -> Text(t.installing, color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.holt_drop_downloading, (st.progress * 100).toInt()), color = C.Muted, fontSize = 11.sp)
+        HoltDrop.State.Installing -> Text(stringResource(R.string.holt_drop_installing), color = C.Muted, fontSize = 11.sp)
         else -> {
             val latest = d.latest
             when {
-                d.installed == null -> PillButton(t.install, onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
+                d.installed == null -> PillButton(stringResource(R.string.holt_drop_install), onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
                 d.updatable && latest != null ->
-                    PillButton(t.update.with("version" to latest.version), onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
-                else -> PillButton(t.open, onClick = { d.open() })
+                    PillButton(stringResource(R.string.holt_drop_update, latest.version), onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
+                else -> PillButton(stringResource(R.string.holt_drop_open), onClick = { d.open() })
             }
         }
     }

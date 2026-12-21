@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.state
 
+import android.content.res.Resources
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
@@ -7,7 +8,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.engine.PageHelper
-import dev.erokhin.holt.web.i18n.Texts
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.input.CursorController
 import dev.erokhin.holt.web.util.OK_KEYS
 import kotlin.math.abs
@@ -27,7 +28,7 @@ class VideoControls(
     private val browser: BrowserController,
     private val nav: Navigator,
     private val cursor: CursorController,
-    private val texts: () -> Texts,
+    private val res: () -> Resources,
 ) {
     /** ▲ ▼ gave the buttons to the cursor. */
     var cursorMode by mutableStateOf(false)
@@ -153,14 +154,14 @@ class VideoControls(
         if (state == null) {
             if (pageMode && !browser.fullScreen) {
                 stop()
-                show(texts().video.noVideo)
+                show(res().getString(R.string.video_no_video))
                 return
             }
             if (!browser.fullScreen) return
             // Full screen, but not a video we can reach (or no video at all): the cursor it is.
             cursorMode = true
             cursor.touch()
-            show(texts().video.cantControl)
+            show(res().getString(R.string.video_cant_control))
             return
         }
         val time = clock(state.time) + if (state.duration > 0) " / ${clock(state.duration)}" else ""

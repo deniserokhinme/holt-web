@@ -8,10 +8,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.net.toUri
+import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.FoundVideo
 import dev.erokhin.holt.web.engine.PageHelper
-import dev.erokhin.holt.web.i18n.with
 
 /**
  * Hands what's playing to another app. Two cases:
@@ -43,16 +43,16 @@ class ExternalPlayer(
 
     /** What the button says: the app's name when only one app opens the page. */
     fun label(v: FoundVideo): String {
-        val s = toasts.texts().player
-        if (v.kind != LINK) return s.playElsewhere
-        val app = appsFor(v.url).singleOrNull() ?: return s.openInApp
-        return s.openIn.with("app" to app)
+        val res = toasts.res()
+        if (v.kind != LINK) return res.getString(R.string.player_play_elsewhere)
+        val app = appsFor(v.url).singleOrNull() ?: return res.getString(R.string.player_open_in_app)
+        return res.getString(R.string.player_open_in, app)
     }
 
     /** Plays [video] (or one with this [url], e.g. from the long-press menu) in another app. */
     fun play(video: FoundVideo? = this.video, url: String? = null) {
         val v = url?.let { FoundVideo(it, kindOf(it), engine.current.title, engine.current.url) }
-            ?: video ?: return toasts.show { player.noVideo }
+            ?: video ?: return toasts.show(R.string.player_no_video)
         val started = when (v.kind) {
             LINK -> openInApp(v.url)
             // The exact type first (players list what they handle), then any video player.
@@ -61,8 +61,8 @@ class ExternalPlayer(
         }
         when {
             started -> helper.pauseVideo()
-            v.kind == LINK -> toasts.show { player.noApp }
-            else -> toasts.show { player.noPlayer }
+            v.kind == LINK -> toasts.show(R.string.player_no_app)
+            else -> toasts.show(R.string.player_no_player)
         }
     }
 
@@ -87,7 +87,7 @@ class ExternalPlayer(
             apps.isEmpty() -> false
             apps.size == 1 -> start(intent.setComponent(apps.first()))
             else -> start(
-                Intent.createChooser(intent, toasts.texts().player.openWith)
+                Intent.createChooser(intent, toasts.res().getString(R.string.player_open_with))
                     .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, browsers().toTypedArray()),
             )
         }

@@ -81,7 +81,7 @@ fun AddonPopupPanel(app: HoltApp) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(popup.ext.metaData.name ?: popup.ext.id, color = C.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
-                Text(dev.erokhin.holt.web.i18n.texts().browser.backCloses, color = C.Muted, fontSize = 11.sp)
+                Text(androidx.compose.ui.res.stringResource(dev.erokhin.holt.web.R.string.browser_back_closes), color = C.Muted, fontSize = 11.sp)
             }
         }
     }

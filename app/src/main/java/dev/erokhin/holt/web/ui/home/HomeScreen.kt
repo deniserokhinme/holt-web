@@ -52,8 +52,9 @@ import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.PageEntry
 import dev.erokhin.holt.web.data.WatchEntry
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.i18n.resources
 import dev.erokhin.holt.web.util.clockText
 import androidx.compose.material.icons.filled.PlayArrow
 import dev.erokhin.holt.web.ui.components.*
@@ -79,8 +80,7 @@ private fun Modifier.pullUp(room: androidx.compose.ui.unit.Dp) = layout { measur
 
 @Composable
 fun HomeScreen(app: HoltApp) {
-    val all = texts()
-    val s = all.home
+    val res = resources()
     val version = app.library.version
     val likes = remember(version) { app.library.likes() }
     val recent = remember(version) { app.library.recent(6) }
@@ -102,10 +102,10 @@ fun HomeScreen(app: HoltApp) {
 
         // Likes. Rows span the full width so a focused (grown) card isn't clipped at the margin.
         Spacer(Modifier.height(51.dp))
-        RowTitle(s.likes, Icons.Outlined.FavoriteBorder)
+        RowTitle(stringResource(R.string.home_likes), Icons.Outlined.FavoriteBorder)
         if (likes.isEmpty()) {
             Text(
-                s.likesEmpty,
+                stringResource(R.string.home_likes_empty),
                 color = C.Muted,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(horizontal = Margin, vertical = 23.dp).height(110.dp - 30.dp),
@@ -126,7 +126,7 @@ fun HomeScreen(app: HoltApp) {
 
         // History
         Spacer(Modifier.height(14.dp))
-        RowTitle(if (watching.isEmpty()) s.history else s.watchingHistory, HoltIcons.History)
+        RowTitle(stringResource(if (watching.isEmpty()) R.string.home_history else R.string.home_watching_history), HoltIcons.History)
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             // Extra room on top (pulled back up by the offset) for the snow piling up above the cards.
@@ -140,21 +140,21 @@ fun HomeScreen(app: HoltApp) {
                 }
             }
             items(recent, key = { it.url + it.time }) { entry ->
-                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, all)}", snow = app.settings.christmas) {
+                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}", snow = app.settings.christmas) {
                     app.browser.open(entry.url)
                 }
             }
             item {
-                HistoryCard(s.allHistory, s.allHistoryNote, HoltIcons.History, snow = app.settings.christmas) { app.nav.showHistory() }
+                HistoryCard(stringResource(R.string.home_all_history), stringResource(R.string.home_all_history_note), HoltIcons.History, snow = app.settings.christmas) { app.nav.showHistory() }
             }
         }
 
         Spacer(Modifier.weight(1f))
         Row(Modifier.padding(horizontal = Margin), horizontalArrangement = Arrangement.spacedBy(33.dp)) {
-            KeyHint(s.keyOk, s.keyOkNote)
-            KeyHint(s.keyArrows, s.keyArrowsNote)
-            KeyHint(s.keyMenu, s.keyMenuNote)
-            KeyHint(s.keyBack, s.keyBackNote)
+            KeyHint(stringResource(R.string.home_key_ok), stringResource(R.string.home_key_ok_note))
+            KeyHint(stringResource(R.string.home_key_arrows), stringResource(R.string.home_key_arrows_note))
+            KeyHint(stringResource(R.string.home_key_menu), stringResource(R.string.home_key_menu_note))
+            KeyHint(stringResource(R.string.home_key_back), stringResource(R.string.home_key_back_note))
         }
     }
     if (app.settings.christmas) Snowfall()
@@ -167,7 +167,6 @@ fun HomeScreen(app: HoltApp) {
 
 @Composable
 private fun Header(app: HoltApp) {
-    val s = texts().home
     Row(Modifier.padding(horizontal = Margin).height(40.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
             Box(
@@ -192,17 +191,17 @@ private fun Header(app: HoltApp) {
         // A newer Holt Web on GitHub (until "Later").
         val update = app.updates.offered
         if (update != null) {
-            PillButton(s.updateTo.with("version" to update.version), onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
+            PillButton(stringResource(R.string.home_update_to, update.version), onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
             Spacer(Modifier.width(14.dp))
         }
         val tabs = app.browser.tabs.count { it.hasPage }
         if (tabs > 0) {
-            PillButton(s.tabs.count(tabs), onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)
+            PillButton(pluralStringResource(R.plurals.home_tabs, tabs, tabs), onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)
             Spacer(Modifier.width(14.dp))
         }
-        PillButton(s.history, onClick = { app.nav.showHistory() }, icon = HoltIcons.History, large = true)
+        PillButton(stringResource(R.string.home_history), onClick = { app.nav.showHistory() }, icon = HoltIcons.History, large = true)
         Spacer(Modifier.width(14.dp))
-        IconCircle(Icons.Outlined.Settings, s.settings, onClick = { app.nav.showSettings() }, size = 40.dp)
+        IconCircle(Icons.Outlined.Settings, stringResource(R.string.home_settings), onClick = { app.nav.showSettings() }, size = 40.dp)
         Spacer(Modifier.width(36.dp))
         Clock()
     }
@@ -220,7 +219,7 @@ private fun RowTitle(text: String, icon: ImageVector) {
 /** Liked site: a screenshot of the page (once we have one) with the title over a dark gradient. */
 @Composable
 private fun LikeCard(entry: PageEntry, thumbnail: ImageBitmap?, aspect: Float, modifier: Modifier, onClick: () -> Unit) {
-    val all = texts()
+    val res = resources()
     FocusBox(
         onClick = onClick,
         // Shaped like the page, so its screenshot fits whole.
@@ -258,7 +257,7 @@ private fun LikeCard(entry: PageEntry, thumbnail: ImageBitmap?, aspect: Float, m
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, all)}",
+                "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}",
                 color = Color(0xFFEFF1F6).copy(alpha = 0.6f),
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -295,7 +294,6 @@ private fun HistoryCard(title: String, sub: String, icon: ImageVector? = null, s
 /** An unfinished video: its page, how far it got and how much is left, with a progress bar. */
 @Composable
 private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
-    val s = texts().home
     FocusBox(
         onClick = onClick,
         modifier = Modifier.snowCap(snow).size(width = 237.dp, height = 81.dp),
@@ -317,7 +315,7 @@ private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 val left = ((entry.duration - entry.position) / 60).toInt().coerceAtLeast(1)
                 Text(
-                    s.minutesLeft.with("time" to clockText(entry.position), "n" to left),
+                    stringResource(R.string.home_minutes_left, clockText(entry.position), left),
                     color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -348,7 +346,6 @@ private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun SearchBar(app: HoltApp, modifier: Modifier) {
-    val all = texts()
     FillBox(
         onClick = { app.nav.searchFromHome() },
         modifier = modifier.fillMaxWidth().height(48.dp),
@@ -363,9 +360,9 @@ private fun SearchBar(app: HoltApp, modifier: Modifier) {
             val incognito = app.browser.incognito
             Icon(if (incognito) HoltIcons.Incognito else Icons.Filled.Search, null, tint = C.content(focused), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(13.dp))
-            val search = all.home.searchHint.with("engine" to (app.settings.engineName ?: all.search.customName))
+            val search = stringResource(R.string.home_search_hint, app.settings.engineName ?: stringResource(R.string.search_custom_name))
             Text(
-                if (incognito) all.home.incognitoSearch.with("search" to search) else search,
+                if (incognito) stringResource(R.string.home_incognito_search, search) else search,
                 color = C.content(focused),
                 fontSize = 16.sp,
                 maxLines = 1,

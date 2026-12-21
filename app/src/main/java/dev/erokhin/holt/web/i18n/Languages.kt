@@ -1,52 +1,33 @@
 package dev.erokhin.holt.web.i18n
 
 import android.content.Context
-import android.content.res.AssetManager
-import android.util.Log
+import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Locale
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The app's languages: one JSON file each in assets/i18n (`en.json`, `de.json`, …), so adding a
- * language is adding a file. The chosen one is read into [Texts] and kept in [texts] (Compose
- * state: switching redraws everything, no restart). A text missing from a language comes from
- * English. None chosen follows the TV's language when there's a file for it, otherwise English.
+ * The app's languages: standard Android resources (res/values = English, values-de, values-pl),
+ * one of them chosen in the app rather than by the TV. [resources] are the chosen language's
+ * (Compose state: switching redraws everything, no restart); the UI gets them through
+ * `HoltUi`'s localized `LocalContext`, so `stringResource()` just works. None chosen follows the
+ * TV's language when the app has it, otherwise English.
  */
 class Languages(
-    private val assets: AssetManager,
+    private val context: Context,
     /** The saved choice: a language code, or "" to follow the TV. */
     private val saved: () -> String,
     private val save: (String) -> Unit,
     private val system: () -> Locale = { Locale.getDefault() },
 ) {
-    constructor(context: Context, saved: () -> String, save: (String) -> Unit) :
-        this(context.assets, saved, save)
-
     data class Language(val code: String, val name: String)
 
-    /** The files read so far (declared first: [texts] reads English right away). */
-    private val files = HashMap<String, JsonObject>()
-
-    /** Every language there's a file for; English first, then by name. */
-    val available: List<Language> by lazy {
-        runCatching { assets.list(DIR)?.toList() }.getOrNull().orEmpty()
-            .filter { it.endsWith(".json") }
-            .map { it.removeSuffix(".json") }
-            .mapNotNull { code -> raw(code)?.let { Language(code, nameOf(it) ?: code) } }
-            .sortedWith(compareBy<Language> { it.code != ENGLISH }.thenBy { it.name.lowercase() })
-    }
-
-    /** The texts on screen ([start] reads them; en.json is always there). */
-    var texts: Texts by mutableStateOf(requireNotNull(load(ENGLISH)) { "assets/i18n/en.json is missing or broken" })
-        private set
+    /** Every language the app has; English first, then by name. Each one's name is in itself. */
+    val available: List<Language> = CODES
+        .map { code -> Language(code, nameOf(code)) }
+        .sortedWith(compareBy<Language> { it.code != ENGLISH }.thenBy { it.name.lowercase() })
 
     /** The language on screen. */
     var code by mutableStateOf(ENGLISH)
@@ -54,6 +35,10 @@ class Languages(
 
     /** The user's pick: a code, or "" when following the TV. */
     var chosen by mutableStateOf(saved())
+        private set
+
+    /** The app's resources in the language on screen, for code outside Compose (toasts, controllers). */
+    var resources: Resources by mutableStateOf(localized(context, Locale.ENGLISH).resources)
         private set
 
     /** Called after the language changes (the web engine's languages for sites). */
@@ -84,53 +69,34 @@ class Languages(
     }
 
     private fun systemCode(): String {
-        val codes = available.map { it.code }
         val sys = system()
-        return listOf(sys.toLanguageTag(), sys.language).firstOrNull { it in codes } ?: ENGLISH
+        return listOf(sys.toLanguageTag(), sys.language).firstOrNull { it in CODES } ?: ENGLISH
     }
 
     private fun apply(lang: String) {
-        val loaded = load(lang)
-        code = if (loaded != null) lang else ENGLISH
-        texts = loaded ?: texts
-        Plural.pluralLocale = locale
+        code = lang
+        resources = localized(context, locale).resources
         onChange(locale)
     }
 
-    /** [lang]'s texts over English, so whatever it lacks is English. */
-    fun load(lang: String): Texts? = runCatching {
-        val english = raw(ENGLISH) ?: return null
-        val own = if (lang == ENGLISH) english else raw(lang) ?: return null
-        JSON.decodeFromJsonElement(Texts.serializer(), merge(english, own))
-    }.onFailure { Log.w(TAG, "can't read $lang", it) }.getOrNull()
-
-    private fun raw(lang: String): JsonObject? = files[lang] ?: runCatching {
-        assets.open("$DIR/$lang.json").bufferedReader().use { JSON.parseToJsonElement(it.readText()).jsonObject }
-    }.getOrNull()?.also { files[lang] = it }
-
     companion object {
-        const val DIR = "i18n"
         const val ENGLISH = "en"
-        private const val TAG = "HoltLanguages"
 
-        private val JSON = Json { ignoreUnknownKeys = true }
+        /** The languages there are res/values folders for (values = English); a test checks they match. */
+        val CODES = listOf(ENGLISH, "de", "pl")
+
+        /** [base] with its texts (and plural rules, dates) in [locale]; the rest of [config] stays. */
+        fun localized(base: Context, locale: Locale, config: Configuration = base.resources.configuration): Context =
+            base.createConfigurationContext(Configuration(config).apply { setLocale(locale) })
+
+        /** "Deutsch", "Polski": the language's name in itself. */
+        fun nameOf(code: String): String {
+            val locale = Locale.forLanguageTag(code)
+            return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+        }
 
         /** What sites are told (Accept-Language): the language, its plain form, then English. */
         fun webLocales(locale: Locale): Array<String> =
             listOf(locale.toLanguageTag(), locale.language, "en-US", "en").distinct().toTypedArray()
-
-        /** [over] on top of [base], object by object: a key [over] lacks keeps [base]'s value. */
-        fun merge(base: JsonObject, over: JsonObject): JsonObject = JsonObject(
-            base + over.mapValues { (key, value) ->
-                val under = base[key]
-                if (value is JsonObject && under is JsonObject && !isPlural(value)) merge(under, value) else value
-            },
-        )
-
-        private fun isPlural(e: JsonElement) = e is JsonObject && "other" in e
-
-        /** `_meta.name`: the language's own name ("Deutsch"). */
-        private fun nameOf(file: JsonObject): String? =
-            (file["_meta"] as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull
     }
 }

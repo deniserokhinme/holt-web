@@ -1,4 +1,599 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app's texts in English, the default for every language without its own values-xx folder.
+  Names follow the screen and the thing: settings_cursor_size. Arguments are positional
+  (%1$s, %2$s) so a translation can reorder them; counts are <plurals>. Strings with double
+  spaces are in quotes so they're kept.
+-->
 <resources>
-    <string name="app_name">Holt Web</string>
+    <string name="app_name" translatable="false">Holt Web</string>
+
+    <!-- common -->
+    <string name="common_back">Back</string>
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_back_closes">Back closes</string>
+
+    <!-- time -->
+    <string name="time_yesterday">yesterday</string>
+
+    <!-- search -->
+    <string name="search_custom_name">your search engine</string>
+    <string name="search_note_private">private</string>
+    <string name="search_note_lite">fastest, text only</string>
+    <string name="search_note_startpage">Google results, private</string>
+    <string name="search_note_kagi">needs an account</string>
+
+    <!-- home -->
+    <string name="home_likes">Likes</string>
+    <string name="home_likes_empty">Like sites with ♥ in the top bar or the menu — they show up here.</string>
+    <string name="home_history">History</string>
+    <string name="home_watching_history">Continue watching · History</string>
+    <string name="home_all_history">All history</string>
+    <string name="home_all_history_note">search by day and site</string>
+    <string name="home_key_ok">Ok</string>
+    <string name="home_key_ok_note">open</string>
+    <string name="home_key_arrows">Arrows</string>
+    <string name="home_key_arrows_note">move</string>
+    <string name="home_key_menu">Menu</string>
+    <string name="home_key_menu_note">browser menu</string>
+    <string name="home_key_back">Back</string>
+    <string name="home_key_back_note">return to the site</string>
+    <string name="home_update_to">Update to %1$s</string>
+    <plurals name="home_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
+    </plurals>
+    <string name="home_settings">Settings</string>
+    <string name="home_minutes_left">%1$s · %2$s min left</string>
+    <string name="home_search_hint">Search %1$s or type an address</string>
+    <string name="home_incognito_search">Incognito · %1$s</string>
+
+    <!-- bar -->
+    <string name="bar_back">Back</string>
+    <string name="bar_forward">Forward</string>
+    <string name="bar_reload">Reload</string>
+    <string name="bar_home">Home</string>
+    <string name="bar_site_settings">Site settings</string>
+    <string name="bar_incognito_tab">Incognito tab</string>
+    <string name="bar_history">History</string>
+    <string name="bar_like">Like</string>
+    <string name="bar_unlike">Remove from likes</string>
+    <string name="bar_menu">Menu</string>
+    <string name="bar_tabs">Tabs</string>
+
+    <!-- address -->
+    <string name="address_paste_clipboard">Paste from clipboard</string>
+    <string name="address_search_for">Search %1$s for “%2$s”</string>
+    <string name="address_go_to_site">Go to site</string>
+    <string name="address_hint">▼ to pick a suggestion · Back closes</string>
+
+    <!-- menu -->
+    <string name="menu_liked">Liked</string>
+    <string name="menu_zoom_out">Zoom −</string>
+    <string name="menu_zoom_in">Zoom +</string>
+    <string name="menu_video_controls">Video controls</string>
+    <string name="menu_video_controls_off">Turn off video controls</string>
+    <string name="menu_request_desktop">Request desktop site</string>
+    <string name="menu_request_mobile">Request mobile site</string>
+    <string name="menu_desktop_site">Desktop site</string>
+    <string name="menu_mobile_site">Mobile site</string>
+    <string name="menu_tabs">Tabs (%1$s)</string>
+    <string name="menu_new_tab">New tab</string>
+    <string name="menu_new_incognito_tab">New incognito tab</string>
+    <string name="menu_edit_address">Edit address</string>
+    <string name="menu_site_info">Site info &amp; cookies</string>
+    <string name="menu_likes">Likes</string>
+    <string name="menu_addons">Add-ons</string>
+    <string name="menu_get_addons">Get add-ons (addons.mozilla.org)</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_closes">Back or ▶ closes the menu</string>
+
+    <!-- context menu -->
+    <string name="context_menu_image">Image</string>
+    <string name="context_menu_video">Video</string>
+    <string name="context_menu_text_field">Text field</string>
+    <string name="context_menu_video_controls">Video controls</string>
+    <string name="context_menu_play_elsewhere">Play in another app</string>
+    <string name="context_menu_paste">Paste</string>
+    <string name="context_menu_copy_text">Copy text</string>
+    <string name="context_menu_search_for">Search for it</string>
+    <string name="context_menu_open_link">Open link</string>
+    <string name="context_menu_open_in_new_tab">Open in new tab</string>
+    <string name="context_menu_copy_link">Copy link</string>
+    <string name="context_menu_link_copied">Link copied</string>
+    <string name="context_menu_copy_link_text">Copy link text</string>
+    <string name="context_menu_like_link">Add link to likes</string>
+    <string name="context_menu_open_on_phone">Open on phone (QR)</string>
+    <string name="context_menu_open_image">Open image</string>
+    <string name="context_menu_copy_image_address">Copy image address</string>
+    <string name="context_menu_image_address_copied">Image address copied</string>
+    <string name="context_menu_use_as_background">Use as home background</string>
+    <string name="context_menu_copy_video_address">Copy video address</string>
+    <string name="context_menu_video_address_copied">Video address copied</string>
+    <string name="context_menu_copy_page_address">Copy page address</string>
+    <string name="context_menu_address_copied">Address copied</string>
+
+    <!-- cursor -->
+    <string name="cursor_selecting">Selecting text · move the cursor to extend · OK when done · Back cancels</string>
+    <string name="cursor_scroll_mode">Scroll mode · arrows scroll · OK returns to the cursor</string>
+    <string name="cursor_video_page">"Video controls  ·  OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ or Back: the cursor"</string>
+    <string name="cursor_video_full">"OK play / pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ cursor, for the player’s settings  ·  Back exits full screen"</string>
+    <string name="cursor_video_cursor">Cursor · leave it for a few seconds and OK, ◀ ▶ control the video again</string>
+    <string name="cursor_edge_left">Press ◀ again %1$s</string>
+    <string name="cursor_edge_right">Press ▶ again %1$s</string>
+    <string name="cursor_continue_from">"Continue from %1$s?  ·  OK: yes  ·  Back: no"</string>
+    <string name="cursor_edge_menu">for the menu</string>
+    <string name="cursor_edge_quick_history">for history &amp; likes</string>
+    <string name="cursor_edge_back">to go back</string>
+    <string name="cursor_edge_forward">to go forward</string>
+    <string name="cursor_edge_tabs">for the tabs</string>
+    <string name="cursor_edge_top_bar">for the top bar</string>
+    <string name="cursor_edge_home">for the home screen</string>
+    <string name="cursor_edge_other">· %1$s</string>
+
+    <!-- tabs -->
+    <string name="tabs_title">Tabs</string>
+    <string name="tabs_open">%1$s open</string>
+    <string name="tabs_hint">OK opens · ▼ then OK on × closes · Back returns</string>
+    <string name="tabs_close">Close tab</string>
+    <string name="tabs_new_tab">New tab</string>
+    <string name="tabs_new_incognito">New incognito tab</string>
+    <string name="tabs_incognito">Incognito</string>
+    <string name="tabs_current">Current</string>
+    <string name="tabs_incognito_toast">Incognito tab: no history, cookies gone when it closes</string>
+    <string name="tabs_opened_incognito">Opened in an incognito tab</string>
+    <string name="tabs_opened_new">Opened in a new tab</string>
+
+    <!-- quick history -->
+    <string name="quick_history">History</string>
+    <string name="quick_likes">Likes</string>
+    <string name="quick_no_likes">No likes yet</string>
+    <string name="quick_empty">History is empty</string>
+    <string name="quick_open_now">open now</string>
+    <string name="quick_all_likes">All likes</string>
+    <string name="quick_all_history">All history</string>
+    <string name="quick_closes">Back or ◀ closes the panel</string>
+
+    <!-- site panel -->
+    <string name="site_no_page">No page</string>
+    <string name="site_secure">Connection is secure</string>
+    <string name="site_not_secure">Connection is not secure</string>
+    <string name="site_clear_cookies">Clear cookies and site data</string>
+    <string name="site_confirm_clear">Press again: sign out of %1$s</string>
+    <string name="site_copy_address">Copy address</string>
+
+    <!-- page -->
+    <string name="page_nothing_selected">Nothing selected</string>
+    <string name="page_copied">Copied</string>
+    <string name="page_clipboard_empty">Clipboard is empty — copy something</string>
+    <string name="page_clipboard_empty_short">Clipboard is empty</string>
+    <string name="page_pick_field">Pick a text field first</string>
+    <string name="page_zoom">Zoom %1$s%%</string>
+    <string name="page_no_zoom">This page can\'t be zoomed</string>
+
+    <!-- player -->
+    <string name="player_play_elsewhere">Play video in another app</string>
+    <string name="player_open_in_app">Open in an app</string>
+    <string name="player_open_in">Open in %1$s</string>
+    <string name="player_no_video">No video another app can play on this page</string>
+    <string name="player_no_app">No app opens this page</string>
+    <string name="player_no_player">No video player app — install one, e.g. VLC, from Google Play</string>
+    <string name="player_open_with">Open with</string>
+
+    <!-- video -->
+    <string name="video_no_video">No video on screen to control</string>
+    <string name="video_cant_control">This player can\'t be controlled with the buttons · use the cursor</string>
+
+    <!-- browser -->
+    <string name="browser_crashed">%1$s crashed, so Holt Web returned home.</string>
+    <string name="browser_the_page">The page</string>
+    <string name="browser_back_closes">Back closes</string>
+
+    <!-- stall -->
+    <string name="stall_title">%1$s isn\'t responding</string>
+    <string name="stall_this_page">This page</string>
+    <string name="stall_text">Wait a little longer, load the page again, or close it and go to the home screen.</string>
+    <string name="stall_wait">Wait</string>
+    <string name="stall_refresh">Refresh</string>
+    <string name="stall_go_home">Go home</string>
+
+    <!-- open link -->
+    <string name="open_link_title">Open link</string>
+    <string name="open_link_normal">Normal tab</string>
+    <string name="open_link_incognito">Incognito</string>
+    <string name="open_link_dont_ask">Don\'t ask again</string>
+    <string name="open_link_dont_ask_note">change it in Settings → Sites &amp; data</string>
+    <string name="open_link_hint">"Incognito: no history, cookies gone when it closes  ·  Back: don't open it"</string>
+
+    <!-- qr -->
+    <string name="qr_title">Scan to open on your phone</string>
+
+    <!-- history -->
+    <string name="history_title">History</string>
+    <string name="history_likes_title">Likes</string>
+    <string name="history_search">Search history</string>
+    <string name="history_all_time">All time</string>
+    <string name="history_likes_only">Likes only</string>
+    <string name="history_span_today">Today</string>
+    <string name="history_span_week">Last 7 days</string>
+    <string name="history_span_month">Last 30 days</string>
+    <string name="history_span_all">All history</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_day_format">EEEE, d MMMM</string>
+    <string name="history_nothing_found">Nothing found</string>
+    <string name="history_nothing_yet">Nothing here yet</string>
+    <string name="history_clear_cookies">Clear cookies…</string>
+    <string name="history_confirm_cookies">Press again: sign out of all sites</string>
+    <string name="history_clear_site_cookies">Clear cookies for this site</string>
+    <string name="history_remove_visit">Remove from history</string>
+    <string name="history_cookies_cleared">Cookies cleared for %1$s</string>
+    <string name="history_all_cookies_cleared">All cookies cleared</string>
+    <string name="history_like_added">Added to likes</string>
+    <string name="history_like_removed">Removed from likes</string>
+    <string name="history_clear_button">Clear history…</string>
+    <string name="history_clear_title">Clear history</string>
+    <string name="history_clear_subtitle">How far back? Likes stay.</string>
+    <plurals name="history_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="history_nothing">nothing</string>
+    <string name="history_nothing_to_delete">Nothing to delete</string>
+    <string name="history_delete">Delete %1$s</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="history_deleted_span">%1$s deleted from history (%2$s)</string>
+    <string name="history_auto_clear">Clear automatically</string>
+    <string name="history_auto_never">Never</string>
+    <string name="history_auto_on_close">When Holt Web closes</string>
+    <string name="history_auto_day">Older than a day</string>
+    <string name="history_auto_week">Older than 7 days</string>
+    <string name="history_auto_month">Older than 30 days</string>
+    <string name="history_keep_it">keep it</string>
+    <string name="history_auto_kept">History is kept until you clear it</string>
+    <string name="history_auto_on_close_toast">History will be deleted when Holt Web closes</string>
+    <string name="history_auto_deleted">%1$s deleted (%2$s); from now on this happens by itself</string>
+    <string name="history_auto_later">%1$s: history will be deleted by itself</string>
+
+    <!-- image picker -->
+    <string name="picker_title">Choose a home background</string>
+    <string name="picker_needs_access">Holt Web needs access to photos on this TV.</string>
+    <string name="picker_allow">Allow access</string>
+    <string name="picker_none">No photos found on this TV. Plug in a USB stick with pictures.</string>
+
+    <!-- add-ons -->
+    <string name="addons_ad_block_installed">uBlock Origin installed</string>
+    <string name="addons_ad_block_failed">Couldn\'t install uBlock Origin: %1$s</string>
+    <string name="addons_unknown_error">unknown error</string>
+    <string name="addons_installing_toast">Installing add-on…</string>
+    <string name="addons_installed_name">Installed %1$s</string>
+    <string name="addons_install_failed">Couldn\'t install add-on: %1$s</string>
+    <string name="addons_an_addon">add-on</string>
+    <string name="addons_this_addon">This add-on</string>
+    <string name="addons_removed">Removed %1$s</string>
+    <string name="addons_checked_updates">Checked for updates</string>
+    <string name="addons_no_panel">%1$s has no panel</string>
+    <string name="addons_error_network">network failure</string>
+    <string name="addons_error_hash">download corrupted</string>
+    <string name="addons_error_corrupt">corrupt file</string>
+    <string name="addons_error_unsigned">add-on is not signed</string>
+    <string name="addons_error_cancelled">install was cancelled</string>
+    <string name="addons_error_incompatible">not compatible with this version</string>
+    <string name="addons_error_blocked">blocked by Mozilla</string>
+    <string name="addons_error_code">error code %1$s</string>
+
+    <!-- updates -->
+    <string name="updates_check">Check for updates</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_is_out">Holt Web %1$s is out</string>
+    <string name="updates_up_to_date">You have the latest version.</string>
+    <string name="updates_latest">You have the latest version (%1$s)</string>
+    <string name="updates_auto">Check for new versions automatically</string>
+    <string name="updates_auto_note">once a day, asks GitHub for the latest release</string>
+    <string name="updates_you_have">You have %1$s</string>
+    <string name="updates_data_stays">Your history, likes and settings stay.</string>
+    <string name="updates_downloading">Downloading… %1$s%%</string>
+    <string name="updates_installing">Installing… Holt Web will restart.</string>
+    <string name="updates_later">Later</string>
+    <string name="updates_update">Update</string>
+    <string name="updates_try_again">Try again</string>
+    <string name="updates_no_connection">Couldn\'t reach GitHub. Check the connection and try again.</string>
+    <string name="updates_download_failed">The download failed.</string>
+    <string name="updates_damaged">The download is damaged. Try again.</string>
+    <string name="updates_install_not_started">Couldn\'t start the installation.</string>
+    <string name="updates_cancelled">Update cancelled</string>
+    <string name="updates_install_failed">Android couldn\'t install the update.</string>
+    <string name="updates_install_failed_why">Android couldn\'t install the update: %1$s</string>
+
+    <!-- Holt Drop -->
+    <string name="holt_drop_subtitle">A separate app that lets phones and computers send to this TV. Links open in Holt Web.</string>
+    <string name="holt_drop_quick_share" translatable="false">Quick Share</string>
+    <string name="holt_drop_quick_share_note">from any Android phone: Share → Quick Share → the TV. Nothing to install on the phone.</string>
+    <string name="holt_drop_local_send" translatable="false">LocalSend</string>
+    <string name="holt_drop_local_send_note">from an iPhone, a Mac, Windows or Linux, with the free LocalSend app on that device.</string>
+    <string name="holt_drop_with_web">With Holt Web: a link opens here, text lands on the TV\'s clipboard, a photo opens in a tab (hold OK to make it the home background).</string>
+    <string name="holt_drop_install">Install</string>
+    <string name="holt_drop_update">Update to %1$s</string>
+    <string name="holt_drop_open">Open</string>
+    <string name="holt_drop_checking">Looking for it on GitHub…</string>
+    <string name="holt_drop_downloading">Downloading… %1$s%%</string>
+    <string name="holt_drop_installing">Installing…</string>
+    <string name="holt_drop_confirm">Android asks to confirm the install. The first time it may ask to allow installs from Holt Web.</string>
+    <string name="holt_drop_done">Holt Drop is installed</string>
+    <string name="holt_drop_no_release">No Holt Drop release found on GitHub.</string>
+    <string name="holt_drop_github">Holt Drop on GitHub</string>
+
+    <!-- controllers -->
+    <string name="controllers_remote">Remote</string>
+    <string name="controllers_remote_note">quick presses are small steps, hold to speed up</string>
+    <string name="controllers_phone">Phone app</string>
+    <string name="controllers_phone_note">quick taps and swipes speed up the cursor</string>
+    <string name="controllers_new_title">New remote control</string>
+    <string name="controllers_new_text">“%1$s” just moved the cursor. What is it? The cursor moves a bit differently for each.</string>
+    <string name="controllers_looks_like">looks like it</string>
+    <string name="controllers_new_hint">"Back: ask next time  ·  Change it any time in Settings → Remote buttons"</string>
+    <string name="controllers_list_title">Remotes and phones</string>
+    <string name="controllers_list_subtitle">A new one is asked about on its first press. A phone app’s quick taps and swipes speed the cursor up; on a remote, holding does.</string>
+    <string name="controllers_none">None yet.</string>
+    <string name="controllers_forget">Forget</string>
+
+    <!-- remote keys -->
+    <string name="keys_hold">Hold %1$s</string>
+    <string name="keys_back">Back</string>
+    <string name="keys_menu">Menu</string>
+    <string name="keys_info">Info</string>
+    <string name="keys_guide">Guide</string>
+    <string name="keys_play_pause">Play/Pause</string>
+    <string name="keys_play">Play</string>
+    <string name="keys_pause">Pause</string>
+    <string name="keys_fast_forward">Fast forward</string>
+    <string name="keys_rewind">Rewind</string>
+    <string name="keys_next">Next</string>
+    <string name="keys_previous">Previous</string>
+    <string name="keys_stop">Stop</string>
+    <string name="keys_channel_up">Channel +</string>
+    <string name="keys_channel_down">Channel −</string>
+    <string name="keys_page_up">Page up</string>
+    <string name="keys_page_down">Page down</string>
+    <string name="keys_red">Red</string>
+    <string name="keys_green">Green</string>
+    <string name="keys_yellow">Yellow</string>
+    <string name="keys_blue">Blue</string>
+    <string name="keys_settings">Settings</string>
+    <string name="keys_input">Input</string>
+    <string name="keys_search">Search</string>
+    <string name="keys_bookmark">Bookmark</string>
+    <string name="keys_subtitles">Subtitles</string>
+    <string name="keys_audio">Audio</string>
+
+    <!-- remote -->
+    <string name="remote_reserved">%1$s is needed by the browser itself — try another button (or hold it)</string>
+    <string name="remote_reset_done">Buttons reset to defaults</string>
+
+    <!-- remote actions -->
+    <string name="remote_actions_menu_label">Open the menu</string>
+    <string name="remote_actions_menu_note">browser menu with all actions</string>
+    <string name="remote_actions_top_bar_label">Go to the top bar</string>
+    <string name="remote_actions_top_bar_note">address, tabs and buttons</string>
+    <string name="remote_actions_address_label">Edit the address</string>
+    <string name="remote_actions_address_note">type a site or a search</string>
+    <string name="remote_actions_reload_label">Reload the page</string>
+    <string name="remote_actions_like_label">Like / unlike the page</string>
+    <string name="remote_actions_quick_history_label">History panel</string>
+    <string name="remote_actions_quick_history_note">the panel on the right</string>
+    <string name="remote_actions_history_label">History screen</string>
+    <string name="remote_actions_tabs_label">Tabs</string>
+    <string name="remote_actions_tabs_note">all open tabs</string>
+    <string name="remote_actions_new_tab_label">New tab</string>
+    <string name="remote_actions_home_label">Home screen</string>
+    <string name="remote_actions_back_label">Back</string>
+    <string name="remote_actions_forward_label">Forward</string>
+    <string name="remote_actions_scroll_mode_label">Cursor / scroll mode</string>
+    <string name="remote_actions_scroll_mode_note">arrows scroll the page</string>
+    <string name="remote_actions_video_controls_label">Cursor / video controls</string>
+    <string name="remote_actions_video_controls_note">OK, ◀ ▶ play, pause and seek the video, even not full screen</string>
+    <string name="remote_actions_page_down_label">Page down</string>
+    <string name="remote_actions_page_up_label">Page up</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sections_search">Search</string>
+    <string name="settings_sections_appearance">Appearance</string>
+    <string name="settings_sections_language">Language</string>
+    <string name="settings_sections_cursor">Cursor</string>
+    <string name="settings_sections_remote">Remote buttons</string>
+    <string name="settings_sections_addons">Add-ons</string>
+    <string name="settings_sections_sites">Sites &amp; data</string>
+    <string name="settings_sections_holt_drop" translatable="false">Holt Drop</string>
+    <string name="settings_sections_about">About</string>
+
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_subtitle">The language of Holt Web. Sites are asked for it too.</string>
+    <string name="settings_language_system">TV language</string>
+
+    <string name="settings_search_title">Search engine</string>
+    <string name="settings_search_subtitle">Used by the search box on the home screen.</string>
+    <string name="settings_search_custom">Custom search engine</string>
+    <string name="settings_search_custom_note" formatted="false">%s is replaced with your query</string>
+    <string name="settings_search_in_use">In use</string>
+    <string name="settings_search_use">Use</string>
+
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_appearance_subtitle">The Holt theme or one of the Catppuccin flavors, accent color and the interface font.</string>
+    <string name="settings_appearance_theme">Theme</string>
+    <string name="settings_appearance_light">light</string>
+    <string name="settings_appearance_dark">dark</string>
+    <string name="settings_appearance_font">Font</string>
+    <string name="settings_appearance_font_system">System</string>
+    <string name="settings_appearance_background">Home background</string>
+    <string name="settings_appearance_wallpaper_none">None</string>
+    <string name="settings_appearance_wallpaper_aurora">Aurora</string>
+    <string name="settings_appearance_wallpaper_sunset">Sunset</string>
+    <string name="settings_appearance_wallpaper_ocean">Ocean</string>
+    <string name="settings_appearance_wallpaper_bing">Bing photo of the day</string>
+    <string name="settings_appearance_wallpaper_url">Image from a link</string>
+    <string name="settings_appearance_wallpaper_gallery">From this TV</string>
+    <string name="settings_appearance_christmas">Christmas vibe</string>
+    <string name="settings_appearance_christmas_note">Snow on the home screen that settles on the cards (they shake it off when you pick them), and a hat on the logo.</string>
+    <string name="settings_appearance_accent">Accent color</string>
+    <string name="settings_appearance_background_set">Home background set</string>
+    <string name="settings_appearance_background_updated">Home background updated</string>
+    <string name="settings_appearance_picture_failed">Couldn\'t use that picture</string>
+    <string name="settings_appearance_picture_unreadable">Couldn\'t read that picture</string>
+
+    <string name="settings_cursor_title">Cursor</string>
+    <string name="settings_cursor_subtitle">How fast the cursor speeds up while you hold an arrow (a short press always moves it 8 pixels), and how big it is.</string>
+    <string name="settings_cursor_speed">Speed</string>
+    <string name="settings_cursor_slow">Slow</string>
+    <string name="settings_cursor_fast">Fast</string>
+    <string name="settings_cursor_size">Size</string>
+    <string name="settings_cursor_small">Small</string>
+    <string name="settings_cursor_large">Large</string>
+    <string name="settings_cursor_keys_title">Remote buttons on a website</string>
+    <string name="settings_cursor_keys1">OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
+    <string name="settings_cursor_keys2">CH + / CH − — scroll a page up / down · Menu — browser menu</string>
+    <string name="settings_cursor_keys3">Cursor at the bottom edge scrolls the page · ▲ at the top goes to the top bar</string>
+    <string name="settings_cursor_nothing">nothing</string>
+    <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
+
+    <string name="settings_slider_focused">◀ ▶ to adjust · ▲ ▼ to leave</string>
+    <string name="settings_slider_idle">Select to adjust</string>
+
+    <string name="settings_remote_title">Remote buttons</string>
+    <string name="settings_remote_subtitle">Choose which button does what. “Hold” means pressing it for half a second.</string>
+    <string name="settings_remote_note">Arrows and OK are for the cursor; a short Back is always Back. Some buttons (Home, the assistant, app buttons) are kept by the TV and never reach the browser.</string>
+    <string name="settings_remote_not_assigned">not assigned</string>
+    <string name="settings_remote_assign">Assign</string>
+    <string name="settings_remote_reset">Reset to defaults</string>
+    <string name="settings_remote_edges_title">Screen edges</string>
+    <string name="settings_remote_edges_subtitle">With the cursor already at the edge of the screen, pressing ◀ or ▶ once more does this.</string>
+    <string name="settings_remote_left_edge">◀ at the left edge</string>
+    <string name="settings_remote_right_edge">▶ at the right edge</string>
+    <string name="settings_remote_nothing">Nothing</string>
+    <string name="settings_remote_press_for">Press a button for</string>
+    <string name="settings_remote_press_note">Short press, or hold it for half a second to use the button’s “hold”. A short Back cancels; holding Back can be assigned.</string>
+
+    <string name="settings_addons_title">Add-ons</string>
+    <string name="settings_addons_subtitle">Firefox add-ons from addons.mozilla.org. Open the store, pick an add-on and click “Add to Firefox”. Pinned add-ons appear in the top bar; click one to open its panel.</string>
+    <string name="settings_addons_open_store">Open addons.mozilla.org</string>
+    <string name="settings_addons_open_store_note">Find an add-on and click “Add to Firefox”</string>
+    <string name="settings_addons_refresh">Refresh list</string>
+    <string name="settings_addons_by_name">Install by name</string>
+    <string name="settings_addons_by_name_hint">e.g. sponsorblock or darkreader</string>
+    <string name="settings_addons_by_name_note">The last part of the add-on\'s address: addons.mozilla.org/…/addon/NAME</string>
+    <string name="settings_addons_install">Install</string>
+    <string name="settings_addons_installed">Installed (%1$s)</string>
+    <string name="settings_addons_none">No add-ons yet.</string>
+    <string name="settings_addons_in_bar">In top bar</string>
+    <string name="settings_addons_show_in_bar">Show in top bar</string>
+    <string name="settings_addons_settings">Settings</string>
+    <string name="settings_addons_turn_on">Turn on</string>
+    <string name="settings_addons_turn_off">Turn off</string>
+    <string name="settings_addons_update">Update</string>
+    <string name="settings_addons_remove">Remove</string>
+    <string name="settings_addons_confirm_remove">Press again to remove</string>
+
+    <string name="settings_sites_title">Sites &amp; data</string>
+    <string name="settings_sites_subtitle">The desktop version of sites usually works better on a big screen.</string>
+    <string name="settings_sites_desktop">Desktop sites</string>
+    <string name="settings_sites_recommended">recommended</string>
+    <string name="settings_sites_mobile">Mobile sites</string>
+    <string name="settings_sites_on_start">When Holt Web starts</string>
+    <string name="settings_sites_start_home">Home screen</string>
+    <string name="settings_sites_start_last">Last session</string>
+    <string name="settings_sites_start_last_note">open tabs and their history</string>
+    <string name="settings_sites_outside_links">Links from other apps (Holt Drop)</string>
+    <string name="settings_sites_link_normal">Normal tab</string>
+    <string name="settings_sites_link_incognito">Incognito tab</string>
+    <string name="settings_sites_link_ask">Ask every time</string>
+    <string name="settings_sites_history">History</string>
+    <string name="settings_sites_save_history">Save history</string>
+    <string name="settings_sites_save_history_note">pages show up in History</string>
+    <string name="settings_sites_no_history">Don\'t save history</string>
+    <string name="settings_sites_deletes_saved">also deletes what\'s saved</string>
+    <string name="settings_sites_history_off_toast">History cleared and no longer saved</string>
+
+    <string name="settings_watching_title">Continue watching</string>
+    <string name="settings_watching_on">Remember where videos stopped</string>
+    <string name="settings_watching_on_note">go on from there next time</string>
+    <string name="settings_watching_off">Don\'t remember</string>
+    <string name="settings_watching_off_note">also forgets what\'s saved</string>
+    <string name="settings_watching_off_toast">Video positions forgotten and no longer saved</string>
+    <string name="settings_watching_forget">Forget where videos stopped</string>
+    <plurals name="settings_watching_forgot">
+        <item quantity="one">Forgot %1$d video</item>
+        <item quantity="other">Forgot %1$d videos</item>
+    </plurals>
+    <string name="settings_watching_nothing">Nothing to forget</string>
+
+    <string name="settings_about_source">Source code on GitHub</string>
+    <string name="settings_about_intro">Show the intro</string>
+    <string name="settings_about_engine">A TV browser built on Firefox\'s engine (GeckoView %1$s).</string>
+    <string name="settings_about_local">History and likes are stored only on this TV.</string>
+    <string name="settings_about_licenses">Open-source licenses</string>
+    <string name="settings_about_licenses_note">Holt Web itself and what it\'s built with. Open a card to read its license.</string>
+    <string name="settings_about_source_code">Source code: %1$s</string>
+    <string name="settings_about_engine_components">Engine components (about:license)</string>
+    <string name="settings_about_license_hint">▲ ▼ scroll · Back close</string>
+
+    <!-- intro -->
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_start">Start browsing</string>
+
+    <string name="intro_language_title">Language</string>
+    <string name="intro_language_body">Holt Web and the sites you open will use this language.</string>
+    <string name="intro_language_note">You can change it any time in Settings → Language.</string>
+
+    <string name="intro_engine_title">Welcome to Holt Web</string>
+    <string name="intro_engine_body1">A browser for the TV and its remote, built on Firefox\'s engine (GeckoView).</string>
+    <string name="intro_engine_body2">Sites open in their desktop versions by default, the way they look on a computer; video plays in full screen.</string>
+    <string name="intro_engine_note">A few cards on what it can do. Skip them if you like.</string>
+    <string name="intro_engine_again">To see these cards again: Settings → About → Show the intro again.</string>
+
+    <string name="intro_addons_title">Firefox add-ons</string>
+    <string name="intro_addons_body">Add-ons from addons.mozilla.org work here, just like in Firefox.</string>
+    <string name="intro_addons_note">Settings → Add-ons → Open addons.mozilla.org, pick one and click “Add to Firefox”. Pinned add-ons get a button in the top bar.</string>
+    <string name="intro_addons_ublock">Blocks ads and trackers — pages load faster and videos start without ads.</string>
+    <string name="intro_addons_passwords">Remembers and fills in your logins. Kept encrypted on this TV, no account.</string>
+    <string name="intro_addons_install">Install</string>
+    <string name="intro_addons_installing">Installing…</string>
+    <string name="intro_addons_installed">Installed ✓</string>
+    <string name="intro_addons_installed_off">Installed, off</string>
+
+    <string name="intro_drop_title">Send to the TV</string>
+    <string name="intro_drop_body">Holt Drop makes the TV a receiver for Quick Share (Android phones, nothing to install there) and LocalSend (iPhone, Mac, Windows, Linux).</string>
+    <string name="intro_drop_note1">A link opens here in Holt Web, text lands on the TV\'s clipboard, a photo opens in a tab (hold OK to make it the home background).</string>
+    <string name="intro_drop_note2">Holt Drop is a separate app; it works on its own too. Later: Settings → Holt Drop.</string>
+
+    <string name="intro_history_title">Your history stays here</string>
+    <string name="intro_history_body">History and likes are kept only on this TV; nothing is sent anywhere.</string>
+    <string name="intro_history_note1">Don\'t want it at all? Settings → Sites &amp; data → Don\'t save history (this also deletes what\'s saved).</string>
+    <string name="intro_history_note2">Holt Web can also reopen your last tabs when it starts: Settings → Sites &amp; data → When Holt Web starts.</string>
+
+    <string name="intro_controls_title">The remote</string>
+    <string name="intro_controls_arrows">Arrows</string>
+    <string name="intro_controls_arrows_note">move the cursor; hold to go faster</string>
+    <string name="intro_controls_ok">OK</string>
+    <string name="intro_controls_ok_note">click · hold for the link menu, text selection, paste</string>
+    <string name="intro_controls_channel">CH + / CH −</string>
+    <string name="intro_controls_channel_note">scroll the page</string>
+    <string name="intro_controls_top">▲ at the top</string>
+    <string name="intro_controls_top_note">the top bar: address, tabs, add-ons</string>
+    <string name="intro_controls_left">◀ at the left edge</string>
+    <string name="intro_controls_left_note">the browser menu</string>
+    <string name="intro_controls_right">▶ at the right edge</string>
+    <string name="intro_controls_right_note">history and likes</string>
+    <string name="intro_controls_menu">Menu or hold Back</string>
+    <string name="intro_controls_menu_note">the browser menu</string>
+    <string name="intro_controls_back">Back</string>
+    <string name="intro_controls_back_note">the previous page; on the first one, home</string>
+
+    <string name="intro_buttons_title">Make the buttons yours</string>
+    <string name="intro_buttons_body">Any button on the remote can do something else: open the menu, a new tab, tabs, history, reload, like the page, page up or down…</string>
+    <string name="intro_buttons_note1">Settings → Remote buttons: pick an action, press Assign, then press the button. A button can have one action for a short press and another for a hold.</string>
+    <string name="intro_buttons_note2">Arrows, OK and a short Back always stay as they are.</string>
 </resources>

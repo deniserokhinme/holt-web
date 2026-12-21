@@ -57,32 +57,32 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
-import dev.erokhin.holt.web.i18n.Texts
-import dev.erokhin.holt.web.i18n.texts
-import dev.erokhin.holt.web.i18n.with
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.R
+import dev.erokhin.holt.web.i18n.label
 import dev.erokhin.holt.web.data.SearchEngines
 import dev.erokhin.holt.web.state.SettingsController
 import dev.erokhin.holt.web.ui.browser.CursorPreview
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 
-private class Section(val id: String, val icon: ImageVector, val label: (Texts.Settings.Sections) -> String)
+private class Section(val id: String, val icon: ImageVector, @StringRes val label: Int)
 
 private val sections = listOf(
-    Section("search", Icons.Filled.Search) { it.search },
-    Section("appearance", HoltIcons.Palette) { it.appearance },
-    Section("language", HoltIcons.Globe) { it.language },
-    Section("cursor", HoltIcons.Cursor) { it.cursor },
-    Section("remote", HoltIcons.Phone) { it.remote },
-    Section("addons", HoltIcons.Puzzle) { it.addons },
-    Section("sites", HoltIcons.Lines) { it.sites },
-    Section("holtDrop", HoltIcons.Download) { it.holtDrop },
-    Section("about", Icons.Filled.Info) { it.about },
+    Section("search", Icons.Filled.Search, R.string.settings_sections_search),
+    Section("appearance", HoltIcons.Palette, R.string.settings_sections_appearance),
+    Section("language", HoltIcons.Globe, R.string.settings_sections_language),
+    Section("cursor", HoltIcons.Cursor, R.string.settings_sections_cursor),
+    Section("remote", HoltIcons.Phone, R.string.settings_sections_remote),
+    Section("addons", HoltIcons.Puzzle, R.string.settings_sections_addons),
+    Section("sites", HoltIcons.Lines, R.string.settings_sections_sites),
+    Section("holtDrop", HoltIcons.Download, R.string.settings_sections_holt_drop),
+    Section("about", Icons.Filled.Info, R.string.settings_sections_about),
 )
 
 @Composable
 fun SettingsScreen(app: HoltApp) {
-    val s = texts()
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { app.addons.refresh() }
 
@@ -98,11 +98,10 @@ fun SettingsScreen(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
-                IconCircle(Icons.AutoMirrored.Filled.ArrowBack, s.common.back, onClick = { app.nav.leaveSecondary() }, size = 28.dp)
+                IconCircle(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onClick = { app.nav.leaveSecondary() }, size = 28.dp)
                 Spacer(Modifier.width(10.dp))
-                Text(s.settings.title, color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.settings_title), color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             }
-            val texts = s
             sections.forEach { s ->
                 val active = s.id == app.nav.settingsSection
                 FocusBox(
@@ -118,7 +117,7 @@ fun SettingsScreen(app: HoltApp) {
                     Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(s.icon, null, tint = if (active) C.Text else C.Text2, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(9.dp))
-                        Text(s.label(texts.settings.sections), color = if (active) C.Text else C.Text2, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold)
+                        Text(stringResource(s.label), color = if (active) C.Text else C.Text2, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold)
                     }
                 }
             }
@@ -222,13 +221,11 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
 
 @Composable
 private fun SearchSection(app: HoltApp) {
-    val all = texts()
-    val s = all.settings.search
-    Heading(s.title, s.subtitle)
+    Heading(stringResource(R.string.settings_search_title), stringResource(R.string.settings_search_subtitle))
     SearchEngines.all.chunked(2).forEach { pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             pair.forEach { engine ->
-                OptionRow(engine.name, engine.note?.invoke(all.search), app.settings.engineId == engine.id, Modifier.weight(1f)) {
+                OptionRow(engine.name, engine.note?.let { stringResource(it) }, app.settings.engineId == engine.id, Modifier.weight(1f)) {
                     app.settings.selectEngine(engine.id)
                 }
             }
@@ -236,13 +233,13 @@ private fun SearchSection(app: HoltApp) {
     }
 
     var template by remember { mutableStateOf(app.settings.customTemplate) }
-    Label(s.custom)
+    Label(stringResource(R.string.settings_search_custom))
     TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(s.customNote, color = C.Muted, fontSize = 10.sp)
+        Text(stringResource(R.string.settings_search_custom_note), color = C.Muted, fontSize = 10.sp)
         Spacer(Modifier.weight(1f))
         PillButton(
-            if (app.settings.engineId == SearchEngines.CUSTOM) s.inUse else s.use,
+            stringResource(if (app.settings.engineId == SearchEngines.CUSTOM) R.string.settings_search_in_use else R.string.settings_search_use),
             onClick = { app.settings.setCustomEngine(template) },
             primary = app.settings.engineId == SearchEngines.CUSTOM,
             enabled = template.contains("%s"),
@@ -252,27 +249,29 @@ private fun SearchSection(app: HoltApp) {
 
 @Composable
 private fun CursorSection(app: HoltApp) {
-    val s = texts().settings.cursor
-    Heading(s.title, s.subtitle)
-    Label(s.speed)
-    ValueSlider(app.settings.cursorSpeed, 0.3f, 3f, s.slow, s.fast) { app.settings.changeCursorSpeed(it) }
-    Label(s.size)
+    Heading(stringResource(R.string.settings_cursor_title), stringResource(R.string.settings_cursor_subtitle))
+    Label(stringResource(R.string.settings_cursor_speed))
     ValueSlider(
-        app.settings.cursorSize, SettingsController.CURSOR_SIZE_MIN, SettingsController.CURSOR_SIZE_MAX, s.small, s.large,
+        app.settings.cursorSpeed, 0.3f, 3f,
+        stringResource(R.string.settings_cursor_slow), stringResource(R.string.settings_cursor_fast),
+    ) { app.settings.changeCursorSpeed(it) }
+    Label(stringResource(R.string.settings_cursor_size))
+    ValueSlider(
+        app.settings.cursorSize, SettingsController.CURSOR_SIZE_MIN, SettingsController.CURSOR_SIZE_MAX,
+        stringResource(R.string.settings_cursor_small), stringResource(R.string.settings_cursor_large),
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(s.keysTitle, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(s.keys1, color = C.Text2, fontSize = 10.sp)
-        Text(s.keys2, color = C.Text2, fontSize = 10.sp)
-        Text(s.keys3, color = C.Text2, fontSize = 10.sp)
-        val actions = texts().remoteActions
-        val left = app.keys.leftEdge?.let { actions.label(it) } ?: s.nothing
-        val right = app.keys.rightEdge?.let { actions.label(it) } ?: s.nothing
-        Text(s.edges.with("left" to left, "right" to right), color = C.Text2, fontSize = 10.sp)
+        Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.settings_cursor_keys1), color = C.Text2, fontSize = 10.sp)
+        Text(stringResource(R.string.settings_cursor_keys2), color = C.Text2, fontSize = 10.sp)
+        Text(stringResource(R.string.settings_cursor_keys3), color = C.Text2, fontSize = 10.sp)
+        val left = stringResource(app.keys.leftEdge?.label ?: R.string.settings_cursor_nothing)
+        val right = stringResource(app.keys.rightEdge?.label ?: R.string.settings_cursor_nothing)
+        Text(stringResource(R.string.settings_cursor_edges, left, right), color = C.Text2, fontSize = 10.sp)
     }
 }
 
@@ -322,79 +321,78 @@ private fun ValueSlider(
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
             Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(50)).background(C.Accent))
         }
-        Text(if (focused) texts().settings.slider.focused else texts().settings.slider.idle, color = C.Muted, fontSize = 9.sp)
+        Text(stringResource(if (focused) R.string.settings_slider_focused else R.string.settings_slider_idle), color = C.Muted, fontSize = 9.sp)
     }
 }
 
 @Composable
 private fun SitesSection(app: HoltApp) {
-    val all = texts()
-    val s = all.settings.sites
-    Heading(s.title, s.subtitle)
+    Heading(stringResource(R.string.settings_sites_title), stringResource(R.string.settings_sites_subtitle))
     // Each choice is a pair side by side, like the search engines.
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OptionRow(s.desktop, s.recommended, app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(true) }
-        OptionRow(s.mobile, null, !app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(false) }
+        OptionRow(stringResource(R.string.settings_sites_desktop), stringResource(R.string.settings_sites_recommended), app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(true) }
+        OptionRow(stringResource(R.string.settings_sites_mobile), null, !app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(false) }
     }
-    Label(s.onStart)
+    Label(stringResource(R.string.settings_sites_on_start))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OptionRow(s.startHome, null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
-        OptionRow(s.startLast, s.startLastNote, app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
+        OptionRow(stringResource(R.string.settings_sites_start_home), null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
+        OptionRow(stringResource(R.string.settings_sites_start_last), stringResource(R.string.settings_sites_start_last_note), app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
     }
-    Label(s.outsideLinks)
+    Label(stringResource(R.string.settings_sites_outside_links))
     dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries.chunked(2).forEach { pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             pair.forEach { how ->
-                OptionRow(how.label(s), null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
+                OptionRow(stringResource(how.label), null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
             }
             if (pair.size == 1) Spacer(Modifier.weight(1f))
         }
     }
-    Label(s.history)
+    Label(stringResource(R.string.settings_sites_history))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OptionRow(s.saveHistory, s.saveHistoryNote, app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }
-        OptionRow(s.noHistory, s.deletesSaved, !app.settings.saveHistory, Modifier.weight(1f)) {
+        OptionRow(stringResource(R.string.settings_sites_save_history), stringResource(R.string.settings_sites_save_history_note), app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }
+        OptionRow(stringResource(R.string.settings_sites_no_history), stringResource(R.string.settings_sites_deletes_saved), !app.settings.saveHistory, Modifier.weight(1f)) {
             if (app.settings.saveHistory) {
                 app.settings.changeSaveHistory(false)
                 app.library.clearHistory()
                 // Where videos stopped is history too.
                 app.watching.clear()
-                app.toasts.show(s.historyOffToast)
+                app.toasts.show(R.string.settings_sites_history_off_toast)
             }
         }
     }
     // Nothing is saved, so there is nothing to clear by itself.
     if (app.settings.saveHistory) {
-        Label(all.history.autoClear)
+        Label(stringResource(R.string.history_auto_clear))
         dev.erokhin.holt.web.ui.history.AutoClearChoice(app)
     }
     Spacer(Modifier.height(6.dp))
-    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, all.history.clearButton)
+    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, stringResource(R.string.history_clear_button))
     // Where videos stopped is part of the history: without it, nothing to choose.
     if (app.settings.saveHistory) ContinueWatchingChoice(app)
 }
 
 @Composable
 private fun ContinueWatchingChoice(app: HoltApp) {
-    val s = texts().settings.watching
-    Label(s.title)
+    Label(stringResource(R.string.settings_watching_title))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OptionRow(s.on, s.onNote, app.settings.rememberVideos, Modifier.weight(1f)) {
+        OptionRow(stringResource(R.string.settings_watching_on), stringResource(R.string.settings_watching_on_note), app.settings.rememberVideos, Modifier.weight(1f)) {
             app.settings.changeRememberVideos(true)
         }
-        OptionRow(s.off, s.offNote, !app.settings.rememberVideos, Modifier.weight(1f)) {
+        OptionRow(stringResource(R.string.settings_watching_off), stringResource(R.string.settings_watching_off_note), !app.settings.rememberVideos, Modifier.weight(1f)) {
             if (app.settings.rememberVideos) {
                 app.settings.changeRememberVideos(false)
                 app.watching.clear()
-                app.toasts.show(s.offToast)
+                app.toasts.show(R.string.settings_watching_off_toast)
             }
         }
     }
     if (app.settings.rememberVideos) {
         Spacer(Modifier.height(6.dp))
-        dev.erokhin.holt.web.ui.components.PillButton(s.forget, onClick = {
+        dev.erokhin.holt.web.ui.components.PillButton(stringResource(R.string.settings_watching_forget), onClick = {
             val n = app.watching.clear()
-            app.toasts.show(if (n > 0) s.forgot.count(n) else s.nothing)
+            app.toasts.show {
+                if (n > 0) getQuantityString(R.plurals.settings_watching_forgot, n, n) else getString(R.string.settings_watching_nothing)
+            }
         })
     }
 }
@@ -422,7 +420,6 @@ internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit
 
 @Composable
 private fun AboutSection(app: HoltApp) {
-    val s = texts().settings.about
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
@@ -443,18 +440,18 @@ private fun AboutSection(app: HoltApp) {
     }
     // Header: the name opens the source code on GitHub, the intro sits on the right.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GitHubTitle("Holt Web $version", s.source) { app.browser.open("https://github.com/deniserokhinme/holt-web") }
+        GitHubTitle("Holt Web $version", stringResource(R.string.settings_about_source)) { app.browser.open("https://github.com/deniserokhinme/holt-web") }
         Spacer(Modifier.weight(1f))
         PillButton(
-            s.intro,
+            stringResource(R.string.settings_about_intro),
             onClick = { app.showIntro() },
             modifier = Modifier.focusRequester(introButton),
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.offset(y = (-6).dp)) {
         // The engine's own version (e.g. 162.0), so it follows GeckoView updates by itself.
-        Text(s.engine.with("version" to org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION), color = C.Muted, fontSize = 11.sp)
-        Text(s.local, color = C.Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.settings_about_engine, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION), color = C.Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.settings_about_local), color = C.Muted, fontSize = 11.sp)
     }
     // Updates: the button and what it found, then whether to check by itself.
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -462,7 +459,7 @@ private fun AboutSection(app: HoltApp) {
         UpdateStatus(app)
     }
     AutoCheckOption(app)
-    Label(s.licenses)
-    Text(s.licensesNote, color = C.Muted, fontSize = 10.sp)
+    Label(stringResource(R.string.settings_about_licenses))
+    Text(stringResource(R.string.settings_about_licenses_note), color = C.Muted, fontSize = 10.sp)
     LicenseCards(app)
 }

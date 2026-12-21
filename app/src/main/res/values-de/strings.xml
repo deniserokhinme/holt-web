@@ -1,0 +1,589 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German; see values/strings.xml. -->
+<resources>
+    <!-- common -->
+    <string name="common_back">Zurück</string>
+    <string name="common_on">An</string>
+    <string name="common_off">Aus</string>
+    <string name="common_clear">Löschen</string>
+    <string name="common_close">Schließen</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_back_closes">Zurück schließt</string>
+
+    <!-- time -->
+    <string name="time_yesterday">gestern</string>
+
+    <!-- search -->
+    <string name="search_custom_name">deine Suchmaschine</string>
+    <string name="search_note_private">privat</string>
+    <string name="search_note_lite">am schnellsten, nur Text</string>
+    <string name="search_note_startpage">Google-Ergebnisse, privat</string>
+    <string name="search_note_kagi">braucht ein Konto</string>
+
+    <!-- home -->
+    <string name="home_likes">Favoriten</string>
+    <string name="home_likes_empty">Markiere Seiten mit ♥ in der oberen Leiste oder im Menü – sie erscheinen dann hier.</string>
+    <string name="home_history">Verlauf</string>
+    <string name="home_watching_history">Weiterschauen · Verlauf</string>
+    <string name="home_all_history">Ganzer Verlauf</string>
+    <string name="home_all_history_note">nach Tag und Seite suchen</string>
+    <string name="home_key_ok">OK</string>
+    <string name="home_key_ok_note">öffnen</string>
+    <string name="home_key_arrows">Pfeile</string>
+    <string name="home_key_arrows_note">bewegen</string>
+    <string name="home_key_menu">Menü</string>
+    <string name="home_key_menu_note">Browsermenü</string>
+    <string name="home_key_back">Zurück</string>
+    <string name="home_key_back_note">zurück zur Seite</string>
+    <string name="home_update_to">Auf %1$s aktualisieren</string>
+    <plurals name="home_tabs">
+        <item quantity="one">%1$d Tab</item>
+        <item quantity="other">%1$d Tabs</item>
+    </plurals>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_minutes_left">%1$s · noch %2$s Min.</string>
+    <string name="home_search_hint">Mit %1$s suchen oder Adresse eingeben</string>
+    <string name="home_incognito_search">Inkognito · %1$s</string>
+
+    <!-- bar -->
+    <string name="bar_back">Zurück</string>
+    <string name="bar_forward">Vor</string>
+    <string name="bar_reload">Neu laden</string>
+    <string name="bar_home">Start</string>
+    <string name="bar_site_settings">Website-Einstellungen</string>
+    <string name="bar_incognito_tab">Inkognito-Tab</string>
+    <string name="bar_history">Verlauf</string>
+    <string name="bar_like">Favorit</string>
+    <string name="bar_unlike">Aus Favoriten entfernen</string>
+    <string name="bar_menu">Menü</string>
+    <string name="bar_tabs">Tabs</string>
+
+    <!-- address -->
+    <string name="address_paste_clipboard">Aus der Zwischenablage einfügen</string>
+    <string name="address_search_for">„%2$s“ mit %1$s suchen</string>
+    <string name="address_go_to_site">Zur Seite</string>
+    <string name="address_hint">▼ für einen Vorschlag · Zurück schließt</string>
+
+    <!-- menu -->
+    <string name="menu_liked">Favorit</string>
+    <string name="menu_zoom_out">Zoom −</string>
+    <string name="menu_zoom_in">Zoom +</string>
+    <string name="menu_video_controls">Videosteuerung</string>
+    <string name="menu_video_controls_off">Videosteuerung aus</string>
+    <string name="menu_request_desktop">Desktop-Version anfordern</string>
+    <string name="menu_request_mobile">Mobile Version anfordern</string>
+    <string name="menu_desktop_site">Desktop-Version</string>
+    <string name="menu_mobile_site">Mobile Version</string>
+    <string name="menu_tabs">Tabs (%1$s)</string>
+    <string name="menu_new_tab">Neuer Tab</string>
+    <string name="menu_new_incognito_tab">Neuer Inkognito-Tab</string>
+    <string name="menu_edit_address">Adresse bearbeiten</string>
+    <string name="menu_site_info">Seiteninfo &amp; Cookies</string>
+    <string name="menu_likes">Favoriten</string>
+    <string name="menu_addons">Add-ons</string>
+    <string name="menu_get_addons">Add-ons holen (addons.mozilla.org)</string>
+    <string name="menu_settings">Einstellungen</string>
+    <string name="menu_closes">Zurück oder ▶ schließt das Menü</string>
+
+    <!-- context menu -->
+    <string name="context_menu_image">Bild</string>
+    <string name="context_menu_video">Video</string>
+    <string name="context_menu_text_field">Textfeld</string>
+    <string name="context_menu_video_controls">Videosteuerung</string>
+    <string name="context_menu_play_elsewhere">In einer anderen App abspielen</string>
+    <string name="context_menu_paste">Einfügen</string>
+    <string name="context_menu_copy_text">Text kopieren</string>
+    <string name="context_menu_search_for">Danach suchen</string>
+    <string name="context_menu_open_link">Link öffnen</string>
+    <string name="context_menu_open_in_new_tab">In neuem Tab öffnen</string>
+    <string name="context_menu_copy_link">Link kopieren</string>
+    <string name="context_menu_link_copied">Link kopiert</string>
+    <string name="context_menu_copy_link_text">Linktext kopieren</string>
+    <string name="context_menu_like_link">Link zu Favoriten</string>
+    <string name="context_menu_open_on_phone">Auf dem Handy öffnen (QR)</string>
+    <string name="context_menu_open_image">Bild öffnen</string>
+    <string name="context_menu_copy_image_address">Bildadresse kopieren</string>
+    <string name="context_menu_image_address_copied">Bildadresse kopiert</string>
+    <string name="context_menu_use_as_background">Als Starthintergrund</string>
+    <string name="context_menu_copy_video_address">Videoadresse kopieren</string>
+    <string name="context_menu_video_address_copied">Videoadresse kopiert</string>
+    <string name="context_menu_copy_page_address">Seitenadresse kopieren</string>
+    <string name="context_menu_address_copied">Adresse kopiert</string>
+
+    <!-- cursor -->
+    <string name="cursor_selecting">Text markieren · Cursor bewegen zum Erweitern · OK wenn fertig · Zurück bricht ab</string>
+    <string name="cursor_scroll_mode">Scrollmodus · Pfeile scrollen · OK zurück zum Cursor</string>
+    <string name="cursor_video_page">"Videosteuerung  ·  OK Play / Pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ oder Zurück: Cursor"</string>
+    <string name="cursor_video_full">"OK Play / Pause  ·  ◀ ▶ 10 s  ·  ▲ ▼ Cursor, für die Player-Einstellungen  ·  Zurück beendet den Vollbildmodus"</string>
+    <string name="cursor_video_cursor">Cursor · ein paar Sekunden ruhen lassen, dann steuern OK, ◀ ▶ wieder das Video</string>
+    <string name="cursor_edge_left">Noch einmal ◀ %1$s</string>
+    <string name="cursor_edge_right">Noch einmal ▶ %1$s</string>
+    <string name="cursor_continue_from">"Bei %1$s weiterschauen?  ·  OK: ja  ·  Zurück: nein"</string>
+    <string name="cursor_edge_menu">für das Menü</string>
+    <string name="cursor_edge_quick_history">für Verlauf &amp; Favoriten</string>
+    <string name="cursor_edge_back">für zurück</string>
+    <string name="cursor_edge_forward">für vor</string>
+    <string name="cursor_edge_tabs">für die Tabs</string>
+    <string name="cursor_edge_top_bar">für die obere Leiste</string>
+    <string name="cursor_edge_home">für den Startbildschirm</string>
+    <string name="cursor_edge_other">· %1$s</string>
+
+    <!-- tabs -->
+    <string name="tabs_title">Tabs</string>
+    <string name="tabs_open">%1$s offen</string>
+    <string name="tabs_hint">OK öffnet · ▼ dann OK auf × schließt · Zurück kehrt zurück</string>
+    <string name="tabs_close">Tab schließen</string>
+    <string name="tabs_new_tab">Neuer Tab</string>
+    <string name="tabs_new_incognito">Neuer Inkognito-Tab</string>
+    <string name="tabs_incognito">Inkognito</string>
+    <string name="tabs_current">Aktuell</string>
+    <string name="tabs_incognito_toast">Inkognito-Tab: kein Verlauf, Cookies weg beim Schließen</string>
+    <string name="tabs_opened_incognito">In einem Inkognito-Tab geöffnet</string>
+    <string name="tabs_opened_new">In einem neuen Tab geöffnet</string>
+
+    <!-- quick history -->
+    <string name="quick_history">Verlauf</string>
+    <string name="quick_likes">Favoriten</string>
+    <string name="quick_no_likes">Noch keine Favoriten</string>
+    <string name="quick_empty">Der Verlauf ist leer</string>
+    <string name="quick_open_now">gerade offen</string>
+    <string name="quick_all_likes">Alle Favoriten</string>
+    <string name="quick_all_history">Ganzer Verlauf</string>
+    <string name="quick_closes">Zurück oder ◀ schließt das Panel</string>
+
+    <!-- site panel -->
+    <string name="site_no_page">Keine Seite</string>
+    <string name="site_secure">Verbindung ist sicher</string>
+    <string name="site_not_secure">Verbindung ist nicht sicher</string>
+    <string name="site_clear_cookies">Cookies und Website-Daten löschen</string>
+    <string name="site_confirm_clear">Noch einmal: bei %1$s abmelden</string>
+    <string name="site_copy_address">Adresse kopieren</string>
+
+    <!-- page -->
+    <string name="page_nothing_selected">Nichts markiert</string>
+    <string name="page_copied">Kopiert</string>
+    <string name="page_clipboard_empty">Die Zwischenablage ist leer – kopiere erst etwas</string>
+    <string name="page_clipboard_empty_short">Zwischenablage ist leer</string>
+    <string name="page_pick_field">Wähle zuerst ein Textfeld</string>
+    <string name="page_zoom">Zoom %1$s %%</string>
+    <string name="page_no_zoom">Diese Seite lässt sich nicht zoomen</string>
+
+    <!-- player -->
+    <string name="player_play_elsewhere">Video in einer anderen App abspielen</string>
+    <string name="player_open_in_app">In einer App öffnen</string>
+    <string name="player_open_in">In %1$s öffnen</string>
+    <string name="player_no_video">Auf dieser Seite gibt es kein Video für eine andere App</string>
+    <string name="player_no_app">Keine App öffnet diese Seite</string>
+    <string name="player_no_player">Keine Video-App – installiere eine, z. B. VLC, aus Google Play</string>
+    <string name="player_open_with">Öffnen mit</string>
+
+    <!-- video -->
+    <string name="video_no_video">Kein Video auf dem Bildschirm</string>
+    <string name="video_cant_control">Dieser Player lässt sich nicht mit den Tasten steuern · nutze den Cursor</string>
+
+    <!-- browser -->
+    <string name="browser_crashed">%1$s ist abgestürzt, Holt Web ist zum Start zurückgekehrt.</string>
+    <string name="browser_the_page">Die Seite</string>
+    <string name="browser_back_closes">Zurück schließt</string>
+
+    <!-- stall -->
+    <string name="stall_title">%1$s reagiert nicht</string>
+    <string name="stall_this_page">Diese Seite</string>
+    <string name="stall_text">Warte noch etwas, lade die Seite neu oder schließe sie und geh zum Startbildschirm.</string>
+    <string name="stall_wait">Warten</string>
+    <string name="stall_refresh">Neu laden</string>
+    <string name="stall_go_home">Zum Start</string>
+
+    <!-- open link -->
+    <string name="open_link_title">Link öffnen</string>
+    <string name="open_link_normal">Normaler Tab</string>
+    <string name="open_link_incognito">Inkognito</string>
+    <string name="open_link_dont_ask">Nicht mehr fragen</string>
+    <string name="open_link_dont_ask_note">änderbar unter Einstellungen → Websites &amp; Daten</string>
+    <string name="open_link_hint">"Inkognito: kein Verlauf, Cookies weg beim Schließen  ·  Zurück: nicht öffnen"</string>
+
+    <!-- qr -->
+    <string name="qr_title">Scannen, um es auf dem Handy zu öffnen</string>
+
+    <!-- history -->
+    <string name="history_title">Verlauf</string>
+    <string name="history_likes_title">Favoriten</string>
+    <string name="history_search">Verlauf durchsuchen</string>
+    <string name="history_all_time">Gesamter Zeitraum</string>
+    <string name="history_likes_only">Nur Favoriten</string>
+    <string name="history_span_today">Heute</string>
+    <string name="history_span_week">Letzte 7 Tage</string>
+    <string name="history_span_month">Letzte 30 Tage</string>
+    <string name="history_span_all">Gesamter Verlauf</string>
+    <string name="history_yesterday">Gestern</string>
+    <string name="history_day_format">EEEE, d. MMMM</string>
+    <string name="history_nothing_found">Nichts gefunden</string>
+    <string name="history_nothing_yet">Hier ist noch nichts</string>
+    <string name="history_clear_cookies">Cookies löschen…</string>
+    <string name="history_confirm_cookies">Noch einmal: überall abmelden</string>
+    <string name="history_clear_site_cookies">Cookies dieser Seite löschen</string>
+    <string name="history_remove_visit">Aus dem Verlauf entfernen</string>
+    <string name="history_cookies_cleared">Cookies für %1$s gelöscht</string>
+    <string name="history_all_cookies_cleared">Alle Cookies gelöscht</string>
+    <string name="history_like_added">Zu Favoriten hinzugefügt</string>
+    <string name="history_like_removed">Aus Favoriten entfernt</string>
+    <string name="history_clear_button">Verlauf löschen…</string>
+    <string name="history_clear_title">Verlauf löschen</string>
+    <string name="history_clear_subtitle">Wie weit zurück? Favoriten bleiben.</string>
+    <plurals name="history_pages">
+        <item quantity="one">%1$d Seite</item>
+        <item quantity="other">%1$d Seiten</item>
+    </plurals>
+    <string name="history_nothing">nichts</string>
+    <string name="history_nothing_to_delete">Nichts zu löschen</string>
+    <string name="history_delete">%1$s löschen</string>
+    <string name="history_cleared">Verlauf gelöscht</string>
+    <string name="history_deleted_span">%1$s aus dem Verlauf gelöscht (%2$s)</string>
+    <string name="history_auto_clear">Automatisch löschen</string>
+    <string name="history_auto_never">Nie</string>
+    <string name="history_auto_on_close">Beim Schließen von Holt Web</string>
+    <string name="history_auto_day">Älter als ein Tag</string>
+    <string name="history_auto_week">Älter als 7 Tage</string>
+    <string name="history_auto_month">Älter als 30 Tage</string>
+    <string name="history_keep_it">behalten</string>
+    <string name="history_auto_kept">Der Verlauf bleibt, bis du ihn löschst</string>
+    <string name="history_auto_on_close_toast">Der Verlauf wird beim Schließen von Holt Web gelöscht</string>
+    <string name="history_auto_deleted">%1$s gelöscht (%2$s); ab jetzt passiert das von selbst</string>
+    <string name="history_auto_later">%1$s: der Verlauf wird von selbst gelöscht</string>
+
+    <!-- image picker -->
+    <string name="picker_title">Starthintergrund wählen</string>
+    <string name="picker_needs_access">Holt Web braucht Zugriff auf die Fotos auf diesem Fernseher.</string>
+    <string name="picker_allow">Zugriff erlauben</string>
+    <string name="picker_none">Keine Fotos auf diesem Fernseher. Steck einen USB-Stick mit Bildern ein.</string>
+
+    <!-- add-ons -->
+    <string name="addons_ad_block_installed">uBlock Origin installiert</string>
+    <string name="addons_ad_block_failed">uBlock Origin konnte nicht installiert werden: %1$s</string>
+    <string name="addons_unknown_error">unbekannter Fehler</string>
+    <string name="addons_installing_toast">Add-on wird installiert…</string>
+    <string name="addons_installed_name">%1$s installiert</string>
+    <string name="addons_install_failed">Add-on konnte nicht installiert werden: %1$s</string>
+    <string name="addons_an_addon">Add-on</string>
+    <string name="addons_this_addon">Dieses Add-on</string>
+    <string name="addons_removed">%1$s entfernt</string>
+    <string name="addons_checked_updates">Nach Updates gesucht</string>
+    <string name="addons_no_panel">%1$s hat kein Panel</string>
+    <string name="addons_error_network">Netzwerkfehler</string>
+    <string name="addons_error_hash">Download beschädigt</string>
+    <string name="addons_error_corrupt">Datei beschädigt</string>
+    <string name="addons_error_unsigned">Add-on ist nicht signiert</string>
+    <string name="addons_error_cancelled">Installation abgebrochen</string>
+    <string name="addons_error_incompatible">nicht mit dieser Version kompatibel</string>
+    <string name="addons_error_blocked">von Mozilla gesperrt</string>
+    <string name="addons_error_code">Fehlercode %1$s</string>
+
+    <!-- updates -->
+    <string name="updates_check">Nach Updates suchen</string>
+    <string name="updates_checking">Wird geprüft…</string>
+    <string name="updates_is_out">Holt Web %1$s ist da</string>
+    <string name="updates_up_to_date">Du hast die neueste Version.</string>
+    <string name="updates_latest">Du hast die neueste Version (%1$s)</string>
+    <string name="updates_auto">Automatisch nach neuen Versionen suchen</string>
+    <string name="updates_auto_note">einmal am Tag, fragt GitHub nach der neuesten Version</string>
+    <string name="updates_you_have">Du hast %1$s</string>
+    <string name="updates_data_stays">Verlauf, Favoriten und Einstellungen bleiben erhalten.</string>
+    <string name="updates_downloading">Wird geladen… %1$s %%</string>
+    <string name="updates_installing">Wird installiert… Holt Web startet neu.</string>
+    <string name="updates_later">Später</string>
+    <string name="updates_update">Aktualisieren</string>
+    <string name="updates_try_again">Nochmal versuchen</string>
+    <string name="updates_no_connection">GitHub ist nicht erreichbar. Prüfe die Verbindung und versuch es nochmal.</string>
+    <string name="updates_download_failed">Der Download ist fehlgeschlagen.</string>
+    <string name="updates_damaged">Der Download ist beschädigt. Versuch es nochmal.</string>
+    <string name="updates_install_not_started">Die Installation konnte nicht starten.</string>
+    <string name="updates_cancelled">Update abgebrochen</string>
+    <string name="updates_install_failed">Android konnte das Update nicht installieren.</string>
+    <string name="updates_install_failed_why">Android konnte das Update nicht installieren: %1$s</string>
+
+    <!-- Holt Drop -->
+    <string name="holt_drop_subtitle">Eine eigene App, mit der Handys und Computer an diesen Fernseher senden. Links öffnen sich in Holt Web.</string>
+    <string name="holt_drop_quick_share_note">von jedem Android-Handy: Teilen → Quick Share → der Fernseher. Auf dem Handy muss nichts installiert werden.</string>
+    <string name="holt_drop_local_send_note">von iPhone, Mac, Windows oder Linux, mit der kostenlosen LocalSend-App auf dem Gerät.</string>
+    <string name="holt_drop_with_web">Mit Holt Web: Ein Link öffnet sich hier, Text landet in der Zwischenablage des Fernsehers, ein Foto öffnet sich in einem Tab (OK halten, um es zum Starthintergrund zu machen).</string>
+    <string name="holt_drop_install">Installieren</string>
+    <string name="holt_drop_update">Auf %1$s aktualisieren</string>
+    <string name="holt_drop_open">Öffnen</string>
+    <string name="holt_drop_checking">Wird auf GitHub gesucht…</string>
+    <string name="holt_drop_downloading">Wird geladen… %1$s%%</string>
+    <string name="holt_drop_installing">Wird installiert…</string>
+    <string name="holt_drop_confirm">Android fragt nach einer Bestätigung. Beim ersten Mal musst du eventuell Installationen aus Holt Web erlauben.</string>
+    <string name="holt_drop_done">Holt Drop ist installiert</string>
+    <string name="holt_drop_no_release">Keine Holt-Drop-Version auf GitHub gefunden.</string>
+    <string name="holt_drop_github">Holt Drop auf GitHub</string>
+
+    <!-- controllers -->
+    <string name="controllers_remote">Fernbedienung</string>
+    <string name="controllers_remote_note">kurz drücken für kleine Schritte, halten für mehr Tempo</string>
+    <string name="controllers_phone">Handy-App</string>
+    <string name="controllers_phone_note">schnelles Tippen und Wischen beschleunigt den Cursor</string>
+    <string name="controllers_new_title">Neue Fernbedienung</string>
+    <string name="controllers_new_text">„%1$s“ hat gerade den Cursor bewegt. Was ist das? Der Cursor bewegt sich bei beiden etwas anders.</string>
+    <string name="controllers_looks_like">sieht danach aus</string>
+    <string name="controllers_new_hint">"Zurück: nächstes Mal fragen  ·  Jederzeit änderbar unter Einstellungen → Fernbedienungstasten"</string>
+    <string name="controllers_list_title">Fernbedienungen und Handys</string>
+    <string name="controllers_list_subtitle">Ein neues Gerät wird beim ersten Drücken abgefragt. Bei einer Handy-App beschleunigen schnelles Tippen und Wischen den Cursor, bei einer Fernbedienung das Halten.</string>
+    <string name="controllers_none">Noch keine.</string>
+    <string name="controllers_forget">Vergessen</string>
+
+    <!-- remote keys -->
+    <string name="keys_hold">%1$s halten</string>
+    <string name="keys_back">Zurück</string>
+    <string name="keys_menu">Menü</string>
+    <string name="keys_info">Info</string>
+    <string name="keys_guide">Guide</string>
+    <string name="keys_play_pause">Play/Pause</string>
+    <string name="keys_play">Play</string>
+    <string name="keys_pause">Pause</string>
+    <string name="keys_fast_forward">Vorspulen</string>
+    <string name="keys_rewind">Zurückspulen</string>
+    <string name="keys_next">Weiter</string>
+    <string name="keys_previous">Zurück (Medien)</string>
+    <string name="keys_stop">Stopp</string>
+    <string name="keys_channel_up">Kanal +</string>
+    <string name="keys_channel_down">Kanal −</string>
+    <string name="keys_page_up">Seite hoch</string>
+    <string name="keys_page_down">Seite runter</string>
+    <string name="keys_red">Rot</string>
+    <string name="keys_green">Grün</string>
+    <string name="keys_yellow">Gelb</string>
+    <string name="keys_blue">Blau</string>
+    <string name="keys_settings">Einstellungen</string>
+    <string name="keys_input">Quelle</string>
+    <string name="keys_search">Suche</string>
+    <string name="keys_bookmark">Lesezeichen</string>
+    <string name="keys_subtitles">Untertitel</string>
+    <string name="keys_audio">Audio</string>
+
+    <!-- remote -->
+    <string name="remote_reserved">%1$s braucht der Browser selbst – nimm eine andere Taste (oder halte sie)</string>
+    <string name="remote_reset_done">Tasten auf Standard zurückgesetzt</string>
+
+    <!-- remote actions -->
+    <string name="remote_actions_menu_label">Menü öffnen</string>
+    <string name="remote_actions_menu_note">Browsermenü mit allen Aktionen</string>
+    <string name="remote_actions_top_bar_label">Zur oberen Leiste</string>
+    <string name="remote_actions_top_bar_note">Adresse, Tabs und Tasten</string>
+    <string name="remote_actions_address_label">Adresse bearbeiten</string>
+    <string name="remote_actions_address_note">Seite oder Suche eingeben</string>
+    <string name="remote_actions_reload_label">Seite neu laden</string>
+    <string name="remote_actions_like_label">Seite favorisieren / entfernen</string>
+    <string name="remote_actions_quick_history_label">Verlaufspanel</string>
+    <string name="remote_actions_quick_history_note">das Panel rechts</string>
+    <string name="remote_actions_history_label">Verlaufsansicht</string>
+    <string name="remote_actions_tabs_label">Tabs</string>
+    <string name="remote_actions_tabs_note">alle offenen Tabs</string>
+    <string name="remote_actions_new_tab_label">Neuer Tab</string>
+    <string name="remote_actions_home_label">Startbildschirm</string>
+    <string name="remote_actions_back_label">Zurück</string>
+    <string name="remote_actions_forward_label">Vor</string>
+    <string name="remote_actions_scroll_mode_label">Cursor / Scrollmodus</string>
+    <string name="remote_actions_scroll_mode_note">Pfeile scrollen die Seite</string>
+    <string name="remote_actions_video_controls_label">Cursor / Videosteuerung</string>
+    <string name="remote_actions_video_controls_note">OK, ◀ ▶ spielen, pausieren und spulen das Video, auch ohne Vollbild</string>
+    <string name="remote_actions_page_down_label">Seite runter</string>
+    <string name="remote_actions_page_up_label">Seite hoch</string>
+
+    <!-- settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_sections_search">Suche</string>
+    <string name="settings_sections_appearance">Aussehen</string>
+    <string name="settings_sections_language">Sprache</string>
+    <string name="settings_sections_cursor">Cursor</string>
+    <string name="settings_sections_remote">Fernbedienungstasten</string>
+    <string name="settings_sections_addons">Add-ons</string>
+    <string name="settings_sections_sites">Websites &amp; Daten</string>
+    <string name="settings_sections_about">Über</string>
+
+    <string name="settings_language_title">Sprache</string>
+    <string name="settings_language_subtitle">Die Sprache von Holt Web. Auch Websites werden in dieser Sprache angefragt.</string>
+    <string name="settings_language_system">Sprache des Fernsehers</string>
+
+    <string name="settings_search_title">Suchmaschine</string>
+    <string name="settings_search_subtitle">Für das Suchfeld auf dem Startbildschirm.</string>
+    <string name="settings_search_custom">Eigene Suchmaschine</string>
+    <string name="settings_search_custom_note" formatted="false">%s wird durch deine Suche ersetzt</string>
+    <string name="settings_search_in_use">Aktiv</string>
+    <string name="settings_search_use">Verwenden</string>
+
+    <string name="settings_appearance_title">Aussehen</string>
+    <string name="settings_appearance_subtitle">Das Holt-Design oder eine der Catppuccin-Varianten, Akzentfarbe und Schrift der Oberfläche.</string>
+    <string name="settings_appearance_theme">Design</string>
+    <string name="settings_appearance_light">hell</string>
+    <string name="settings_appearance_dark">dunkel</string>
+    <string name="settings_appearance_font">Schrift</string>
+    <string name="settings_appearance_font_system">System</string>
+    <string name="settings_appearance_background">Starthintergrund</string>
+    <string name="settings_appearance_wallpaper_none">Keiner</string>
+    <string name="settings_appearance_wallpaper_aurora">Polarlicht</string>
+    <string name="settings_appearance_wallpaper_sunset">Sonnenuntergang</string>
+    <string name="settings_appearance_wallpaper_ocean">Ozean</string>
+    <string name="settings_appearance_wallpaper_bing">Bing-Foto des Tages</string>
+    <string name="settings_appearance_wallpaper_url">Bild von einem Link</string>
+    <string name="settings_appearance_wallpaper_gallery">Von diesem Fernseher</string>
+    <string name="settings_appearance_christmas">Weihnachtsstimmung</string>
+    <string name="settings_appearance_christmas_note">Schnee auf dem Startbildschirm, der sich auf die Karten legt (sie schütteln ihn ab, wenn du sie auswählst), und eine Mütze auf dem Logo.</string>
+    <string name="settings_appearance_accent">Akzentfarbe</string>
+    <string name="settings_appearance_background_set">Starthintergrund gesetzt</string>
+    <string name="settings_appearance_background_updated">Starthintergrund aktualisiert</string>
+    <string name="settings_appearance_picture_failed">Dieses Bild geht leider nicht</string>
+    <string name="settings_appearance_picture_unreadable">Dieses Bild konnte nicht gelesen werden</string>
+
+    <string name="settings_cursor_title">Cursor</string>
+    <string name="settings_cursor_subtitle">Wie schnell der Cursor beim Halten einer Pfeiltaste beschleunigt (ein kurzer Druck bewegt ihn immer um 8 Pixel) und wie groß er ist.</string>
+    <string name="settings_cursor_speed">Tempo</string>
+    <string name="settings_cursor_slow">Langsam</string>
+    <string name="settings_cursor_fast">Schnell</string>
+    <string name="settings_cursor_size">Größe</string>
+    <string name="settings_cursor_small">Klein</string>
+    <string name="settings_cursor_large">Groß</string>
+    <string name="settings_cursor_keys_title">Fernbedienung auf einer Website</string>
+    <string name="settings_cursor_keys1">OK – klicken · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
+    <string name="settings_cursor_keys2">CH + / CH − – eine Seite hoch / runter · Menü – Browsermenü</string>
+    <string name="settings_cursor_keys3">Cursor am unteren Rand scrollt die Seite · ▲ oben führt zur oberen Leiste</string>
+    <string name="settings_cursor_nothing">nichts</string>
+    <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
+
+    <string name="settings_slider_focused">◀ ▶ zum Einstellen · ▲ ▼ zum Verlassen</string>
+    <string name="settings_slider_idle">Auswählen zum Einstellen</string>
+
+    <string name="settings_remote_title">Fernbedienungstasten</string>
+    <string name="settings_remote_subtitle">Lege fest, welche Taste was macht. „Halten“ heißt: eine halbe Sekunde gedrückt halten.</string>
+    <string name="settings_remote_note">Pfeile und OK sind für den Cursor; ein kurzes Zurück ist immer Zurück. Manche Tasten (Home, Assistent, App-Tasten) behält der Fernseher, sie erreichen den Browser nie.</string>
+    <string name="settings_remote_not_assigned">nicht belegt</string>
+    <string name="settings_remote_assign">Belegen</string>
+    <string name="settings_remote_reset">Auf Standard zurücksetzen</string>
+    <string name="settings_remote_edges_title">Bildschirmränder</string>
+    <string name="settings_remote_edges_subtitle">Steht der Cursor schon am Rand, macht ein weiteres ◀ oder ▶ Folgendes.</string>
+    <string name="settings_remote_left_edge">◀ am linken Rand</string>
+    <string name="settings_remote_right_edge">▶ am rechten Rand</string>
+    <string name="settings_remote_nothing">Nichts</string>
+    <string name="settings_remote_press_for">Drück eine Taste für</string>
+    <string name="settings_remote_press_note">Kurz drücken oder eine halbe Sekunde halten, um das „Halten“ der Taste zu belegen. Ein kurzes Zurück bricht ab; Zurück halten lässt sich belegen.</string>
+
+    <string name="settings_addons_title">Add-ons</string>
+    <string name="settings_addons_subtitle">Firefox-Add-ons von addons.mozilla.org. Öffne den Store, wähle ein Add-on und klicke „Zu Firefox hinzufügen“. Angeheftete Add-ons erscheinen in der oberen Leiste; ein Klick öffnet ihr Panel.</string>
+    <string name="settings_addons_open_store">addons.mozilla.org öffnen</string>
+    <string name="settings_addons_open_store_note">Add-on suchen und „Zu Firefox hinzufügen“ klicken</string>
+    <string name="settings_addons_refresh">Liste aktualisieren</string>
+    <string name="settings_addons_by_name">Nach Namen installieren</string>
+    <string name="settings_addons_by_name_hint">z. B. sponsorblock oder darkreader</string>
+    <string name="settings_addons_by_name_note">Der letzte Teil der Add-on-Adresse: addons.mozilla.org/…/addon/NAME</string>
+    <string name="settings_addons_install">Installieren</string>
+    <string name="settings_addons_installed">Installiert (%1$s)</string>
+    <string name="settings_addons_none">Noch keine Add-ons.</string>
+    <string name="settings_addons_in_bar">In der Leiste</string>
+    <string name="settings_addons_show_in_bar">In der Leiste zeigen</string>
+    <string name="settings_addons_settings">Einstellungen</string>
+    <string name="settings_addons_turn_on">Einschalten</string>
+    <string name="settings_addons_turn_off">Ausschalten</string>
+    <string name="settings_addons_update">Aktualisieren</string>
+    <string name="settings_addons_remove">Entfernen</string>
+    <string name="settings_addons_confirm_remove">Noch einmal zum Entfernen</string>
+
+    <string name="settings_sites_title">Websites &amp; Daten</string>
+    <string name="settings_sites_subtitle">Die Desktop-Version von Websites funktioniert auf einem großen Bildschirm meist besser.</string>
+    <string name="settings_sites_desktop">Desktop-Versionen</string>
+    <string name="settings_sites_recommended">empfohlen</string>
+    <string name="settings_sites_mobile">Mobile Versionen</string>
+    <string name="settings_sites_on_start">Beim Start von Holt Web</string>
+    <string name="settings_sites_start_home">Startbildschirm</string>
+    <string name="settings_sites_start_last">Letzte Sitzung</string>
+    <string name="settings_sites_start_last_note">offene Tabs und ihr Verlauf</string>
+    <string name="settings_sites_outside_links">Links aus anderen Apps (Holt Drop)</string>
+    <string name="settings_sites_link_normal">Normaler Tab</string>
+    <string name="settings_sites_link_incognito">Inkognito-Tab</string>
+    <string name="settings_sites_link_ask">Jedes Mal fragen</string>
+    <string name="settings_sites_history">Verlauf</string>
+    <string name="settings_sites_save_history">Verlauf speichern</string>
+    <string name="settings_sites_save_history_note">Seiten erscheinen im Verlauf</string>
+    <string name="settings_sites_no_history">Keinen Verlauf speichern</string>
+    <string name="settings_sites_deletes_saved">löscht auch das Gespeicherte</string>
+    <string name="settings_sites_history_off_toast">Verlauf gelöscht und wird nicht mehr gespeichert</string>
+
+    <string name="settings_watching_title">Weiterschauen</string>
+    <string name="settings_watching_on">Merken, wo Videos stehen geblieben sind</string>
+    <string name="settings_watching_on_note">nächstes Mal dort weitermachen</string>
+    <string name="settings_watching_off">Nicht merken</string>
+    <string name="settings_watching_off_note">vergisst auch das Gespeicherte</string>
+    <string name="settings_watching_off_toast">Videopositionen vergessen und nicht mehr gespeichert</string>
+    <string name="settings_watching_forget">Vergessen, wo Videos stehen geblieben sind</string>
+    <plurals name="settings_watching_forgot">
+        <item quantity="one">%1$d Video vergessen</item>
+        <item quantity="other">%1$d Videos vergessen</item>
+    </plurals>
+    <string name="settings_watching_nothing">Nichts zu vergessen</string>
+
+    <string name="settings_about_source">Quellcode auf GitHub</string>
+    <string name="settings_about_intro">Einführung zeigen</string>
+    <string name="settings_about_engine">Ein Fernseh-Browser auf Basis der Firefox-Engine (GeckoView %1$s).</string>
+    <string name="settings_about_local">Verlauf und Favoriten werden nur auf diesem Fernseher gespeichert.</string>
+    <string name="settings_about_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_about_licenses_note">Holt Web selbst und woraus es gebaut ist. Öffne eine Karte, um die Lizenz zu lesen.</string>
+    <string name="settings_about_source_code">Quellcode: %1$s</string>
+    <string name="settings_about_engine_components">Engine-Komponenten (about:license)</string>
+    <string name="settings_about_license_hint">▲ ▼ scrollen · Zurück schließt</string>
+
+    <!-- intro -->
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_next">Weiter</string>
+    <string name="intro_start">Los geht\'s</string>
+
+    <string name="intro_language_title">Sprache</string>
+    <string name="intro_language_body">Holt Web und die Websites, die du öffnest, verwenden diese Sprache.</string>
+    <string name="intro_language_note">Jederzeit änderbar unter Einstellungen → Sprache.</string>
+
+    <string name="intro_engine_title">Willkommen bei Holt Web</string>
+    <string name="intro_engine_body1">Ein Browser für den Fernseher und seine Fernbedienung, auf Basis der Firefox-Engine (GeckoView).</string>
+    <string name="intro_engine_body2">Websites öffnen standardmäßig in der Desktop-Version, so wie am Computer; Videos laufen im Vollbild.</string>
+    <string name="intro_engine_note">Ein paar Karten dazu, was er kann. Du kannst sie überspringen.</string>
+    <string name="intro_engine_again">Diese Karten wieder ansehen: Einstellungen → Über → Einführung zeigen.</string>
+
+    <string name="intro_addons_title">Firefox-Add-ons</string>
+    <string name="intro_addons_body">Add-ons von addons.mozilla.org funktionieren hier genau wie in Firefox.</string>
+    <string name="intro_addons_note">Einstellungen → Add-ons → addons.mozilla.org öffnen, eins wählen und „Zu Firefox hinzufügen“ klicken. Angeheftete Add-ons bekommen eine Taste in der oberen Leiste.</string>
+    <string name="intro_addons_ublock">Blockiert Werbung und Tracker – Seiten laden schneller, Videos starten ohne Werbung.</string>
+    <string name="intro_addons_passwords">Merkt sich deine Logins und füllt sie aus. Verschlüsselt auf diesem Fernseher, ohne Konto.</string>
+    <string name="intro_addons_install">Installieren</string>
+    <string name="intro_addons_installing">Wird installiert…</string>
+    <string name="intro_addons_installed">Installiert ✓</string>
+    <string name="intro_addons_installed_off">Installiert, aus</string>
+
+    <string name="intro_drop_title">An den Fernseher senden</string>
+    <string name="intro_drop_body">Holt Drop macht den Fernseher zum Empfänger für Quick Share (Android-Handys, dort nichts zu installieren) und LocalSend (iPhone, Mac, Windows, Linux).</string>
+    <string name="intro_drop_note1">Ein Link öffnet sich hier in Holt Web, Text landet in der Zwischenablage des Fernsehers, ein Foto öffnet sich in einem Tab (OK halten, um es zum Starthintergrund zu machen).</string>
+    <string name="intro_drop_note2">Holt Drop ist eine eigene App und funktioniert auch allein. Später: Einstellungen → Holt Drop.</string>
+
+    <string name="intro_history_title">Dein Verlauf bleibt hier</string>
+    <string name="intro_history_body">Verlauf und Favoriten bleiben nur auf diesem Fernseher; nichts wird irgendwohin gesendet.</string>
+    <string name="intro_history_note1">Gar keinen Verlauf? Einstellungen → Websites &amp; Daten → Keinen Verlauf speichern (löscht auch das Gespeicherte).</string>
+    <string name="intro_history_note2">Holt Web kann beim Start auch deine letzten Tabs wieder öffnen: Einstellungen → Websites &amp; Daten → Beim Start von Holt Web.</string>
+
+    <string name="intro_controls_title">Die Fernbedienung</string>
+    <string name="intro_controls_arrows">Pfeile</string>
+    <string name="intro_controls_arrows_note">Cursor bewegen; halten für mehr Tempo</string>
+    <string name="intro_controls_ok">OK</string>
+    <string name="intro_controls_ok_note">klicken · halten für Linkmenü, Text markieren, Einfügen</string>
+    <string name="intro_controls_channel">CH + / CH −</string>
+    <string name="intro_controls_channel_note">die Seite scrollen</string>
+    <string name="intro_controls_top">▲ ganz oben</string>
+    <string name="intro_controls_top_note">die obere Leiste: Adresse, Tabs, Add-ons</string>
+    <string name="intro_controls_left">◀ am linken Rand</string>
+    <string name="intro_controls_left_note">das Browsermenü</string>
+    <string name="intro_controls_right">▶ am rechten Rand</string>
+    <string name="intro_controls_right_note">Verlauf und Favoriten</string>
+    <string name="intro_controls_menu">Menü oder Zurück halten</string>
+    <string name="intro_controls_menu_note">das Browsermenü</string>
+    <string name="intro_controls_back">Zurück</string>
+    <string name="intro_controls_back_note">vorherige Seite; auf der ersten zum Start</string>
+
+    <string name="intro_buttons_title">Deine eigenen Tasten</string>
+    <string name="intro_buttons_body">Jede Taste der Fernbedienung kann etwas anderes tun: Menü öffnen, neuer Tab, Tabs, Verlauf, neu laden, Favorit, Seite hoch oder runter…</string>
+    <string name="intro_buttons_note1">Einstellungen → Fernbedienungstasten: Aktion wählen, Belegen drücken, dann die Taste drücken. Eine Taste kann eine Aktion für kurzes Drücken und eine fürs Halten haben.</string>
+    <string name="intro_buttons_note2">Pfeile, OK und ein kurzes Zurück bleiben immer, wie sie sind.</string>
+</resources>

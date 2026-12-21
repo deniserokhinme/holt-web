@@ -1,17 +1,14 @@
 package dev.erokhin.holt.web.data
 
-import dev.erokhin.holt.web.i18n.Texts
+import androidx.annotation.StringRes
+import dev.erokhin.holt.web.R
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** What drives the cursor: a real remote, or a remote app on a phone (only instant taps, no hold). */
-enum class ControllerKind {
-    REMOTE,
-    PHONE;
-
-    fun label(s: Texts.Controllers): String = if (this == REMOTE) s.remote else s.phone
-
-    fun note(s: Texts.Controllers): String = if (this == REMOTE) s.remoteNote else s.phoneNote
+enum class ControllerKind(@get:StringRes val label: Int, @get:StringRes val note: Int) {
+    REMOTE(R.string.controllers_remote, R.string.controllers_remote_note),
+    PHONE(R.string.controllers_phone, R.string.controllers_phone_note),
 }
 
 /** A device that sent arrows: [key] is the system's id for it (stays across restarts). */

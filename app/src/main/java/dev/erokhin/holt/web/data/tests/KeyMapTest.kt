@@ -97,7 +97,7 @@ class KeyMapTest {
 
     @Test
     fun buttonNames() {
-        val keys = Languages(ApplicationProvider.getApplicationContext(), { "en" }, {}).apply { start() }.texts.keys
+        val keys = Languages(ApplicationProvider.getApplicationContext(), { "en" }, {}).apply { start() }.resources
         assertEquals("Channel +", KeyMap.keyName(KeyEvent.KEYCODE_CHANNEL_UP, keys))
         assertEquals("5", KeyMap.keyName(KeyEvent.KEYCODE_5, keys))
         assertEquals("Hold Back", Binding(KeyEvent.KEYCODE_BACK, hold = true).label(keys))
