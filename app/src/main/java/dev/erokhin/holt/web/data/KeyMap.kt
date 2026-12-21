@@ -23,10 +23,13 @@ enum class RemoteAction {
     VIDEO_CONTROLS,
     PAGE_DOWN,
     PAGE_UP,
+    ZOOM_MODE,
+    ZOOM_IN,
+    ZOOM_OUT,
     ;
 
     /** Keeps firing while the button is held. */
-    val repeats: Boolean get() = this == PAGE_DOWN || this == PAGE_UP
+    val repeats: Boolean get() = this == PAGE_DOWN || this == PAGE_UP || this == ZOOM_IN || this == ZOOM_OUT
 }
 
 /**

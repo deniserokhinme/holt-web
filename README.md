@@ -19,7 +19,9 @@ Firefox for Android, with the UI in Jetpack Compose.
 ## Features
 - **A cursor for the remote**: short presses for precision, holding accelerates, the page scrolls at
   the edges. Works with the Google TV app on a phone too (swipe to move, tap to click).
-- **Full sites**: desktop versions by default, tabs, zoom, video and full screen.
+- **Full sites**: desktop versions by default, tabs, video and full screen.
+- **Zoom and text size**: each site remembers its zoom; a default zoom and text size for the rest;
+  a zoom mode on a remote button (◀ ▶).
 - **Videos in full screen**: OK plays and pauses, ◀ ▶ seek 10 s, ▲ ▼ bring the cursor back for the
   player's own settings (quality, subtitles).
 - **Firefox add-ons** from addons.mozilla.org; uBlock Origin is offered on first launch.
@@ -63,16 +65,16 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
     <td><img src="docs/screenshots/settings-remote.png" alt="Remote buttons"></td>
   </tr>
   <tr>
-    <td>Themes, fonts, home background</td>
+    <td>Themes, fonts, text size, page zoom, home background</td>
     <td>Any remote button can do something else</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/intro-holt-drop.png" alt="Holt Drop card in the intro"></td>
-    <td></td>
+    <td><img src="docs/screenshots/zoom.png" alt="Zoom mode"></td>
   </tr>
   <tr>
     <td>The intro on first launch: links from a phone with Holt Drop</td>
-    <td></td>
+    <td>Zoom mode: ◄ ► zoom the page, each site keeps its zoom</td>
   </tr>
 </table>
 

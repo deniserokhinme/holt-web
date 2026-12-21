@@ -593,7 +593,18 @@
     <string name="intro_controls_back_note">the previous page; on the first one, home</string>
 
     <string name="intro_buttons_title">Make the buttons yours</string>
-    <string name="intro_buttons_body">Any button on the remote can do something else: open the menu, a new tab, tabs, history, reload, like the page, page up or down…</string>
+    <string name="intro_buttons_body">Any button on the remote can do something else: open the menu, a new tab, tabs, history, reload, like the page, page up or down, zoom the page… In zoom mode ◀ ▶ make the page smaller or bigger.</string>
     <string name="intro_buttons_note1">Settings → Remote buttons: pick an action, press Assign, then press the button. A button can have one action for a short press and another for a hold.</string>
     <string name="intro_buttons_note2">Arrows, OK and a short Back always stay as they are.</string>
+
+    <string name="remote_actions_zoom_mode_label">Zoom mode</string>
+    <string name="remote_actions_zoom_mode_note">◀ ▶ zoom the page, ▼ resets</string>
+    <string name="remote_actions_zoom_in_label">Zoom in</string>
+    <string name="remote_actions_zoom_out_label">Zoom out</string>
+    <string name="zoom_mode_hint">◀ smaller  ·  ▶ bigger  ·  ▼ reset  ·  OK or Back: done</string>
+    <string name="settings_appearance_text_size">Text size on sites</string>
+    <string name="settings_appearance_page_zoom">Page zoom</string>
+    <string name="settings_appearance_page_zoom_note">For every site you haven\'t zoomed yourself. Sites you zoomed keep their own.</string>
+    <string name="settings_appearance_smaller">Smaller</string>
+    <string name="settings_appearance_bigger">Bigger</string>
 </resources>

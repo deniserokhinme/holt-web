@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
 import androidx.compose.ui.res.stringResource
 import dev.erokhin.holt.web.R
+import dev.erokhin.holt.web.data.SiteZooms
+import dev.erokhin.holt.web.state.SettingsController
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.home.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -98,6 +100,22 @@ internal fun AppearanceSection(app: HoltApp) {
             }
         }
     }
+
+    // How sites look: their text, and the whole page.
+    val percent = { v: Float -> "${Math.round(v * 100)}%" }
+    Label(stringResource(R.string.settings_appearance_text_size))
+    ValueSlider(
+        app.settings.textSize, SettingsController.TEXT_SIZE_MIN, SettingsController.TEXT_SIZE_MAX,
+        stringResource(R.string.settings_appearance_smaller), stringResource(R.string.settings_appearance_bigger),
+        valueText = percent,
+    ) { app.settings.changeTextSize(it) }
+    Label(stringResource(R.string.settings_appearance_page_zoom))
+    Text(stringResource(R.string.settings_appearance_page_zoom_note), color = C.Muted, fontSize = 10.sp)
+    ValueSlider(
+        app.settings.defaultZoom, SiteZooms.MIN, SiteZooms.MAX,
+        stringResource(R.string.settings_appearance_smaller), stringResource(R.string.settings_appearance_bigger),
+        valueText = percent,
+    ) { app.settings.changeDefaultZoom(it) }
 
     Label(stringResource(R.string.settings_appearance_background))
     Wallpapers.options().chunked(4).forEach { row ->

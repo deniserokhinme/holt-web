@@ -220,6 +220,27 @@ object HoltIcons {
         moveTo(4f, 17f); lineTo(4f, 20f); lineTo(20f, 20f); lineTo(20f, 17f)
     }
 
+    /** A magnifier with − (zoom mode). */
+    val ZoomOut: ImageVector = stroke("zoom_out") {
+        magnifier()
+        moveTo(7.5f, 10.5f); lineTo(13.5f, 10.5f)
+    }
+
+    /** A magnifier with + (zoom mode). */
+    val ZoomIn: ImageVector = stroke("zoom_in") {
+        magnifier()
+        moveTo(7.5f, 10.5f); lineTo(13.5f, 10.5f)
+        moveTo(10.5f, 7.5f); lineTo(10.5f, 13.5f)
+    }
+
+    private fun androidx.compose.ui.graphics.vector.PathBuilder.magnifier() {
+        moveTo(17.5f, 10.5f)
+        arcTo(7f, 7f, 0f, true, true, 3.5f, 10.5f)
+        arcTo(7f, 7f, 0f, true, true, 17.5f, 10.5f)
+        close()
+        moveTo(15.5f, 15.5f); lineTo(20.5f, 20.5f)
+    }
+
     val Tabs: ImageVector = stroke("tabs") {
         moveTo(7f, 7f); lineTo(20f, 7f); lineTo(20f, 20f); lineTo(7f, 20f); close()
         moveTo(4f, 16f); lineTo(4f, 4f); lineTo(16f, 4f)

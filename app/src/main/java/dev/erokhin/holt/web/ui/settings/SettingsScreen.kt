@@ -277,13 +277,14 @@ private fun CursorSection(app: HoltApp) {
 
 /** A slider for the remote: focus it, then ◀ ▶ change the value in steps of 0.1. */
 @Composable
-private fun ValueSlider(
+internal fun ValueSlider(
     value: Float,
     min: Float,
     max: Float,
     lowLabel: String,
     highLabel: String,
     preview: (@Composable (Float) -> Unit)? = null,
+    valueText: (Float) -> String = { "×" + String.format(java.util.Locale.ENGLISH, "%.1f", it) },
     onChange: (Float) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -314,7 +315,7 @@ private fun ValueSlider(
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text("×" + String.format(java.util.Locale.ENGLISH, "%.1f", value), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(valueText(value), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text(highLabel, color = C.Muted, fontSize = 10.sp)
         }

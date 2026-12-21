@@ -5,6 +5,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -58,7 +64,8 @@ fun CursorLayer(app: HoltApp) {
     // A full-screen video the buttons drive: no cursor (▲ ▼ bring it back).
     val video = app.video
     val videoKeys = video.active(now) && !cursor.selecting
-    val alpha by animateFloatAsState(if (idle || cursor.scrollMode || videoKeys) 0f else 1f, label = "cursor")
+    val zoomMode = app.page.zoomMode && !cursor.selecting
+    val alpha by animateFloatAsState(if (idle || cursor.scrollMode || videoKeys || zoomMode) 0f else 1f, label = "cursor")
 
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -86,6 +93,9 @@ fun CursorLayer(app: HoltApp) {
                     .background(C.Accent)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
+        } else if (zoomMode) {
+            // Under the top bar, so the address stays readable.
+            ZoomPill(app.page.pageZoom, top = with(density) { cursor.pageRect.top.toDp() })
         } else if (cursor.scrollMode) {
             // Only shown when scroll mode was turned on with an assigned button.
             Text(
@@ -175,6 +185,33 @@ private fun BoxScope.EdgeHint(text: String, alignment: Alignment) {
             .background(C.Bg.copy(alpha = 0.9f))
             .padding(horizontal = 11.dp, vertical = 8.dp),
     )
+}
+
+/** Zoom mode: "−  90 %  +" and what the buttons do. */
+@Composable
+private fun BoxScope.ZoomPill(zoom: Float, top: androidx.compose.ui.unit.Dp) {
+    Column(
+        Modifier
+            .align(Alignment.TopCenter)
+            .padding(top = top + 16.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.Black.copy(alpha = 0.78f))
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(HoltIcons.ZoomOut, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Text(
+                "${(zoom * 100).roundToInt()}%",
+                color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(76.dp),
+            )
+            Icon(HoltIcons.ZoomIn, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.zoom_mode_hint), color = C.Text2, fontSize = 10.sp)
+    }
 }
 
 /** A note over a full-screen video. */

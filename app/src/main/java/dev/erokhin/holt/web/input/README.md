@@ -55,6 +55,11 @@ Settings → Remote buttons: any button can be given an action, for a short pres
 Choose the action, then press the button. In the address bar, letters and digits stay letters and
 digits.
 
+**Zoom**: Zoom in / Zoom out step the page by 10 % (hold to keep going).
+**Zoom mode** shows “− 90 % +” at the top: ◀ ▶ zoom, ▼ goes back to the default zoom, OK, Back or
+the same button leave. None of them has a button until you give it one.
+(Code: [`state/PageTools`](../state/PageTools.kt), [`data/SiteZooms`](../data/SiteZooms.kt).)
+
 ## Remote or phone?
 The first press from a new device asks what it is: a remote or a phone app (the likely answer is
 picked: a device that held a button is a remote, one that only sends instant taps is a phone). On a

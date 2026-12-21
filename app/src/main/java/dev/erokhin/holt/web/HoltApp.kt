@@ -5,6 +5,7 @@ import android.net.Uri
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.Thumbnails
 import dev.erokhin.holt.web.engine.BrowserEngine
@@ -51,7 +52,8 @@ class HoltApp(context: Context) {
     val browser = BrowserController(engine, nav, library, toasts, prefs)
     val addons = AddonsController(engine, nav, toasts, prefs)
     private val helper = PageHelper(engine)
-    val page = PageTools(engine, helper, nav, toasts, closePopup = addons::closePopup)
+    private val zooms = SiteZooms(prefs.siteZooms, save = { prefs.siteZooms = it }, default = prefs.defaultZoom, keep = { prefs.saveHistory })
+    val page = PageTools(engine, helper, nav, toasts, zooms, closePopup = addons::closePopup)
     val player = ExternalPlayer(context, engine, helper, toasts)
     val settings = SettingsController(prefs, engine, toasts, context.filesDir)
     private val pictures = SharedPictures(context, browser, toasts)
@@ -72,10 +74,13 @@ class HoltApp(context: Context) {
         languages.onChange = { engine.runtime.settings.setLocales(Languages.webLocales(it)) }
         languages.onChange(languages.locale)
         settings.applyAppearance()
+        settings.onDefaultZoom = page::onDefaultZoom
         engine.setDefaultDesktop(prefs.desktopMode)
         engine.events = EngineEvents()
         library.keepHistory = { settings.saveHistory }
         library.autoClearRule = { settings.autoClear }
+        // Which sites were zoomed is history too.
+        library.onAllCleared = zooms::clear
         library.autoClear(sessionEnd = true)
         helper.listener = page.helperListener
         // Part of the history: off with it.
@@ -180,9 +185,11 @@ class HoltApp(context: Context) {
         }
     }
 
-    /** Runs a remote-button action (Settings → Remote buttons). */
-    fun perform(action: RemoteAction) {
+    /** Runs a remote-button action (Settings → Remote buttons). [repeat]: the button is held (see RemoteAction.repeats). */
+    fun perform(action: RemoteAction, repeat: Boolean = false) {
         cursor.cancelSelection()
+        // Any other action (a menu, scroll mode, video controls, another screen) ends zoom mode.
+        if (action != RemoteAction.ZOOM_MODE && action != RemoteAction.ZOOM_IN && action != RemoteAction.ZOOM_OUT) page.stopZoomMode()
         val browsing = nav.browsing
         when (action) {
             RemoteAction.MENU -> {
@@ -204,8 +211,19 @@ class HoltApp(context: Context) {
             RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) video.toggle()
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
+            RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) {
+                video.stop()
+                if (cursor.scrollMode) cursor.toggleScrollMode()
+                page.toggleZoomMode()
+            }
+            RemoteAction.ZOOM_IN -> if (onPage()) page.stepZoom(PageTools.ZOOM_STEP, repeat)
+            RemoteAction.ZOOM_OUT -> if (onPage()) page.stepZoom(-PageTools.ZOOM_STEP, repeat)
         }
     }
+
+    /** A page is on screen with nothing over it. */
+    private fun onPage(): Boolean =
+        nav.browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus
 
     /**
      * The Back button, from the innermost thing outwards. Returns false when there's nothing left
@@ -235,6 +253,7 @@ class HoltApp(context: Context) {
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS -> nav.leaveSecondary()
+            page.zoomMode && nav.screen == Screen.BROWSER -> page.stopZoomMode()
             video.pageMode && nav.screen == Screen.BROWSER -> video.stop()
             nav.screen == Screen.BROWSER -> browser.back()
             // From home: an empty extra tab closes; otherwise back to the open site.
@@ -295,7 +314,10 @@ class HoltApp(context: Context) {
             helper.attach(session)
         }
 
-        override fun onTabsChanged() = session.scheduleSave()
+        override fun onTabsChanged() {
+            page.onTabsChanged()
+            session.scheduleSave()
+        }
 
         /** A crashed page, or a frozen one the user chose to leave, was closed: go home. */
         override fun onContentFailed(url: String, crashed: Boolean) {
