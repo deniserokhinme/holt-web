@@ -5,7 +5,7 @@ package dev.erokhin.holt.web.state
  * - Once OK is let go, should the menu open for the page itself? Yes if the page hasn't opened
  *   it for a link, an image or a field, however long OK was held ([released]).
  * - Does a field's answer (an editable selection) belong to a long press ([forLongPress])? While
- *   OK is down (the page's own long press comes a little before ours) and until a little after
+ *   OK is down (the page's own long press is as long as ours and may come first) and until after
  *   it's let go (a slow TV may answer late). Not after a short click: that's just a click.
  * - Is the page's context menu (a link, an image) welcome ([contextMenuWelcome])? Almost always:
  *   it also comes from a mouse's right click, which never goes through OK. Not right after our

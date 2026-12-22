@@ -34,7 +34,8 @@ with a video. Not over the top bar, another panel or a dialog, and not in an add
 long press there is the popup's own). On plain text the page may still mark the word under the
 cursor, but nothing more: Mode → Select text starts selecting, from that word. A mouse's right
 click on a link or an image opens the same menu. The page's own long press is set to the same
-0.4 s, so a press is long for both or for neither: never a click on a link plus a menu.
+0.4 s, so a press is long for both or for neither: practically never a click on a link plus a
+menu (only a release within a few ms of 0.4 s could fall between the two).
 (Code: [`state/LongPress`](../state/LongPress.kt) decides what belongs to a long press,
 [`state/PageTools`](../state/PageTools.kt) opens the menu, `ui/browser/ContextMenu.kt` draws it,
 [`state/Modes`](../state/Modes.kt) turns the modes on.)
