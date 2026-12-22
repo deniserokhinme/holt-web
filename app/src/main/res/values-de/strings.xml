@@ -435,11 +435,10 @@
     <string name="settings_search_use">Verwenden</string>
 
     <string name="settings_appearance_title">Aussehen</string>
-    <string name="settings_appearance_subtitle">Das Holt-Design oder eine der Catppuccin-Varianten, Akzentfarbe und Schrift der Oberfläche.</string>
-    <string name="settings_appearance_theme">Design</string>
+    <string name="settings_appearance_theme">Designs</string>
     <string name="settings_appearance_light">hell</string>
     <string name="settings_appearance_dark">dunkel</string>
-    <string name="settings_appearance_font">Schrift</string>
+    <string name="settings_appearance_font">Schriften</string>
     <string name="settings_appearance_font_system">System</string>
     <string name="settings_appearance_background">Starthintergrund</string>
     <string name="settings_appearance_wallpaper_none">Keiner</string>
@@ -450,7 +449,6 @@
     <string name="settings_appearance_wallpaper_url">Bild von einem Link</string>
     <string name="settings_appearance_wallpaper_gallery">Von diesem Fernseher</string>
     <string name="settings_appearance_christmas">Weihnachtsstimmung</string>
-    <string name="settings_appearance_christmas_note">Schnee auf dem Startbildschirm, der sich auf die Karten legt (sie schütteln ihn ab, wenn du sie auswählst), und eine Mütze auf dem Logo.</string>
     <string name="settings_appearance_accent">Akzentfarbe</string>
     <string name="settings_appearance_background_set">Starthintergrund gesetzt</string>
     <string name="settings_appearance_background_updated">Starthintergrund aktualisiert</string>
@@ -472,8 +470,6 @@
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 
-    <string name="settings_slider_focused">◀ ▶ zum Einstellen · ▲ ▼ zum Verlassen</string>
-    <string name="settings_slider_idle">Auswählen zum Einstellen</string>
 
     <string name="settings_remote_title">Fernbedienungstasten</string>
     <string name="settings_remote_subtitle">Lege fest, welche Taste was macht. „Halten“ heißt: eine halbe Sekunde gedrückt halten.</string>
@@ -612,7 +608,7 @@
     <string name="remote_actions_zoom_in_label">Vergrößern</string>
     <string name="remote_actions_zoom_out_label">Verkleinern</string>
     <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
-    <string name="settings_appearance_text_size">Textgröße auf Websites</string>
+    <string name="settings_appearance_text_size">Standard-Textgröße</string>
     <string name="settings_appearance_page_zoom">Standard-Seitenzoom</string>
     <string name="settings_appearance_smaller">Kleiner</string>
     <string name="settings_appearance_bigger">Größer</string>

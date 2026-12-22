@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -189,16 +192,102 @@ internal fun Note(text: String, color: Color = C.Muted) {
 }
 
 @Composable
-internal fun Heading(title: String, subtitle: String) {
+internal fun Heading(title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, color = C.Text, fontSize = 28.sp)
-        Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
+        if (subtitle != null) Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
 }
 
 @Composable
 internal fun Label(text: String) {
     Text(text, color = C.Text, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp))
+}
+
+/** The mark of a choice: a filled circle with a check when chosen, an empty ring when not. */
+@Composable
+internal fun ChoiceMark(selected: Boolean) {
+    Box(
+        Modifier
+            .size(20.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) C.Text else Color.Transparent)
+            .border(2.dp, C.Text, RoundedCornerShape(50)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
+    }
+}
+
+/** A thin dark border on the chosen one (the focused one has the accent border instead). */
+private fun Modifier.chosen(selected: Boolean, focused: Boolean, shape: androidx.compose.ui.graphics.Shape) =
+    if (selected && !focused) border(1.dp, Color.Black.copy(alpha = 0.7f), shape) else this
+
+/**
+ * A choice as wide as what it says, so nothing is cut off: its mark, the title (in [font]) and
+ * maybe a line under it. [minWidth] lines up tiles with short names.
+ */
+@Composable
+internal fun Choice(
+    title: String,
+    selected: Boolean,
+    subtitle: String? = null,
+    font: androidx.compose.ui.text.font.FontFamily? = null,
+    minWidth: androidx.compose.ui.unit.Dp = 0.dp,
+    mark: @Composable () -> Unit = { ChoiceMark(selected) },
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    FocusBox(
+        onClick = onClick,
+        shape = shape,
+        color = TileColor,
+        focusedColor = TileFocusedColor,
+        grow = false,
+    ) { focused ->
+        Row(
+            Modifier
+                .height(if (subtitle != null) 64.dp else 48.dp)
+                .widthIn(min = minWidth)
+                .chosen(selected, focused, shape)
+                .padding(start = 17.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            mark()
+            Spacer(Modifier.width(13.dp))
+            Column {
+                Text(title, color = C.Text, fontSize = 17.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                if (subtitle != null) Text(subtitle, color = C.Text2, fontSize = 12.sp, fontFamily = font, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+/**
+ * A row of [Choice]s that runs past the right edge of the screen and scrolls sideways as the
+ * focus moves along it.
+ */
+@Composable
+internal fun ChoiceRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Row(
+        Modifier
+            .toRightEdge()
+            .horizontalScroll(rememberScrollState())
+            .padding(end = 28.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** Right padding of the open section, which a [ChoiceRow] reaches over to the screen's edge. */
+private val ContentEnd = 56.dp
+
+private fun Modifier.toRightEdge() = layout { measurable, constraints ->
+    val wider = if (constraints.hasBoundedWidth) constraints.maxWidth + ContentEnd.roundToPx() else constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = wider))
+    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placeable.width
+    layout(width, placeable.height) { placeable.place(0, 0) }
 }
 
 @Composable
@@ -215,20 +304,11 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
         Row(
             Modifier
                 .fillMaxSize()
-                .then(if (selected && !focused) Modifier.border(1.dp, Color.Black.copy(alpha = 0.7f), shape) else Modifier)
+                .chosen(selected, focused, shape)
                 .padding(horizontal = 17.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(20.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (selected) C.Text else Color.Transparent)
-                    .border(2.dp, C.Text, RoundedCornerShape(50)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
-            }
+            ChoiceMark(selected)
             Spacer(Modifier.width(13.dp))
             Text(title, color = C.Text, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.weight(1f))
@@ -329,7 +409,7 @@ internal fun ValueSlider(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (focused) TileFocusedColor else TileColor)
+            .background(TileFocusedColor)
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -340,24 +420,36 @@ internal fun ValueSlider(
                 }
             }
             .focusable(interactionSource = interaction)
-            .padding(horizontal = 17.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(lowLabel, color = C.Text2, fontSize = 13.sp)
+            Text(lowLabel, color = C.Text2, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
             if (preview != null) {
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(valueText(value), color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+            Text(valueText(value), color = C.Text, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            Text(highLabel, color = C.Text2, fontSize = 13.sp)
+            Text(highLabel, color = C.Text2, fontSize = 12.sp)
         }
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
-            Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(50)).background(C.Accent))
+        // A thin track; focused, it turns the accent and gets a knob to move with ◀ ▶.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(16.dp), contentAlignment = Alignment.CenterStart) {
+            val knobX = (maxWidth - 16.dp) * fraction
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(C.Bg))
+            Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(if (focused) C.Accent else C.Text))
+            if (focused) {
+                Box(
+                    Modifier
+                        .offset(x = knobX)
+                        .size(16.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(C.Accent)
+                        .border(3.dp, C.OnAccent.copy(alpha = 0.5f), RoundedCornerShape(50)),
+                )
+            }
         }
-        Text(stringResource(if (focused) R.string.settings_slider_focused else R.string.settings_slider_idle), color = C.Text2, fontSize = 12.sp)
     }
 }
 

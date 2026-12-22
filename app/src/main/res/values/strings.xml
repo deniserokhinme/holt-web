@@ -445,11 +445,10 @@
     <string name="settings_search_use">Use</string>
 
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_appearance_subtitle">The Holt theme or one of the Catppuccin flavors, accent color and the interface font.</string>
-    <string name="settings_appearance_theme">Theme</string>
+    <string name="settings_appearance_theme">Themes</string>
     <string name="settings_appearance_light">light</string>
     <string name="settings_appearance_dark">dark</string>
-    <string name="settings_appearance_font">Font</string>
+    <string name="settings_appearance_font">Fonts</string>
     <string name="settings_appearance_font_system">System</string>
     <string name="settings_appearance_background">Home background</string>
     <string name="settings_appearance_wallpaper_none">None</string>
@@ -460,7 +459,6 @@
     <string name="settings_appearance_wallpaper_url">Image from a link</string>
     <string name="settings_appearance_wallpaper_gallery">From this TV</string>
     <string name="settings_appearance_christmas">Christmas vibe</string>
-    <string name="settings_appearance_christmas_note">Snow on the home screen that settles on the cards (they shake it off when you pick them), and a hat on the logo.</string>
     <string name="settings_appearance_accent">Accent color</string>
     <string name="settings_appearance_background_set">Home background set</string>
     <string name="settings_appearance_background_updated">Home background updated</string>
@@ -482,8 +480,6 @@
     <string name="settings_cursor_nothing">nothing</string>
     <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
 
-    <string name="settings_slider_focused">◀ ▶ to adjust · ▲ ▼ to leave</string>
-    <string name="settings_slider_idle">Select to adjust</string>
 
     <string name="settings_remote_title">Remote buttons</string>
     <string name="settings_remote_subtitle">Choose which button does what. “Hold” means pressing it for half a second.</string>
@@ -622,8 +618,8 @@
     <string name="remote_actions_zoom_in_label">Zoom in</string>
     <string name="remote_actions_zoom_out_label">Zoom out</string>
     <string name="zoom_mode_hint">▲ ▶ bigger  ·  ▼ ◀ smaller  ·  OK or Back: done</string>
-    <string name="settings_appearance_text_size">Text size on sites</string>
-    <string name="settings_appearance_page_zoom">Default page zoom</string>
+    <string name="settings_appearance_text_size">Default text size</string>
+    <string name="settings_appearance_page_zoom">Default site zoom</string>
     <string name="settings_appearance_smaller">Smaller</string>
     <string name="settings_appearance_bigger">Bigger</string>
 </resources>
