@@ -86,6 +86,16 @@ class PageTools(
     private val menuSoon = Runnable { afterLongPress() }
 
     /**
+     * Another button went down (Back, a tab, …) before the menu opened: the user moved on, so the
+     * long press opens nothing. Right away, not once the next page commits (slow on a TV).
+     */
+    fun cancelPendingMenu() {
+        if (menuShown) return
+        handler.removeCallbacks(menuSoon)
+        longPress.forget()
+    }
+
+    /**
      * The long press went on a moment. If the page didn't open the menu for a link, an image or a
      * field, it opens anyway: for the page itself, with its modes. Not over something else that
      * came up meanwhile (the top bar, a panel). Once only per long press.
@@ -277,11 +287,6 @@ class PageTools(
 
     /** Another tab or site is on screen. */
     fun onPageChanged(url: String) {
-        // A long press whose menu hasn't opened yet was for the old page (Back while OK held).
-        if (!menuShown) {
-            handler.removeCallbacks(menuSoon)
-            longPress.forget()
-        }
         pageZoom = zoomOf(hostOf(url), engine.current.incognito)
         stopZoomMode()
     }
@@ -349,7 +354,11 @@ class PageTools(
         const val ZOOM_STEP = 0.1f
         private const val ZOOM_REPEAT_MS = 200L
 
-        /** After a long press is recognised, the page's own menu opens this much later if nothing came. */
-        private const val MENU_AFTER_MS = 200L
+        /**
+         * After a long press is recognised, the page's own menu opens this much later if nothing
+         * came. Past a phone's long press too (its finger stays down 250 ms after the long press),
+         * so the next tap goes to the menu whole.
+         */
+        private const val MENU_AFTER_MS = 300L
     }
 }
