@@ -614,10 +614,6 @@
     <string name="intro_controls_channel_note">scroll the page</string>
     <string name="intro_controls_top">▲ at the top</string>
     <string name="intro_controls_top_note">the top bar: address, tabs, add-ons</string>
-    <string name="intro_controls_left">◀ at the left edge</string>
-    <string name="intro_controls_left_note">the browser menu</string>
-    <string name="intro_controls_right">▶ at the right edge</string>
-    <string name="intro_controls_right_note">history and likes</string>
     <string name="intro_controls_menu">Menu or hold Back</string>
     <string name="intro_controls_menu_note">the browser menu</string>
     <string name="intro_controls_back">Back</string>

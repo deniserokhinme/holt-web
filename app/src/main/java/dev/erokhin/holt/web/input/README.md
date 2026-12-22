@@ -19,8 +19,7 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 | Hold OK | a ring of modes around the cursor (see below); let go without an arrow: link menu / text selection / paste into a field |
 | Channel + / − | scroll the page |
 | ▲ at the top edge | top bar (◀ ▶ between buttons, ▼ back to the page) |
-| ◀ at the left edge | browser menu (can be changed) |
-| ▶ at the right edge | history and likes (can be changed) |
+| ◀ / ▶ at the side edges | nothing until chosen (see Screen edges) |
 | Back | back in page history; on the first page — home |
 | Menu, or hold Back | browser menu |
 
@@ -42,7 +41,7 @@ state, [`RingKeys`](RingKeys.kt) turns the buttons into it, `ui/browser/ModeRing
 link's menu.
 
 ## Screen edges
-Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the
+Out of the box the side edges do nothing. Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the
 menu”. What each edge does is chosen in Settings → Remote buttons → Screen edges: the menu, history
 & likes, back, forward, tabs, the top bar, home, or nothing.
 

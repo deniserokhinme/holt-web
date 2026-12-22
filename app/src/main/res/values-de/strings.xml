@@ -604,10 +604,6 @@
     <string name="intro_controls_channel_note">die Seite scrollen</string>
     <string name="intro_controls_top">▲ ganz oben</string>
     <string name="intro_controls_top_note">die obere Leiste: Adresse, Tabs, Add-ons</string>
-    <string name="intro_controls_left">◀ am linken Rand</string>
-    <string name="intro_controls_left_note">das Browsermenü</string>
-    <string name="intro_controls_right">▶ am rechten Rand</string>
-    <string name="intro_controls_right_note">Verlauf und Favoriten</string>
     <string name="intro_controls_menu">Menü oder Zurück halten</string>
     <string name="intro_controls_menu_note">das Browsermenü</string>
     <string name="intro_controls_back">Zurück</string>

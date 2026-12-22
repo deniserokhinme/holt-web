@@ -610,10 +610,6 @@
     <string name="intro_controls_channel_note">przewijanie strony</string>
     <string name="intro_controls_top">▲ na samej górze</string>
     <string name="intro_controls_top_note">górny pasek: adres, karty, dodatki</string>
-    <string name="intro_controls_left">◀ przy lewej krawędzi</string>
-    <string name="intro_controls_left_note">menu przeglądarki</string>
-    <string name="intro_controls_right">▶ przy prawej krawędzi</string>
-    <string name="intro_controls_right_note">historia i polubione</string>
     <string name="intro_controls_menu">Menu lub przytrzymaj Wstecz</string>
     <string name="intro_controls_menu_note">menu przeglądarki</string>
     <string name="intro_controls_back">Wstecz</string>

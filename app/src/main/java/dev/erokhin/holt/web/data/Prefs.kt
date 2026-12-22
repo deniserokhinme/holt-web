@@ -82,13 +82,16 @@ class Prefs(context: Context) {
         get() = sp.getString("controllers", "[]") ?: "[]"
         set(v) = sp.edit().putString("controllers", v).apply()
 
-    /** What ◀ / ▶ pushing against the screen's edge does: a RemoteAction name, or "" for nothing. */
+    /**
+     * What ◀ / ▶ pushing against the screen's edge does: a RemoteAction name, or "" for nothing.
+     * Nothing until chosen (Settings → Remote buttons → Screen edges).
+     */
     var leftEdge: String
-        get() = sp.getString("edge_left", "MENU") ?: ""
+        get() = sp.getString("edge_left", "") ?: ""
         set(v) = sp.edit().putString("edge_left", v).apply()
 
     var rightEdge: String
-        get() = sp.getString("edge_right", "QUICK_HISTORY") ?: ""
+        get() = sp.getString("edge_right", "") ?: ""
         set(v) = sp.edit().putString("edge_right", v).apply()
 
     /** The first-launch welcome (add-ons, uBlock Origin) was shown and answered. */

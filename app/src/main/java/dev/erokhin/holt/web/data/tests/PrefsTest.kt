@@ -64,8 +64,10 @@ class PrefsTest {
     }
 
     @Test
-    fun screenEdgeDefaults() {
+    fun screenEdgesDoNothingUntilChosen() {
+        assertEquals("", prefs.leftEdge)
+        assertEquals("", prefs.rightEdge)
+        prefs.leftEdge = "MENU"
         assertEquals("MENU", prefs.leftEdge)
-        assertEquals("QUICK_HISTORY", prefs.rightEdge)
     }
 }

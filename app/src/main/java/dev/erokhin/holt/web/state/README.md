@@ -36,12 +36,12 @@ Reached with ▲ at the top of a page; ◀ ▶ move between buttons, ▼ goes ba
 Hidden in full screen.
 
 ## Menu
-Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with ◀ at the
-left edge of the screen. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
+Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with a
+screen edge set to it. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
 likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
 
 ## History and likes
-- The quick panel: ▶ at the right edge of the screen (Back or ◀ closes it).
+- The quick panel: the yellow button, or a screen edge set to it (Back or ◀ closes it).
 - The full history by day, with search and filters; delete entries, clear history, clear cookies
   per site or all.
 - Saving history can be turned off (Settings → Sites & data), which also clears what's there.

@@ -310,8 +310,6 @@ private fun ControlsPage() {
         R.string.intro_controls_ok to R.string.intro_controls_ok_note,
         R.string.intro_controls_channel to R.string.intro_controls_channel_note,
         R.string.intro_controls_top to R.string.intro_controls_top_note,
-        R.string.intro_controls_left to R.string.intro_controls_left_note,
-        R.string.intro_controls_right to R.string.intro_controls_right_note,
         R.string.intro_controls_menu to R.string.intro_controls_menu_note,
         R.string.intro_controls_back to R.string.intro_controls_back_note,
     )
