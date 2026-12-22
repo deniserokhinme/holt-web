@@ -47,4 +47,25 @@ class KeyBindingsTest {
         keys.takenBySystem(KeyEvent.KEYCODE_TV_INPUT)
         assertEquals(RemoteAction.ZOOM_MODE, keys.map.actionFor(KeyEvent.KEYCODE_PROG_RED, hold = false))
     }
+
+    @Test
+    fun anOlderAssignmentIsntUndoneByTheNextWait() {
+        keys.capturing = RemoteAction.ZOOM_MODE
+        keys.assign(KeyEvent.KEYCODE_PROG_RED, hold = false)
+        // Assigning the next action: the TV takes Red this time, before it reaches us.
+        keys.capturing = RemoteAction.SCROLL_MODE
+        keys.takenBySystem(KeyEvent.KEYCODE_PROG_RED)
+        assertEquals(RemoteAction.ZOOM_MODE, keys.map.actionFor(KeyEvent.KEYCODE_PROG_RED, hold = false))
+        assertEquals(RemoteAction.SCROLL_MODE, keys.capturing)
+    }
+
+    @Test
+    fun clearingSettlesTheLastAssignment() {
+        keys.capturing = RemoteAction.ZOOM_MODE
+        keys.assign(KeyEvent.KEYCODE_PROG_RED, hold = false)
+        keys.clear(RemoteAction.SCROLL_MODE)
+        keys.takenBySystem(KeyEvent.KEYCODE_PROG_RED)
+        assertEquals(RemoteAction.ZOOM_MODE, keys.map.actionFor(KeyEvent.KEYCODE_PROG_RED, hold = false))
+        assertNull(keys.capturing)
+    }
 }

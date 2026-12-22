@@ -69,8 +69,8 @@ class HoltApp(context: Context) {
         mapOf(
             Mode.SELECT to part({ cursor.selecting }, start = ::selectAtCursor, stop = cursor::cancelSelection),
             Mode.ZOOM to part({ page.zoomMode }, start = page::toggleZoomMode, stop = page::stopZoomMode),
-            // Full screen, "on" switches between the video and the cursor (see VideoControls.toggle).
-            Mode.VIDEO to part({ video.pageMode }, start = video::toggle, stop = video::stop),
+            // Full screen, "start" gives the buttons to the video (see VideoControls.start).
+            Mode.VIDEO to part({ video.pageMode }, start = video::start, stop = video::stop),
             Mode.SCROLL to part({ cursor.scrollMode }, start = cursor::toggleScrollMode, stop = cursor::toggleScrollMode),
         ),
     )
@@ -238,7 +238,10 @@ class HoltApp(context: Context) {
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
             RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.SCROLL)
-            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.VIDEO)
+            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) {
+                // Full screen the button switches between the video and the cursor; on a page it's a mode.
+                if (browser.fullScreen) video.toggle() else modes.toggle(Mode.VIDEO)
+            }
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
             RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) modes.enter(Mode.ZOOM)
@@ -374,6 +377,8 @@ class HoltApp(context: Context) {
 
     private inner class CursorEvents : CursorController.Callbacks {
         private val pageRect get() = cursor.pageRect
+
+        override fun onPress() = page.onPress()
 
         override fun onLongPress() = page.onLongPress()
 

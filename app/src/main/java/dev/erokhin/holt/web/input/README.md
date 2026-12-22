@@ -78,7 +78,8 @@ says so.
 
 **Zoom**: Zoom in / Zoom out step the page by 10 % (hold to keep going).
 **Zoom mode** shows “− 90 % +” at the top and what the buttons do at the bottom: ▲ ▶ bigger,
-▼ ◀ smaller, OK, Back or the same button leave. None of them has a button until you give it one.
+▼ ◀ smaller, OK, Back or the same button leave. On a remote none of them has a button until you
+give it one (a game controller's L2 / R2 zoom out / in); zoom mode is also in the long-press menu.
 (Code: [`state/PageTools`](../state/PageTools.kt), [`data/SiteZooms`](../data/SiteZooms.kt).)
 
 ## Remote or phone?
@@ -97,8 +98,9 @@ the likely answer picked. Settings → Remote buttons → Remotes and phones cha
 ## The phone as a remote
 The Google TV app on a phone works as a remote:
 - in the button mode, like the remote above;
-- in the swipe mode, swipes move the cursor and a tap clicks; a long press on text starts selecting
-  it, the cursor extends the selection and a tap copies it. In the top bar, swipes move between buttons.
+- in the swipe mode, swipes move the cursor and a tap clicks; a long press opens the menu, where
+  Mode → Select text starts selecting at the cursor: swipes extend it and a tap finishes it. In the
+  top bar, swipes move between buttons.
 
 ## A game controller
 An Xbox controller (or any other) works with no setup:

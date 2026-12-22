@@ -40,7 +40,15 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
         private set
 
     /** Waiting for a button press to assign to this action. */
-    var capturing by mutableStateOf<RemoteAction?>(null)
+    var capturing: RemoteAction?
+        get() = waitingFor
+        set(v) {
+            waitingFor = v
+            // A new wait: an older assignment is settled, the TV's button can't undo it any more.
+            if (v != null) undo = null
+        }
+
+    private var waitingFor by mutableStateOf<RemoteAction?>(null)
 
     fun keysFor(action: RemoteAction): List<KeyMap.Binding> {
         version
@@ -82,11 +90,13 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
     }
 
     fun clear(action: RemoteAction) {
+        undo = null
         map.clear(action)
         version++
     }
 
     fun reset() {
+        undo = null
         map.reset()
         version++
         toasts.show(R.string.remote_reset_done)

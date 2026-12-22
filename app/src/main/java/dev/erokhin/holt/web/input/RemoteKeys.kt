@@ -145,6 +145,16 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return true
         }
         val heldMs = event.eventTime - event.downTime
+        if (code != hold.code && hold.code != -1) {
+            // Another button went down meanwhile and took the hold over (its press stays): this
+            // one's release is judged by its length alone. Held long, its hold may have happened
+            // already: nothing.
+            if (heldMs < KeyHold.HOLD_MS) when {
+                short != null -> app.perform(short)
+                code == KeyEvent.KEYCODE_BACK -> back()
+            }
+            return true
+        }
         if (hold.up(code, heldMs)) map.actionFor(code, hold = true)?.let(app::perform)
         val wasHeld = hold.held && hold.code == code
         hold.clear()
@@ -164,17 +174,22 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
     private var captureCode = -1
     private var captureAt = 0L
 
+    /** A button already reported as the TV's (by [onWindowFocus]): its cut-off key-up is no news. */
+    private var reported = -1
+
     private fun capture(event: KeyEvent) {
         val code = event.keyCode
-        captureCode = code
-        captureAt = SystemClock.uptimeMillis()
         // The press was cut off: the TV took the focus away while it was held.
         if (event.action == KeyEvent.ACTION_UP && event.isCanceled) {
             captureHold.clear()
             captureCode = -1
-            app.keys.takenBySystem(code)
+            if (code != reported) app.keys.takenBySystem(code)
+            reported = -1
             return
         }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) reported = -1
+        captureCode = code
+        captureAt = SystemClock.uptimeMillis()
         if (event.action == KeyEvent.ACTION_DOWN) {
             if (captureHold.down(code, event.repeatCount, event.eventTime)) app.keys.assign(code, hold = true)
             return
@@ -204,6 +219,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         captureCode = -1
         if (SystemClock.uptimeMillis() - captureAt > SYSTEM_WINDOW_MS) return
         captureHold.clear()
+        reported = code
         app.keys.takenBySystem(code)
     }
 

@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
         app.openFromOutside(intent.data ?: return, intent.type)
     }
 
+    // Lint takes ComponentActivity's super.dispatchKeyEvent for androidx-internal; it's Activity's own.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // A remote's own OK right after a long one: nobody pressed it.
         if (isOkKey(event.keyCode) &&

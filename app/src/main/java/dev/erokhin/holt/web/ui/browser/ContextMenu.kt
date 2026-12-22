@@ -149,7 +149,9 @@ fun ContextMenu(app: HoltApp) {
             Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 9.sp)
         }
     }
-    FocusSoon(first)
+    // Again when what's in it changes (the page's answer came after its own menu opened), so
+    // the focus doesn't stay on a row that now does something else.
+    FocusSoon(first, key = Triple(el, selected, canPaste))
 }
 
 /** A mode at the bottom of the menu: its icon over its name. */

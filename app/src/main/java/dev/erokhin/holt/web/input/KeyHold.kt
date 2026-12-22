@@ -31,7 +31,7 @@ class KeyHold(private val holdMs: Long = HOLD_MS) {
     /**
      * The button went up after [heldMs]. Returns true if that makes it a hold now: it was held
      * long enough but sent no repeats to tell (some remotes and buttons don't), so the hold
-     * happens on the release. Forgets the press.
+     * happens on the release. The press is still remembered: [clear] forgets it.
      */
     fun up(code: Int, heldMs: Long): Boolean {
         val late = code == this.code && !held && heldMs >= holdMs

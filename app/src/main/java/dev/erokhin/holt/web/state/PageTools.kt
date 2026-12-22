@@ -51,62 +51,76 @@ class PageTools(
     var canPaste by mutableStateOf(false)
         private set
 
-    private var longPressAt = 0L
+    private val longPress = LongPress(SystemClock::uptimeMillis)
 
-    /** A long press on the page that hasn't opened the menu yet. */
-    private var longPressWaiting = false
+    /** The open menu is the page's own, opened after the long press (nothing came from the page). */
+    private var pageMenu = false
+
+    /** OK went down: an earlier long press is over. */
+    fun onPress() = longPress.press()
 
     /** OK has been held on the page long enough to count as a long press. */
-    fun onLongPress() {
-        longPressAt = SystemClock.uptimeMillis()
-        longPressWaiting = true
-    }
+    fun onLongPress() = longPress.held()
 
     /**
      * The long press ended. If the page didn't open the menu for a link, an image or a field,
-     * it opens anyway: for the page itself, with its modes.
+     * it opens anyway: for the page itself, with its modes. Not over something else that came up
+     * meanwhile (the top bar, a panel).
      */
     fun afterLongPress() {
-        if (!longPressWaiting || !recentLongPress()) return
-        longPressWaiting = false
-        if (nav.overlay == Overlay.CONTEXT) return
+        if (!longPress.released()) return
+        if (nav.overlay != Overlay.NONE || nav.barFocus) return
         contextElement = null
+        selectedText = null
+        canPaste = false
+        openMenu(page = true)
+    }
+
+    fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
+        if (element.linkUri.isNullOrBlank() && element.srcUri.isNullOrBlank()) return
+        // Only for a long press on the page: not a late one after its menu closed.
+        if (!longPress.recent || !canTakeOver()) return
+        contextElement = element
         selectedText = null
         canPaste = false
         openMenu()
     }
 
-    private fun recentLongPress() = SystemClock.uptimeMillis() - longPressAt < 2500
-
-    fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
-        if (element.linkUri.isNullOrBlank() && element.srcUri.isNullOrBlank()) return
-        contextElement = element
-        openMenu()
-    }
-
     fun onSelection(sel: GeckoSession.SelectionActionDelegate.Selection?) {
-        // While the menu is open keep what we captured; the page's selection goes away on blur.
-        if (sel == null || nav.overlay == Overlay.CONTEXT || !recentLongPress()) return
+        // While a menu for something is open keep what we captured; the page's selection goes
+        // away on blur. The page's own menu gives way: the field's answer came late.
+        if (sel == null || !longPress.recent || !canTakeOver()) return
         val editable = sel.isActionAvailable(GeckoSession.SelectionActionDelegate.ACTION_PASTE) ||
             (sel.flags and GeckoSession.SelectionActionDelegate.FLAG_IS_EDITABLE) != 0
         // Plain text: the menu comes after the long press (afterLongPress); Select text is in it.
         if (editable) {
+            contextElement = null
             selectedText = sel.text.takeIf { it.isNotBlank() }
             canPaste = true
             openMenu()
         }
     }
 
+    /** The page's answer may open the menu: nothing is over the page, or just the page's own menu. */
+    private fun canTakeOver(): Boolean = when (nav.overlay) {
+        Overlay.NONE, Overlay.POPUP -> !nav.barFocus
+        Overlay.CONTEXT -> pageMenu
+        else -> false
+    }
+
     fun closeMenu() {
         contextElement = null
         selectedText = null
         canPaste = false
+        pageMenu = false
+        longPress.closed()
         nav.close(Overlay.CONTEXT)
     }
 
-    private fun openMenu() {
+    private fun openMenu(page: Boolean = false) {
         if (!nav.browsing) return
-        longPressWaiting = false
+        longPress.answered()
+        pageMenu = page
         if (nav.overlay == Overlay.POPUP) closePopup()
         nav.overlay = Overlay.CONTEXT
     }
@@ -116,6 +130,7 @@ class PageTools(
             toasts.show(R.string.page_nothing_selected)
             return
         }
+        if (nav.overlay != Overlay.NONE) return
         contextElement = null
         canPaste = false
         selectedText = text

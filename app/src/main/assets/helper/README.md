@@ -16,8 +16,10 @@ The other way round, “Open on phone (QR)” in the page menus shows the curren
 open it on a phone.
 
 ## Copy
-On a page: hold OK on text → extend the selection with the cursor → OK → “Copy text”.
-With the phone's Google TV app in the swipe mode: a long press on text, swipe to extend, tap to copy.
+On a page: put the cursor at the start of the text, hold OK → Mode → **Select text** → extend the
+selection with the cursor → OK → “Copy text”.
+With the phone's Google TV app in the swipe mode: a long press → Select text, swipe to extend, tap
+to finish → “Copy text”.
 
 ## Paste
 - Into a page field: hold OK in the field → **Paste**. The text lands in the last field you were in,

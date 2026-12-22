@@ -44,7 +44,10 @@ class CursorController(
     private val callbacks: Callbacks,
 ) {
     interface Callbacks {
-        /** OK has been held on the page long enough to count as a long press. */
+        /** OK went down (a new press: an earlier long press is over). */
+        fun onPress() {}
+
+        /** OK has been held on the page (not in an add-on's popup) long enough to count as a long press. */
         fun onLongPress() {}
 
         /** A phone's long press (see [onKey]) was let go a moment after its key-up. */
@@ -238,7 +241,10 @@ class CursorController(
             if (g.repeat == 0) {
                 pressed = true
                 pointer.up() // a phone long press still being held
-                pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
+                callbacks.onPress()
+                // In an add-on's popup a long press is the popup's own: no menu for the page.
+                val onPage = !inPopup
+                pointer.down(LONG_PRESS_MS) { if (onPage) callbacks.onLongPress() }
             }
             return
         }
