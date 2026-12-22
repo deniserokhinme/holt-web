@@ -156,6 +156,20 @@ class CursorController(
             }
             barHold = false
         }
+        // The arrow that chose from the ring: held on, it's still that choice, not the mode's.
+        if (choosingArrow && g is Gesture.Arrow) {
+            if (!g.down) choosingArrow = false
+            return
+        }
+        // The ring open: an arrow turns its mode on.
+        if (wheel.open && g is Gesture.Arrow && g.down && g.repeat == 0) {
+            val mode = wheel.choose(g.dx, g.dy) ?: return
+            choosingArrow = true
+            pressed = false
+            touch()
+            callbacks.onWheelPick(mode)
+            return
+        }
         // OK held, or the ring up: an arrow points at a mode on the ring once it's up, and does
         // nothing before. Key-ups go on (an arrow pressed before OK must still stop the cursor).
         if ((wheel.holding || wheel.shown) && g !is Gesture.Ok) {
@@ -312,6 +326,9 @@ class CursorController(
         }
         return true
     }
+
+    /** An arrow chose from the ring and isn't let go yet (see [onGesture]). */
+    private var choosingArrow = false
 
     /** Closes the ring of modes if it's up (Back). Returns false if it wasn't. */
     fun closeWheel(): Boolean {

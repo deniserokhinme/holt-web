@@ -42,16 +42,22 @@ class ModeWheelTest {
     }
 
     // A TV remote: nothing for the arrows while OK is held, so they come after.
-    @Test fun onTheOpenRingAnArrowThenOkTurnsAModeOn() {
+    @Test fun onTheOpenRingAnArrowTurnsAModeOn() {
+        val chosen = listOf(0 to -1, 0 to 1, -1 to 0, 1 to 0).map { (dx, dy) ->
+            wheel.down(0L)
+            wheel.due(1000L)
+            wheel.up(1500L)
+            wheel.choose(dx, dy).also { assertFalse(wheel.shown) }
+        }
+        assertEquals(listOf(Mode.SCROLL, Mode.SELECT, Mode.ZOOM, Mode.VIDEO), chosen)
+    }
+
+    @Test fun withOkHeldOrNoRingArrowsChooseNothing() {
+        assertNull(wheel.choose(0, -1))
         wheel.down(0L)
         wheel.due(1000L)
-        wheel.up(1500L)
-        assertTrue(wheel.point(0, -1))
-        assertTrue(wheel.point(1, 0))
-        wheel.down(3000L)
-        assertFalse(wheel.due(4500L)) // OK on the ring brings up no other
-        assertEquals(Release.Picked(Mode.VIDEO), wheel.up(3100L))
-        assertFalse(wheel.shown)
+        assertNull(wheel.choose(0, -1)) // still held: that's pointing
+        assertTrue(wheel.shown)
     }
 
     @Test fun okOnTheOpenRingWithNothingPointedAtIsARightClick() {

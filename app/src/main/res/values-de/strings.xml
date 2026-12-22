@@ -468,15 +468,15 @@
     <string name="settings_wheel_half">Modi nach 0,5 s</string>
     <string name="settings_wheel_one">Modi nach 1 s</string>
     <string name="settings_wheel_off">Rechtsklick</string>
-    <string name="settings_wheel_note">Ein Ring um den Cursor: ▲ scrollen, ▼ Text markieren, ◀ zoomen, ▶ Video. OK loslassen, dann wählt ein Pfeil aus und OK schaltet es ein; OK ohne Auswahl ist ein Rechtsklick, Zurück schließt den Ring.</string>
+    <string name="settings_wheel_note">Ein Ring um den Cursor: ▲ scrollen, ▼ Text markieren, ◀ zoomen, ▶ Video. OK loslassen, dann schaltet ein Pfeil einen Modus ein. OK auf dem Ring ist ein Rechtsklick, Zurück schließt ihn.</string>
     <string name="settings_wheel_off_note">OK halten ist sofort ein Rechtsklick, ohne Ring.</string>
     <string name="wheel_scroll">Scrollen</string>
     <string name="wheel_select">Text markieren</string>
     <string name="wheel_zoom">Zoom</string>
     <string name="wheel_video">Video</string>
-    <string name="wheel_release">Loslassen, dann mit den Pfeilen wählen</string>
+    <string name="wheel_release">Loslassen, dann mit einem Pfeil wählen</string>
     <string name="wheel_right_click">OK: Rechtsklick · Zurück: schließen</string>
-    <string name="wheel_turn_on">OK: einschalten</string>
+    <string name="wheel_turn_on">Loslassen: einschalten</string>
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 

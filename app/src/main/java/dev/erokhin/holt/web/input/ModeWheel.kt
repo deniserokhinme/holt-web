@@ -7,13 +7,13 @@ import dev.erokhin.holt.web.state.Mode
 
 /**
  * Holding OK on a page: after [delayMs] a ring of modes comes up around the cursor, and stays up
- * once OK is let go. An arrow points at a mode ([focused]: ▲ scroll, ▼ select text, ◀ zoom,
- * ▶ video; another arrow points elsewhere), and OK turns it on. OK with nothing pointed at is a
- * right click (a long press on the page); Back closes the ring. A short press is a click, as always.
+ * once OK is let go. An arrow then turns a mode on ([choose]: ▲ scroll, ▼ select text, ◀ zoom,
+ * ▶ video). OK on the ring is a right click (a long press on the page); Back closes it. A short
+ * press is a click, as always.
  *
  * Most TV remotes send nothing for an arrow while OK is held, so the ring can't count on both at
- * once. One that can (a controller, the emulator) may point while still holding OK: letting go
- * then turns the mode on straight away.
+ * once. One that can (a controller, the emulator) may point while still holding OK ([focused]):
+ * letting go turns that mode on.
  *
  * [delayMs] 0 (Settings → Cursor): no ring; holding OK is a long press while it's held, as before.
  */
@@ -70,16 +70,25 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
         return true
     }
 
-    /** An arrow while the ring is up points at a mode. Returns false if the ring isn't up. */
+    /** An arrow with OK held and the ring up points at a mode. Returns false if the ring isn't up. */
     fun point(dx: Int, dy: Int): Boolean {
         if (!shown) return false
-        focused = when {
-            dy < 0 -> Mode.SCROLL
-            dy > 0 -> Mode.SELECT
-            dx < 0 -> Mode.ZOOM
-            else -> Mode.VIDEO
-        }
+        focused = modeOf(dx, dy)
         return true
+    }
+
+    /** An arrow on the [open] ring: its mode, and the ring goes. Null if the ring isn't open. */
+    fun choose(dx: Int, dy: Int): Mode? {
+        if (!open) return null
+        cancel()
+        return modeOf(dx, dy)
+    }
+
+    private fun modeOf(dx: Int, dy: Int): Mode = when {
+        dy < 0 -> Mode.SCROLL
+        dy > 0 -> Mode.SELECT
+        dx < 0 -> Mode.ZOOM
+        else -> Mode.VIDEO
     }
 
     /** OK let go: what it was. */

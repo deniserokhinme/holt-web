@@ -29,11 +29,10 @@ cursor hides; any arrow brings it back.
 
 **The ring of modes**: hold OK for a second and a ring comes up around the cursor. While still
 it stays up once OK is let go: most TV remotes send nothing for an arrow while OK is held. An
-arrow points at a mode and its section grows: ▲ scroll, ▼ select text from the cursor, ◀ zoom,
-▶ video controls (on a page with a video); another arrow points elsewhere. OK turns on the one
-pointed at, OK with none is a right click (as holding OK always was), Back closes the ring and
-later leaves the mode. Where an arrow does come while OK is held (a controller), letting go
-turns its mode on straight away.
+arrow then turns a mode on: ▲ scroll, ▼ select text from the cursor, ◀ zoom, ▶ video controls
+(on a page with a video). OK on the ring is a right click (as holding OK always was), Back closes
+the ring and later leaves the mode. Where an arrow does come while OK is held (a controller), it
+points at a mode, its section grows, and letting go of OK turns it on.
 
 **A remote's echo**: a TCL remote sends a short OK of its own ~200 ms after a long one ends.
 [`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the ring or a
