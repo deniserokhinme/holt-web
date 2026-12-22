@@ -476,7 +476,6 @@
     <string name="wheel_video">Video</string>
     <string name="wheel_release">Loslassen, dann mit einem Pfeil wählen</string>
     <string name="wheel_right_click">OK: Rechtsklick · Zurück: schließen</string>
-    <string name="wheel_turn_on">Loslassen: einschalten</string>
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 

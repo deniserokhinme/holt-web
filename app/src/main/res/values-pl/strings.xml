@@ -480,7 +480,6 @@
     <string name="wheel_video">Wideo</string>
     <string name="wheel_release">Puść, potem wybierz strzałką</string>
     <string name="wheel_right_click">OK: prawy klik · Wstecz: zamknij</string>
-    <string name="wheel_turn_on">Puść: włącz</string>
     <string name="settings_cursor_nothing">nic</string>
     <string name="settings_cursor_edges">◀ przy lewej krawędzi – %1$s · ▶ przy prawej krawędzi – %2$s</string>
 

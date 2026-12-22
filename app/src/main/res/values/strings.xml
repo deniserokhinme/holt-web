@@ -486,7 +486,6 @@
     <string name="wheel_video">Video</string>
     <string name="wheel_release">Let go, then pick with an arrow</string>
     <string name="wheel_right_click">OK: right click · Back: close</string>
-    <string name="wheel_turn_on">Let go: turn on</string>
     <string name="settings_cursor_nothing">nothing</string>
     <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
 

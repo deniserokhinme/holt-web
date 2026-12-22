@@ -27,18 +27,19 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 At the top and bottom edges the cursor scrolls the page. After a few seconds without moving, the
 cursor hides; any arrow brings it back.
 
-**The ring of modes**: hold OK for a second and a ring comes up around the cursor. While still
-it stays up once OK is let go: most TV remotes send nothing for an arrow while OK is held. An
+**The ring of modes**: hold OK for a second and a ring comes up around the cursor. It
+stays up once OK is let go: most TV remotes send nothing for an arrow while OK is held. An
 arrow then turns a mode on: ▲ scroll, ▼ select text from the cursor, ◀ zoom, ▶ video controls
 (on a page with a video). OK on the ring is a right click (as holding OK always was), Back closes
-the ring and later leaves the mode. Where an arrow does come while OK is held (a controller), it
-points at a mode, its section grows, and letting go of OK turns it on.
+the ring and later leaves the mode. The chosen section grows and takes the accent colour for a
+moment before its mode goes on. Settings → Cursor: the ring after 0.5 s, after 1 s, or never
+(then holding OK is the right click straight away). (Code: [`ModeWheel`](ModeWheel.kt) is the
+state, [`RingKeys`](RingKeys.kt) turns the buttons into it, `ui/browser/ModeRing.kt` draws it,
+[`state/Modes`](../state/Modes.kt) turns the modes on.)
 
 **A remote's echo**: a TCL remote sends a short OK of its own ~200 ms after a long one ends.
 [`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the ring or a
-link's menu. Settings → Cursor: the ring after 0.5 s, after 1 s, or
-never (then holding OK is the right click straight away). (Code: [`ModeWheel`](ModeWheel.kt),
-[`state/Modes`](../state/Modes.kt).)
+link's menu.
 
 ## Screen edges
 Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the
