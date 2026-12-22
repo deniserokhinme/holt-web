@@ -88,14 +88,3 @@ fun SitePanel(app: HoltApp) {
     }
     FocusSoon(first)
 }
-
-@Composable
-private fun PanelRow(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(12.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}

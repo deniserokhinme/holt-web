@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -132,7 +131,7 @@ fun ContextMenu(app: HoltApp) {
             // Round and round: ▲ on the first row goes to the last (the bottom row of modes),
             // ▼ on the bottom row back to the first.
             rows.forEachIndexed { i, (label, icon, action) ->
-                ContextRow(label, icon, if (i == 0) Modifier.focusRequester(first).onArrow(Key.DirectionUp, last) else Modifier, action)
+                PanelRow(label, icon, if (i == 0) Modifier.focusRequester(first).onArrow(Key.DirectionUp, last) else Modifier, action)
             }
 
             // The modes, in one row: the menu closes, then the mode goes on (Select text starts
@@ -179,26 +178,15 @@ private fun ModeChip(label: String, icon: ImageVector, modifier: Modifier, onCli
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = C.ink(lit, C.Text2), modifier = Modifier.size(18.dp))
             Spacer(Modifier.height(4.dp))
             // A long name (Video controls, Sterowanie wideo) takes a second line.
             Text(
-                label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
+                label, color = C.ink(lit), fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
         }
     }
 }
 
-@Composable
-private fun ContextRow(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    // A wide row grows less.
-    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(12.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
 

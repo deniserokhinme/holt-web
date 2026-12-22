@@ -177,6 +177,8 @@ class BrowserEngine(context: Context) {
         }
         _tabs.addAll(restored)
         switchTo(restored[currentIndex.coerceIn(0, restored.lastIndex)].id)
+        // The others wait in the background until first shown (see loadIfRestored).
+        restored.forEach { if (it !== current) it.session.setActive(false) }
         if (!blank.hasPage && blank !== current) {
             _tabs.remove(blank)
             blank.session.close()
@@ -357,14 +359,20 @@ class BrowserEngine(context: Context) {
         if (s.tab === tab && s.script == null) stall = null
     }
 
-    /** The app goes to the background: forget any probe in flight. */
+    /**
+     * The app goes to the background: forget any probe in flight, and let the page on screen rest
+     * (no drawing, throttled timers) while another app is on the TV. A playing video or music
+     * goes on (it can be stopped from the page).
+     */
     fun onHostPause() {
         current.probeToken++
+        runCatching { current.session.setActive(false) }
     }
 
-    /** Back in the foreground: make sure the page on screen still answers. */
+    /** Back in the foreground: wake the page on screen and make sure it still answers. */
     fun onHostResume() {
         val tab = current
+        runCatching { tab.session.setActive(true) }
         if (tab.recovering || !tab.hasPage || stall != null) return
         probe(tab)
     }

@@ -47,7 +47,8 @@ class AddonsController(
 
     private val defaultActions = mutableStateMapOf<String, WebExtension.Action>()
     private val pageActions = mutableStateMapOf<String, WebExtension.Action>()
-    private val attachedSessions = HashSet<String>()
+    /** Which add-ons each tab's session already has its buttons wired for; closed tabs drop out by themselves. */
+    private val attachedSessions = java.util.WeakHashMap<GeckoSession, MutableSet<String>>()
 
     var popup by mutableStateOf<AddonPopup?>(null)
         private set
@@ -214,7 +215,7 @@ class AddonsController(
     }
 
     private fun attach(ext: WebExtension, session: GeckoSession) {
-        if (attachedSessions.add(ext.id + "@" + System.identityHashCode(session))) {
+        if (attachedSessions.getOrPut(session) { HashSet() }.add(ext.id)) {
             manager.attachActions(ext, session, actionListener)
         }
     }

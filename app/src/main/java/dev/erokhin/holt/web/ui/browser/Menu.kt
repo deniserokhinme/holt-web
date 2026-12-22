@@ -101,33 +101,33 @@ fun MenuDrawer(app: HoltApp) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 // The page plays a video another app can open (VLC, MX Player, Kodi, …).
                 app.player.video?.let { video ->
-                    MenuRow(app.player.label(video), Icons.Filled.PlayArrow) {
+                    PanelRow(app.player.label(video), Icons.Filled.PlayArrow) {
                         app.nav.overlay = Overlay.NONE
                         app.player.play()
                     }
                 }
                 // The remote plays, pauses and seeks the video without full screen (e.g. to skip an ad).
                 if (app.engine.current.hasVideo || app.video.pageMode) {
-                    MenuRow(stringResource(if (app.video.pageMode) R.string.menu_video_controls_off else R.string.menu_video_controls), Icons.Filled.PlayArrow) {
+                    PanelRow(stringResource(if (app.video.pageMode) R.string.menu_video_controls_off else R.string.menu_video_controls), Icons.Filled.PlayArrow) {
                         app.nav.overlay = Overlay.NONE
                         app.modes.toggle(dev.erokhin.holt.web.state.Mode.VIDEO)
                     }
                 }
-                MenuRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) { app.browser.toggleTabDesktop() }
-                MenuRow(stringResource(R.string.bar_home), Icons.Filled.Home) { app.nav.show(Screen.HOME) }
-                MenuRow(stringResource(R.string.menu_tabs, app.browser.tabs.size), HoltIcons.Tabs) { app.browser.showTabs() }
-                MenuRow(stringResource(R.string.menu_new_tab), HoltIcons.Tabs) { app.browser.newTab() }
-                MenuRow(stringResource(R.string.menu_new_incognito_tab), HoltIcons.Incognito) { app.browser.newIncognitoTab() }
-                MenuRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
-                MenuRow(stringResource(R.string.menu_site_info), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
-                MenuRow(stringResource(R.string.bar_history), HoltIcons.Clock) { app.nav.showHistory() }
-                MenuRow(stringResource(R.string.menu_likes), Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
-                MenuRow(stringResource(R.string.menu_downloads), HoltIcons.Download) { app.nav.showDownloads() }
-                MenuRow(stringResource(R.string.menu_addons), HoltIcons.Puzzle) { app.nav.showSettings("addons") }
-                MenuRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
+                PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) { app.browser.toggleTabDesktop() }
+                PanelRow(stringResource(R.string.bar_home), Icons.Filled.Home) { app.nav.show(Screen.HOME) }
+                PanelRow(stringResource(R.string.menu_tabs, app.browser.tabs.size), HoltIcons.Tabs) { app.browser.showTabs() }
+                PanelRow(stringResource(R.string.menu_new_tab), HoltIcons.Tabs) { app.browser.newTab() }
+                PanelRow(stringResource(R.string.menu_new_incognito_tab), HoltIcons.Incognito) { app.browser.newIncognitoTab() }
+                PanelRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
+                PanelRow(stringResource(R.string.menu_site_info), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
+                PanelRow(stringResource(R.string.bar_history), HoltIcons.Clock) { app.nav.showHistory() }
+                PanelRow(stringResource(R.string.menu_likes), Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
+                PanelRow(stringResource(R.string.menu_downloads), HoltIcons.Download) { app.nav.showDownloads() }
+                PanelRow(stringResource(R.string.menu_addons), HoltIcons.Puzzle) { app.nav.showSettings("addons") }
+                PanelRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
 
-                MenuRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
-                MenuRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
+                PanelRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
+                PanelRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
                     app.nav.overlay = Overlay.NONE
                     app.exit()
                 }
@@ -153,9 +153,9 @@ private fun MenuAction(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            val ink = if (lit) C.OnAccent else if (enabled) C.Text else C.Disabled
+            val ink = C.ink(lit, if (enabled) C.Text else C.Disabled)
             if (icon != null) {
-                Icon(icon, null, tint = if (lit) C.OnAccent else if (enabled) tint else C.Disabled, modifier = Modifier.size(18.dp))
+                Icon(icon, null, tint = C.ink(lit, if (enabled) tint else C.Disabled), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.height(4.dp))
                 // A long name takes a second line rather than being cut off.
                 Text(label, color = ink, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
@@ -166,13 +166,3 @@ private fun MenuAction(
     }
 }
 
-@Composable
-private fun MenuRow(label: String, icon: ImageVector, onClick: () -> Unit) {
-    AccentBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(10.dp), focusScale = 1.02f) { lit ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(12.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}

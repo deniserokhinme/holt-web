@@ -58,6 +58,7 @@ import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.engine.AdBlockState
 import dev.erokhin.holt.web.engine.AddonManager
 import androidx.compose.ui.res.stringResource
+import dev.erokhin.holt.web.ui.components.DialogCard
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.settings.HoltDropButton
 import dev.erokhin.holt.web.ui.settings.HoltDropProblem
@@ -80,14 +81,13 @@ fun Welcome(app: HoltApp) {
     val holder = remember { FocusRequester() }
     var holderFocused by remember { mutableStateOf(false) }
     // A pop-up over the screen: the home screen stays visible around it.
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f))
-            // Taps don't reach the screen under it.
-            .pointerInput(Unit) { detectTapGestures { } }
-            // Opened by a tap (touch mode), the buttons can't take focus yet, so the pop-up itself
-            // holds it: the remote's keys never reach the screen behind. The first key moves it to Next.
+    DialogCard(
+        width = 520.dp,
+        modifier = Modifier.height(340.dp),
+        spacing = 0.dp,
+        // Opened by a tap (touch mode), the buttons can't take focus yet, so the pop-up itself
+        // holds it: the remote's keys never reach the screen behind. The first key moves it to Next.
+        outer = Modifier
             .focusRequester(holder)
             .onFocusChanged { holderFocused = it.isFocused }
             .focusable()
@@ -96,21 +96,7 @@ fun Welcome(app: HoltApp) {
                 if (e.type == KeyEventType.KeyDown) runCatching { next.requestFocus() }
                 true
             },
-        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            Modifier
-                // The remote stays inside the pop-up: the arrows can't move focus to what's behind it.
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-                .width(520.dp)
-                .height(340.dp)
-                .shadow(24.dp, RoundedCornerShape(20.dp))
-                .clip(RoundedCornerShape(20.dp))
-                .background(C.Panel)
-                .border(1.dp, C.Border, RoundedCornerShape(20.dp))
-                .padding(horizontal = 24.dp, vertical = 22.dp),
-        ) {
             AnimatedContent(
                 targetState = page,
                 transitionSpec = {
@@ -162,7 +148,6 @@ fun Welcome(app: HoltApp) {
                     primary = true,
                 )
             }
-        }
     }
     LaunchedEffect(Unit) {
         repeat(5) {
@@ -210,9 +195,7 @@ private fun ColumnScope.LanguagePage(app: HoltApp) {
     Title(stringResource(R.string.intro_language_title))
     Body(stringResource(R.string.intro_language_body))
     Spacer(Modifier.height(4.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LanguageChoice(app)
-    }
+    LanguageChoice(app, gap = 8.dp)
     Spacer(Modifier.weight(1f))
     Note(stringResource(R.string.intro_language_note))
 }

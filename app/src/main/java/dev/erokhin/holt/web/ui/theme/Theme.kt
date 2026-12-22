@@ -107,10 +107,6 @@ object Catppuccin {
     fun flavor(id: String) = flavors.firstOrNull { it.id == id } ?: holt
 }
 
-/**
- * Current colors. Every property reads Compose state, so changing the flavor or accent
- * recolors the whole UI immediately.
- */
 /** Interface fonts bundled with the app (all SIL Open Font License). */
 object Fonts {
     class Option(val id: String, val name: String, val family: FontFamily, val note: String)
@@ -132,6 +128,10 @@ object Fonts {
     fun byId(id: String) = options.firstOrNull { it.id == id } ?: options.first()
 }
 
+/**
+ * Current colors. Every property reads Compose state, so changing the flavor or accent
+ * recolors the whole UI immediately.
+ */
 object C {
     var flavor by mutableStateOf(Catppuccin.holt)
     var fontId by mutableStateOf("instrument")
@@ -163,11 +163,16 @@ object C {
 
     /** Color of a named accent in the current theme. "holt" is the periwinkle from the Holt design. */
     fun accentColor(name: String): Color = when (name) {
-        HOLT_ACCENT -> if (flavor.isLight) c("#4355b9") else c("#bac3ff")
+        HOLT_ACCENT -> if (flavor.isLight) HoltAccentLight else HoltAccentDark
         else -> flavor.accents[name] ?: flavor.accents.getValue("blue")
     }
 
-    private fun holtOnAccent() = if (flavor.isLight) Color.White else c("#001a7e")
+    // Parsed once: the accent is read by every focusable item.
+    private val HoltAccentLight = c("#4355b9")
+    private val HoltAccentDark = c("#bac3ff")
+    private val HoltOnAccentDark = c("#001a7e")
+
+    private fun holtOnAccent() = if (flavor.isLight) Color.White else HoltOnAccentDark
 
     /** Content color for something that fills with the accent when focused. */
     fun content(focused: Boolean, enabled: Boolean = true) = when {
@@ -175,6 +180,9 @@ object C {
         focused -> OnAccent
         else -> Text
     }
+
+    /** Text or icon color on an item: dark on the accent when [lit] (focused), [rest] otherwise. */
+    fun ink(lit: Boolean, rest: Color = Text): Color = if (lit) OnAccent else rest
     val Green get() = flavor.accents.getValue("green")
     val Red get() = flavor.accents.getValue("red")
 
