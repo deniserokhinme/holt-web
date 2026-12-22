@@ -173,26 +173,27 @@ private fun Modifier.onArrow(arrow: Key, to: FocusRequester): Modifier = onPrevi
 /** A mode at the bottom of the menu: its icon over its name. */
 @Composable
 private fun ModeChip(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(9.dp), color = C.Surface, focusedColor = C.Surface2, grow = false) {
+    AccentBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(9.dp), color = C.Surface) { lit ->
         Column(
             Modifier.fillMaxSize().padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(16.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(16.dp))
             Spacer(Modifier.height(3.dp))
-            Text(label, color = C.Text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
 private fun ContextRow(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), color = Color.Transparent, focusedColor = C.Surface2, grow = false) {
+    // A wide row grows less.
+    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
         Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(14.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(10.dp))
-            Text(label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

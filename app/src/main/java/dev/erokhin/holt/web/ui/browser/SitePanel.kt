@@ -91,11 +91,11 @@ fun SitePanel(app: HoltApp) {
 
 @Composable
 private fun PanelRow(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), color = Color.Transparent, focusedColor = C.Surface2, grow = false) {
+    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
         Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(14.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(10.dp))
-            Text(label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
