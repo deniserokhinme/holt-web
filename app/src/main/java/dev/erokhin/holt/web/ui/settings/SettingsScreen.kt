@@ -196,24 +196,12 @@ internal fun Note(text: String, color: Color = C.Muted) {
     Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
 }
 
-/**
- * A section's title. [focusable]: the focus can rest on it, unseen (as if nothing had it), for a
- * section whose items keep ◀ ▶ for themselves (sliders): from here ◀ goes back to the list of
- * sections.
- */
 @Composable
-internal fun Heading(title: String, subtitle: String? = null, focusable: Boolean = false) {
-    val text = @Composable {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = C.Text, fontSize = 28.sp)
-            if (subtitle != null) Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
-        }
+internal fun Heading(title: String, subtitle: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, color = C.Text, fontSize = 28.sp)
+        if (subtitle != null) Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
-    if (!focusable) {
-        text()
-        return
-    }
-    Box(Modifier.focusable()) { text() }
 }
 
 @Composable
@@ -409,7 +397,7 @@ private fun SearchSection(app: HoltApp) {
 
 @Composable
 private fun CursorSection(app: HoltApp) {
-    Heading(stringResource(R.string.settings_cursor_title), stringResource(R.string.settings_cursor_subtitle), focusable = true)
+    Heading(stringResource(R.string.settings_cursor_title), stringResource(R.string.settings_cursor_subtitle))
     Label(stringResource(R.string.settings_cursor_speed))
     ValueSlider(
         app.settings.cursorSpeed, 0.3f, 3f,
@@ -421,9 +409,7 @@ private fun CursorSection(app: HoltApp) {
         stringResource(R.string.settings_cursor_small), stringResource(R.string.settings_cursor_large),
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
-    // The focus can rest here too, unseen (as if nothing had it): the sliders keep ◀ for
-    // themselves, and from here ◀ goes back to the list of sections.
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor).focusable()) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor)) {
         Column(Modifier.padding(horizontal = 17.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Note(stringResource(R.string.settings_cursor_keys1), C.Text2)
@@ -437,8 +423,9 @@ private fun CursorSection(app: HoltApp) {
 }
 
 /**
- * A slider for the remote: focus it, then ◀ ▶ change the value in steps of 0.1. At the lowest
- * value ◀ isn't needed, so it goes on to the list of sections.
+ * A slider for the remote. Focused, the arrows move on as anywhere else (◀ back to the list of
+ * sections); OK starts changing it: then ◀ ▶ change the value in steps of 0.1, until OK again
+ * or the focus leaves.
  */
 @Composable
 internal fun ValueSlider(
@@ -453,6 +440,8 @@ internal fun ValueSlider(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    var editing by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) { if (!focused) editing = false }
     val fraction = ((value - min) / (max - min)).coerceIn(0f, 1f)
     Column(
         Modifier
@@ -461,10 +450,15 @@ internal fun ValueSlider(
             .background(if (focused) TileFocusedColor else TileColor)
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
             .onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionLeft -> if (value <= min + 0.001f) false else { onChange(value - 0.1f); true }
-                    Key.DirectionRight -> { onChange(value + 0.1f); true }
+                    // OK: both its down and up are ours; the press (not a held repeat) switches.
+                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) editing = !editing
+                        true
+                    }
+                    Key.DirectionLeft -> if (editing && e.type == KeyEventType.KeyDown) { onChange(value - 0.1f); true } else editing
+                    Key.DirectionRight -> if (editing && e.type == KeyEventType.KeyDown) { onChange(value + 0.1f); true } else editing
+                    // ▲ ▼ move on, and stop changing it.
                     else -> false
                 }
             }
@@ -479,16 +473,16 @@ internal fun ValueSlider(
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(valueText(value), color = C.Text, fontSize = 13.sp)
+            Text(if (editing) "◀  ${valueText(value)}  ▶" else valueText(value), color = if (editing) C.Accent else C.Text, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
             Text(highLabel, color = C.Text2, fontSize = 12.sp)
         }
-        // A thin track; focused, it turns the accent and gets a knob to move with ◀ ▶.
+        // A thin track; while changing it, it turns the accent and gets a knob to move with ◀ ▶.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(16.dp), contentAlignment = Alignment.CenterStart) {
             val knobX = (maxWidth - 16.dp) * fraction
             Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(C.Bg))
-            Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(if (focused) C.Accent else C.Text))
-            if (focused) {
+            Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(if (editing) C.Accent else C.Text))
+            if (editing) {
                 Box(
                     Modifier
                         .offset(x = knobX)

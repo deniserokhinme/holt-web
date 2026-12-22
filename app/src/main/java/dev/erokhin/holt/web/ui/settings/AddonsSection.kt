@@ -41,15 +41,17 @@ internal fun AddonsSection(app: HoltApp) {
         onClick = { app.addons.openStore() },
         modifier = Modifier.fillMaxWidth().height(64.dp),
         shape = RoundedCornerShape(12.dp),
-        color = C.Accent,
-        focusedColor = C.Accent,
+        // A card like the others, not an accent one.
+        color = TileColor,
+        focusedColor = TileFocusedColor,
+        grow = false,
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(HoltIcons.Puzzle, null, tint = C.OnAccent, modifier = Modifier.size(22.dp))
+            Icon(HoltIcons.Puzzle, null, tint = C.Text, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.settings_addons_open_store), color = C.OnAccent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.settings_addons_open_store_note), color = C.OnAccent.copy(alpha = 0.8f), fontSize = 12.sp)
+                Text(stringResource(R.string.settings_addons_open_store), color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.settings_addons_open_store_note), color = C.Text2, fontSize = 12.sp)
             }
         }
     }
