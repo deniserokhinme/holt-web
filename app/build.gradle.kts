@@ -45,7 +45,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: unused code and resources out, the rest shrunk (keep rules in proguard-rules.pro;
+            // GeckoView brings its own).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without a release key it's signed with the debug key,
             // so `assembleRelease` gives an installable APK right away.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
@@ -59,6 +63,11 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Only the app's own languages from the libraries' resources (it has en, de and pl).
+    androidResources {
+        localeFilters += listOf("en", "de", "pl")
     }
 
     // Unit tests live next to the code they check, in a tests/ folder (input/tests/, state/tests/, …):
@@ -79,6 +88,8 @@ android {
         // The native libraries all come ready-made (GeckoView, androidx) with their debug symbols
         // already stripped; there's nothing to strip, so don't try (it only warned and gave up).
         jniLibs.keepDebugSymbols += "**/*.so"
+        // Library metadata nothing reads at run time.
+        resources.excludes += listOf("META-INF/*.version", "META-INF/*.kotlin_module", "kotlin/**", "DebugProbesKt.bin")
     }
 
     // One APK per processor: the engine for all of them in one file is ~260 MB, for one ~100 MB.
@@ -96,10 +107,10 @@ android {
 dependencies {
     implementation("org.mozilla.geckoview:geckoview:162.0.20261218144139")
 
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     // QR code for "Send from phone".
-    implementation("com.google.zxing:core:3.5.3")
-    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("com.google.zxing:core:3.6.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
 
     implementation(platform("androidx.compose:compose-bom:2025.06.00"))
     implementation("androidx.compose.ui:ui")
