@@ -501,6 +501,17 @@ class CursorController(
             pointer.popupScroller = value
         }
 
+    /**
+     * The long-press menu opened: a phone's long press, whose finger stays on the page a moment
+     * after its key-up ([holdFinger]), lets go now, so the next tap goes to the menu whole.
+     * A held OK (a remote) keeps its press: its key-up finishes it.
+     */
+    fun letGoFinger() {
+        if (pressed || !pointer.pressing) return
+        pointer.up()
+        callbacks.onRelease()
+    }
+
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
     val pressing: Boolean get() = pointer.pressing
 

@@ -127,6 +127,7 @@ class HoltApp(context: Context) {
         }
         cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
+        page.onMenuOpened = { cursor.letGoFinger() }
         // No long-press menu over a dialog that isn't a panel.
         page.busy = {
             welcomeShown || controllers.asking != null || engine.stall != null || updates.dialog ||

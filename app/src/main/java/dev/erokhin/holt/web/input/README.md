@@ -27,9 +27,9 @@ At the top and bottom edges the cursor scrolls the page. After a few seconds wit
 cursor hides; any arrow brings it back.
 
 **The long-press menu** (a right click): OK held for 0.4 s on the page is a long press, and the
-menu opens a moment later (0.3 s, for the page to say what's under the cursor), usually with OK
-still held; letting it go then does nothing more. Another button (Back, say) pressed before the
-menu opens: no menu. In the menu ▲ on the first row goes to the last one and ▼ on the bottom
+menu opens a moment later (0.2 s, for the page to say what's under the cursor), usually with OK
+still held; letting it go then does nothing more. Another button (Back, say; not the arrows or
+sound) pressed while OK is held, before the menu opens: no menu, neither ours nor the page's. In the menu ▲ on the first row goes to the last one and ▼ on the bottom
 row back to the first. On top is what is under the cursor — a link, an image, a video, a
 field (paste) — or, on plain text and empty space, the page itself (copy its address). At the
 bottom is a Mode row: Scroll, Select text (from the cursor), Zoom, and Video controls on a page

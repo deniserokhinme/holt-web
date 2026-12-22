@@ -72,6 +72,44 @@ class LongPressTest {
     }
 
     @Test
+    fun anotherButtonBeforeTheLongPressOpensNothing() {
+        press.press()
+        now += 250
+        press.cancel()
+        now += 150
+        press.held()
+        now += 200
+        assertFalse(press.released())
+        assertFalse(press.forLongPress)
+        assertFalse(press.contextMenuWelcome)
+    }
+
+    @Test
+    fun anotherButtonAfterTheLongPressOpensNothing() {
+        hold()
+        now += 100
+        press.cancel()
+        now += 100
+        assertFalse(press.released())
+        assertFalse(press.forLongPress)
+        letGo(LongPress.CLOSED_MS)
+        // A mouse's right click later is welcome again, and the next press starts afresh.
+        assertTrue(press.contextMenuWelcome)
+        hold()
+        assertTrue(press.forLongPress)
+    }
+
+    @Test
+    fun anotherButtonWithNoPressGoingCancelsNothing() {
+        // Arrows and the like between presses: a mouse's right click stays welcome.
+        press.cancel()
+        assertTrue(press.contextMenuWelcome)
+        hold()
+        now += 200
+        assertTrue(press.released())
+    }
+
+    @Test
     fun heldForLongTheMenuStillOpens() {
         hold()
         now += 5_000

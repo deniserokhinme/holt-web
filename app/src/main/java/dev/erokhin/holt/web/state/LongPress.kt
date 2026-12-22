@@ -30,6 +30,10 @@ class LongPress(private val now: () -> Long) {
     /** When the menu last closed (0: not lately). */
     private var closedAt = 0L
 
+    /** Another button went down during this press ([cancel]): it opens no menu. */
+    private var cancelled = false
+    private var cancelledAt = 0L
+
     /** OK went down (on the page or not): whatever the last long press was, it's over. */
     fun press() {
         down = true
@@ -37,6 +41,7 @@ class LongPress(private val now: () -> Long) {
         waiting = false
         answered = false
         closedAt = 0L
+        cancelled = false
     }
 
     /** OK went up (whether or not it was long). After a long press, late answers count from now. */
@@ -47,15 +52,29 @@ class LongPress(private val now: () -> Long) {
 
     /** OK has been held on the page long enough. */
     fun held() {
+        if (cancelled) return
         at = now()
         waiting = !answered
     }
 
     /** A field's answer belongs to the long press (see the class). */
-    val forLongPress: Boolean get() = down || (at != 0L && now() - at < WINDOW_MS)
+    val forLongPress: Boolean get() = !cancelled && (down || (at != 0L && now() - at < WINDOW_MS))
 
-    /** The page's context menu may open ours (see the class). */
-    val contextMenuWelcome: Boolean get() = closedAt == 0L || now() - closedAt >= CLOSED_MS
+    /** The page's context menu may open ours (see the class). Not for a press just cancelled. */
+    val contextMenuWelcome: Boolean get() =
+        !(cancelled && (down || now() - cancelledAt < CLOSED_MS)) && (closedAt == 0L || now() - closedAt >= CLOSED_MS)
+
+    /**
+     * Another button went down (Back, say) before any menu opened: this press opens none, neither
+     * ours nor the page's. Nothing to cancel without a press going (a mouse's right click stays welcome).
+     */
+    fun cancel() {
+        if (!down && !waiting && at == 0L) return
+        cancelled = true
+        cancelledAt = now()
+        at = 0L
+        waiting = false
+    }
 
     /** The page opened the menu for something under the cursor: nothing more to wait for. */
     fun answered() {

@@ -55,7 +55,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return true
         }
         // Another button before the long-press menu opened (Back while OK is held): no menu.
-        if (down && event.repeatCount == 0 && !isOkKey(code) && code !in VOLUME_KEYS) app.page.cancelPendingMenu()
+        if (down && event.repeatCount == 0 && !isOkKey(code) && code !in KEEP_LONG_PRESS) app.page.cancelPendingMenu()
 
         if (assigned(event)) return true
 
@@ -237,7 +237,13 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         /** The TV's own window comes up within this long after its button. */
         const val SYSTEM_WINDOW_MS = 800L
 
-        /** Sound buttons: pressing them while OK is held is no change of mind. */
-        val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+        /**
+         * Buttons that are no change of mind while OK is held: sound, and arrows (aiming the cursor,
+         * like a controller's stick, which sends no keys).
+         */
+        val KEEP_LONG_PRESS = setOf(
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+        )
     }
 }

@@ -92,8 +92,11 @@ class PageTools(
     fun cancelPendingMenu() {
         if (menuShown) return
         handler.removeCallbacks(menuSoon)
-        longPress.forget()
+        longPress.cancel()
     }
+
+    /** The menu opened: a phone's long press still holding the finger on the page lets it go. */
+    var onMenuOpened: () -> Unit = {}
 
     /**
      * The long press went on a moment. If the page didn't open the menu for a link, an image or a
@@ -174,6 +177,7 @@ class PageTools(
         menuShown = true
         if (nav.overlay == Overlay.POPUP) closePopup()
         nav.overlay = Overlay.CONTEXT
+        onMenuOpened()
     }
 
     private fun showSelectedText(text: String) {
@@ -354,11 +358,7 @@ class PageTools(
         const val ZOOM_STEP = 0.1f
         private const val ZOOM_REPEAT_MS = 200L
 
-        /**
-         * After a long press is recognised, the page's own menu opens this much later if nothing
-         * came. Past a phone's long press too (its finger stays down 250 ms after the long press),
-         * so the next tap goes to the menu whole.
-         */
-        private const val MENU_AFTER_MS = 300L
+        /** After a long press is recognised, the page's own menu opens this much later if nothing came. */
+        private const val MENU_AFTER_MS = 200L
     }
 }
