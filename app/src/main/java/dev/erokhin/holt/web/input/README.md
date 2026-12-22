@@ -89,6 +89,23 @@ The Google TV app on a phone works as a remote:
 - in the swipe mode, swipes move the cursor and a tap clicks; a long press on text starts selecting
   it, the cursor extends the selection and a tap copies it. In the top bar, swipes move between buttons.
 
+## A game controller
+An Xbox controller (or any other) works with no setup:
+
+| Button | Action |
+|---|---|
+| A / B | OK / Back, everywhere |
+| D-pad | arrows |
+| left stick | on a site, moves the cursor smoothly (the further, the faster); elsewhere, arrows |
+| right stick | on a site, scrolls |
+| ☰ (Start) | browser menu |
+| LB / RB | page up / down |
+| LT / RT | zoom out / in |
+| X / Y | address / tabs |
+
+Everything but A, B and the sticks can be reassigned, like a remote's buttons.
+(Code: [`Gamepad`](Gamepad.kt), `RemoteKeys.onMotion`.)
+
 ## Elsewhere
 | Where | Button | Action |
 |---|---|---|

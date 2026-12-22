@@ -14,6 +14,12 @@ sealed interface Gesture {
 
     /** OK went down or up. [longTap]: on the key-up, this tap completes a phone app's long press. */
     data class Ok(val down: Boolean, val repeat: Int, val longTap: Boolean = false) : Gesture
+
+    /**
+     * A controller's stick moved: ([x], [y]) is the speed it asks for, -1…1 each (0, 0: let go,
+     * see [Gamepad.curve]). [scroll]: the right stick, which scrolls the page instead of moving the cursor.
+     */
+    data class Stick(val x: Float, val y: Float, val scroll: Boolean) : Gesture
 }
 
 /** One key press, as the sources read it (a plain value, so they can be tested without Android). */

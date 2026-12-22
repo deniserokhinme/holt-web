@@ -1,7 +1,9 @@
 package dev.erokhin.holt.web.input
 
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.util.isOkKey
@@ -61,6 +63,51 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return cursor.onKey(event)
         }
         return false
+    }
+
+    // --- Game controllers' sticks, D-pad and triggers (see Gamepad) ---
+
+    private val axisKeys = AxisKeys()
+
+    /** When each key [axisKeys] reported down went down, for its key-up. */
+    private val axisDownAt = HashMap<Int, Long>()
+
+    /**
+     * A controller moved a stick, the D-pad or a trigger. On a page the sticks drive the cursor
+     * and the D-pad is its arrows; elsewhere (false) Android turns both into arrows itself. The
+     * triggers are buttons anywhere. Keys made here go to [send], the way every key comes in.
+     */
+    fun onMotion(event: MotionEvent, send: (KeyEvent) -> Unit): Boolean {
+        if (!event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.action != MotionEvent.ACTION_MOVE) return false
+        val a = Axes(
+            x = event.getAxisValue(MotionEvent.AXIS_X), y = event.getAxisValue(MotionEvent.AXIS_Y),
+            z = event.getAxisValue(MotionEvent.AXIS_Z), rz = event.getAxisValue(MotionEvent.AXIS_RZ),
+            hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X), hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y),
+            lt = maxOf(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE)),
+            rt = maxOf(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS)),
+        )
+        val page = cursorHasKeys() && app.keys.capturing == null
+        val triggerKeys = event.device?.hasKeys(KeyEvent.KEYCODE_BUTTON_L2)?.firstOrNull() == true
+        for ((code, down) in axisKeys.update(a, dpad = page, triggers = !triggerKeys)) {
+            val now = event.eventTime
+            val downAt = if (down) now.also { axisDownAt[code] = it } else axisDownAt.remove(code) ?: now
+            send(
+                KeyEvent(
+                    downAt, now, if (down) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, code, 0, 0, event.deviceId, 0, 0,
+                    InputDevice.SOURCE_GAMEPAD,
+                ),
+            )
+        }
+        if (!page) {
+            cursor.onGesture(Gesture.Stick(0f, 0f, scroll = false))
+            cursor.onGesture(Gesture.Stick(0f, 0f, scroll = true))
+            return false
+        }
+        cursor.onGesture(Gesture.Stick(Gamepad.curve(a.x), Gamepad.curve(a.y), scroll = false))
+        cursor.onGesture(Gesture.Stick(Gamepad.curve(a.z), Gamepad.curve(a.rz), scroll = true))
+        // At rest it goes on to Android too: if it made arrows of the sticks before (in a menu),
+        // this lets them go.
+        return !a.centered
     }
 
     /** The cursor drives the page: browser on screen, no panel but an add-on popup, top bar not focused. */

@@ -70,12 +70,34 @@ class KeyMapTest {
 
     @Test
     fun brokenSavedEntriesAreSkipped() {
-        prefs.keyBindings = "garbage;82=MENU;h4=NOT_AN_ACTION;x=HOME;h183=LIKE"
+        prefs.keyBindings = "garbage;82=MENU;h4=NOT_AN_ACTION;x=HOME;h183=LIKE;pad"
         val loaded = KeyMap(prefs).bindings
         assertEquals(
             mapOf(Binding(82, false) to RemoteAction.MENU, Binding(183, true) to RemoteAction.LIKE),
             loaded,
         )
+    }
+
+    @Test
+    fun bindingsSavedBeforeControllersGetTheirDefaultsWhereFree() {
+        prefs.keyBindings = "82=MENU;${KeyEvent.KEYCODE_BUTTON_Y}=RELOAD"
+        val loaded = KeyMap(prefs)
+        assertEquals(RemoteAction.RELOAD, loaded.actionFor(KeyEvent.KEYCODE_BUTTON_Y, hold = false))
+        assertEquals(RemoteAction.MENU, loaded.actionFor(KeyEvent.KEYCODE_BUTTON_START, hold = false))
+        assertEquals(RemoteAction.ZOOM_IN, loaded.actionFor(KeyEvent.KEYCODE_BUTTON_R2, hold = false))
+    }
+
+    @Test
+    fun controllerDefaultsComeOnlyOnce() {
+        prefs.keyBindings = "82=MENU"
+        KeyMap(prefs).clear(RemoteAction.ZOOM_IN)
+        assertNull(KeyMap(prefs).actionFor(KeyEvent.KEYCODE_BUTTON_R2, hold = false))
+    }
+
+    @Test
+    fun aHeldBindingKeepsAControllerButtonTaken() {
+        prefs.keyBindings = "h${KeyEvent.KEYCODE_BUTTON_X}=HISTORY"
+        assertNull(KeyMap(prefs).actionFor(KeyEvent.KEYCODE_BUTTON_X, hold = false))
     }
 
     @Test

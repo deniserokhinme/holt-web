@@ -31,7 +31,8 @@ import kotlin.math.sign
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
  *
  * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
- * app's long press is two taps, see [PhoneGestures]).
+ * app's long press is two taps, see [PhoneGestures]). A game controller's sticks set a speed
+ * ([Gesture.Stick], see [Gamepad]): the left one moves the cursor, the right one scrolls.
  *
  * Coordinates are root-screen pixels; the page (GeckoView) occupies [pageRect]. What the cursor
  * does to the page under it (press, hover, wheel) is [PagePointer]'s job; tap streaks are
@@ -145,7 +146,37 @@ class CursorController(
         when (g) {
             is Gesture.Arrow -> onArrow(g)
             is Gesture.Ok -> onOk(g)
+            is Gesture.Stick -> onStick(g)
         }
+    }
+
+    /** A controller's stick: the frame loop moves (or scrolls) at its speed until it's let go. */
+    private fun onStick(g: Gesture.Stick) {
+        if (g.scroll) {
+            scrollStickX = g.x
+            scrollStickY = g.y
+        } else {
+            stickX = g.x
+            stickY = g.y
+        }
+        if (g.x != 0f || g.y != 0f) {
+            touch()
+            startLoop()
+        }
+    }
+
+    /** The sticks' speeds (-1…1, see [Gamepad.curve]). */
+    private var stickX = 0f
+    private var stickY = 0f
+    private var scrollStickX = 0f
+    private var scrollStickY = 0f
+    private val sticking: Boolean get() = stickX != 0f || stickY != 0f || scrollStickX != 0f || scrollStickY != 0f
+
+    private fun stopSticks() {
+        stickX = 0f
+        stickY = 0f
+        scrollStickX = 0f
+        scrollStickY = 0f
     }
 
     private fun onArrow(g: Gesture.Arrow) {
@@ -255,6 +286,7 @@ class CursorController(
         barHold = false
         axisX.stop()
         axisY.stop()
+        stopSticks()
         dirX = 0
         dirY = 0
         x = barX
@@ -309,7 +341,7 @@ class CursorController(
 
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (dirX == 0 && dirY == 0 && axisX.speed == 0f && axisY.speed == 0f && !barHold) {
+            if (dirX == 0 && dirY == 0 && axisX.speed == 0f && axisY.speed == 0f && !barHold && !sticking) {
                 running = false
                 return
             }
@@ -328,6 +360,19 @@ class CursorController(
                         edgeScroll(abs(sy), sign(sy).toInt())
                     }
                 }
+            }
+            if (sticking && dt > 0f) {
+                touch()
+                val s = STICK_SPEED * speedFactor * dt
+                if (stickX != 0f || stickY != 0f) {
+                    if (scrollMode) {
+                        wheel(stickX * s, stickY * s * 1.2f)
+                    } else {
+                        moveBy(stickX * s, stickY * s)
+                        if (stickY != 0f) edgeScroll(abs(stickY) * s, sign(stickY).toInt())
+                    }
+                }
+                if (scrollStickX != 0f || scrollStickY != 0f) wheel(scrollStickX * s, scrollStickY * s * 1.2f)
             }
             val held = now - holdStart
             if (barHold && held > BAR_HOLD_MS && dt > 0f) {
@@ -389,6 +434,8 @@ class CursorController(
         val holding = dirY < 0
         dirX = 0
         dirY = 0
+        // A stick pushed up goes on in the top bar as an arrow (Android makes it one there).
+        stopSticks()
         axisX.stop()
         axisY.stop()
         topTap = 0L
@@ -483,5 +530,8 @@ class CursorController(
 
         /** Where the cursor appears under the top bar when coming down from it. */
         const val BELOW_BAR_DP = 16f
+
+        /** A stick pushed all the way: px per second, as fast as a held arrow gets. */
+        const val STICK_SPEED = 2400f
     }
 }
