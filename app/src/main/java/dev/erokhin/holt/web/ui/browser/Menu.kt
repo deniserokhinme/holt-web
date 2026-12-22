@@ -57,7 +57,7 @@ fun MenuDrawer(app: HoltApp) {
         Column(
             Modifier
                 .fillMaxHeight()
-                .width(300.dp)
+                .width(320.dp)
                 .closesTowards(FocusDirection.Right) { app.nav.close(Overlay.MENU) }
                 .background(C.Panel)
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
@@ -65,8 +65,8 @@ fun MenuDrawer(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column {
-                Text(hostOf(app.browser.url).removePrefix("www."), color = C.Muted, fontSize = 9.sp)
-                Text(app.browser.title, color = C.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
+                Text(hostOf(app.browser.url).removePrefix("www."), color = C.Muted, fontSize = 12.sp)
+                Text(app.browser.title, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 // Focus starts on Back, or on Reload when there's nowhere to go back to (a
@@ -125,7 +125,7 @@ fun MenuDrawer(app: HoltApp) {
 
                 MenuRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
             }
-            Text(stringResource(R.string.menu_closes), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.menu_closes), color = C.Muted, fontSize = 12.sp)
         }
     }
     FocusSoon(first)
@@ -140,26 +140,26 @@ private fun MenuAction(
     tint: Color = C.Text,
     onClick: () -> Unit,
 ) {
-    AccentBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(12.dp), color = C.Surface2, enabled = enabled) { lit ->
+    AccentBox(onClick = onClick, modifier = modifier.height(60.dp), shape = RoundedCornerShape(12.dp), color = C.Surface2, enabled = enabled) { lit ->
         Column(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else if (enabled) tint else C.Disabled, modifier = Modifier.size(15.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else if (enabled) tint else C.Disabled, modifier = Modifier.size(18.dp))
             Spacer(Modifier.height(4.dp))
-            Text(label, color = if (lit) C.OnAccent else if (enabled) C.Text else C.Disabled, fontSize = 9.sp)
+            Text(label, color = if (lit) C.OnAccent else if (enabled) C.Text else C.Disabled, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
 private fun MenuRow(label: String, icon: ImageVector, onClick: () -> Unit) {
-    AccentBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(10.dp)) { lit ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(9.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    AccentBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(10.dp), focusScale = 1.02f) { lit ->
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

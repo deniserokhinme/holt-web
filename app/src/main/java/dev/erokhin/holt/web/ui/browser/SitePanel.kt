@@ -61,11 +61,11 @@ fun SitePanel(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (secure) Icons.Filled.Lock else HoltIcons.Shield, null, tint = if (secure) C.Green else C.Red, modifier = Modifier.size(15.dp))
+                Icon(if (secure) Icons.Filled.Lock else HoltIcons.Shield, null, tint = if (secure) C.Green else C.Red, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(host.removePrefix("www.").ifBlank { noPage }, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(host.removePrefix("www.").ifBlank { noPage }, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
-            Text(stringResource(if (secure) R.string.site_secure else R.string.site_not_secure), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(if (secure) R.string.site_secure else R.string.site_not_secure), color = C.Muted, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             PanelRow(
                 if (confirm) stringResource(R.string.site_confirm_clear, host.removePrefix("www.")) else stringResource(R.string.site_clear_cookies),
@@ -83,7 +83,7 @@ fun SitePanel(app: HoltApp) {
             PanelRow(stringResource(R.string.site_copy_address), HoltIcons.Copy) { app.page.copyText(app.browser.url, R.string.context_menu_address_copied); app.nav.overlay = Overlay.NONE }
             PanelRow(stringResource(R.string.context_menu_open_on_phone), HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 9.sp)
+            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 12.sp)
         }
     }
     FocusSoon(first)
@@ -91,11 +91,11 @@ fun SitePanel(app: HoltApp) {
 
 @Composable
 private fun PanelRow(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

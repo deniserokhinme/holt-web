@@ -48,7 +48,7 @@ import dev.erokhin.holt.web.util.hostOf
 fun QuickHistoryPanel(app: HoltApp) {
     val version = app.library.version
     val items = remember(version, app.nav.quickShowsLikes) {
-        if (app.nav.quickShowsLikes) app.library.likes().take(8) else app.library.recent(8)
+        if (app.nav.quickShowsLikes) app.library.likes().take(7) else app.library.recent(7)
     }
     val first = remember { FocusRequester() }
     val tab = remember { FocusRequester() }
@@ -71,24 +71,25 @@ fun QuickHistoryPanel(app: HoltApp) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (items.isEmpty()) {
-                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_no_likes else R.string.quick_empty), color = C.Muted, fontSize = 11.sp, modifier = Modifier.padding(10.dp))
+                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_no_likes else R.string.quick_empty), color = C.Muted, fontSize = 14.sp, modifier = Modifier.padding(10.dp))
                 }
                 items.forEachIndexed { i, entry ->
                     val current = entry.url == app.browser.url
                     AccentBox(
                         onClick = { app.browser.open(entry.url) },
-                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().height(36.dp),
+                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().height(46.dp),
                         shape = RoundedCornerShape(10.dp),
                         color = if (current) C.Surface else Color.Transparent,
+                        focusScale = 1.02f,
                     ) { lit ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Monogram(entry.url, 20.dp)
-                            Spacer(Modifier.width(8.dp))
+                            Monogram(entry.url, 24.dp)
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     if (current) stringResource(R.string.quick_open_now) else "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}",
-                                    color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Muted, fontSize = 8.sp, maxLines = 1,
+                                    color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -97,19 +98,19 @@ fun QuickHistoryPanel(app: HoltApp) {
             }
             AccentBox(
                 onClick = { app.nav.showHistory(likesOnly = app.nav.quickShowsLikes) },
-                modifier = Modifier.fillMaxWidth().height(32.dp),
+                modifier = Modifier.fillMaxWidth().height(40.dp),
                 shape = RoundedCornerShape(10.dp),
                 color = C.Surface2,
                 focusScale = 1.02f,
             ) { lit ->
                 val tint = if (lit) C.OnAccent else C.Text
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_all_likes else R.string.quick_all_history), color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = tint, modifier = Modifier.size(13.dp))
+                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_all_likes else R.string.quick_all_history), color = tint, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = tint, modifier = Modifier.size(18.dp))
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.quick_closes), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.quick_closes), color = C.Muted, fontSize = 12.sp)
         }
     }
     // On opening: the first page, or the tabs when there's none. Not again when the tab changes:
@@ -123,7 +124,7 @@ private fun Segment(label: String, icon: ImageVector, active: Boolean, modifier:
     // always the chosen one. Out of focus the chosen one is grey, like a section in Settings.
     AccentBox(
         onClick = onClick,
-        modifier = modifier.height(28.dp).onFocusChanged { if (it.isFocused && !active) onClick() },
+        modifier = modifier.height(36.dp).onFocusChanged { if (it.isFocused && !active) onClick() },
         shape = RoundedCornerShape(7.dp),
         active = active,
         focusScale = 1f,
@@ -134,9 +135,9 @@ private fun Segment(label: String, icon: ImageVector, active: Boolean, modifier:
             else -> C.Text2
         }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(11.dp))
-            Spacer(Modifier.width(5.dp))
-            Text(label, color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = tint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
