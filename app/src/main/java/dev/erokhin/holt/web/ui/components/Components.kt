@@ -423,7 +423,7 @@ fun TvTextField(
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     runCatching { menuFocus.requestFocus() }
                 }
-                FocusBox(
+                AccentBox(
                     onClick = {
                         menu = false
                         if (text != null) paste(text)
@@ -431,15 +431,13 @@ fun TvTextField(
                     modifier = Modifier.padding(top = 36.dp).focusRequester(menuFocus),
                     shape = RoundedCornerShape(10.dp),
                     color = C.Panel,
-                    focusedColor = C.Surface2,
-                    grow = false,
-                ) {
+                ) { lit ->
                     Text(
                         androidx.compose.ui.res.stringResource(
                             if (text != null) dev.erokhin.holt.web.R.string.context_menu_paste else dev.erokhin.holt.web.R.string.page_clipboard_empty_short,
                         ),
-                        color = if (text != null) C.Text else C.Muted,
-                        fontSize = 12.sp,
+                        color = if (lit) C.OnAccent else if (text != null) C.Text else C.Muted,
+                        fontSize = 14.sp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }

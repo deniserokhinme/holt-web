@@ -151,7 +151,7 @@ fun ClearHistoryDialog(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(stringResource(R.string.history_clear_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.history_clear_subtitle), color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.history_clear_subtitle), color = C.Muted, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             HistorySpan.entries.forEach { s ->
                 val n = counts.getValue(s)

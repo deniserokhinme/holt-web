@@ -271,23 +271,23 @@ private fun LikeCard(entry: PageEntry, thumbnail: ImageBitmap?, aspect: Float, m
 
 @Composable
 private fun HistoryCard(title: String, sub: String, icon: ImageVector? = null, snow: Boolean = false, onClick: () -> Unit) {
-    FocusBox(
+    AccentBox(
         onClick = onClick,
         modifier = Modifier.snowCap(snow).size(width = 237.dp, height = 81.dp),
         shape = RoundedCornerShape(12.dp),
         color = C.Card,
-        focusedColor = C.Card,
         focusScale = 1.1f,
-    ) {
+    ) { lit ->
+        val ink = if (lit) C.OnAccent else C.Text
         Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, null, tint = C.Text, modifier = Modifier.size(22.dp))
+                Icon(icon, null, tint = ink, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(14.dp))
             }
             Column {
-                Text(title, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, color = ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
-                Text(sub, color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, color = if (lit) C.OnAccent else C.Text.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -296,29 +296,29 @@ private fun HistoryCard(title: String, sub: String, icon: ImageVector? = null, s
 /** An unfinished video: its page, how far it got and how much is left, with a progress bar. */
 @Composable
 private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
-    FocusBox(
+    AccentBox(
         onClick = onClick,
         modifier = Modifier.snowCap(snow).size(width = 237.dp, height = 81.dp),
         shape = RoundedCornerShape(12.dp),
         color = C.Card,
-        focusedColor = C.Card,
         focusScale = 1.1f,
-    ) {
+    ) { lit ->
+        val ink = if (lit) C.OnAccent else C.Text
         Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.PlayArrow, null, tint = C.Accent, modifier = Modifier.size(24.dp))
+            Icon(Icons.Filled.PlayArrow, null, tint = if (lit) C.OnAccent else C.Accent, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(
                     entry.title.ifBlank { hostOf(entry.url) },
-                    color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                    color = ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
                 val left = ((entry.duration - entry.position) / 60).toInt().coerceAtLeast(1)
                 Text(
                     stringResource(R.string.home_minutes_left, clockText(entry.position), left),
-                    color = C.Text.copy(alpha = 0.6f), fontSize = 12.sp,
+                    color = if (lit) C.OnAccent else C.Text.copy(alpha = 0.6f), fontSize = 12.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -329,14 +329,14 @@ private fun WatchCard(entry: WatchEntry, snow: Boolean, onClick: () -> Unit) {
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .height(4.dp)
-                .background(C.Text.copy(alpha = 0.15f)),
+                .background(ink.copy(alpha = 0.15f)),
         )
         Box(
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth(entry.fraction)
                 .height(4.dp)
-                .background(C.Accent),
+                .background(if (lit) C.OnAccent else C.Accent),
         )
         }
     }
