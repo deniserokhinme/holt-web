@@ -4,12 +4,13 @@
 
 ## Build APK — [`build.yml`](build.yml)
 Every push to `main` and every pull request builds the APKs: Actions → *Build APK* → the run → *Artifacts*.
-First it runs *Unit tests* ([`test.yml`](test.yml)), then builds and signs the APKs. A failing test
-stops the build and the release, also for the GeckoView workflows below, which start this one.
+One job, *build*: first the [unit tests](../../app/README.md#tests), then it builds and signs the
+APKs. A failing test stops the build and the release (its report is uploaded as *test-report*),
+also for the GeckoView workflows below, which start this one.
 
 ## Unit tests — [`test.yml`](test.yml)
-Runs the [unit tests](../../app/README.md#tests). Started by *Build APK*, or by hand: Actions →
-*Unit tests* → *Run workflow*. When a test fails, its report is uploaded as *test-report*.
+The unit tests alone, by hand: Actions → *Unit tests* → *Run workflow*. When a test fails, its
+report is uploaded as *test-report*.
 
 A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
 `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there. The release's description
@@ -36,7 +37,7 @@ Merging the pull request of a new Firefox version is the release: it raises the 
 
 ## Rules for `main`
 A ruleset (Settings → Rules → Rulesets → *main: unit tests required*) lets a pull request into
-`main` be merged only when **test / test** has passed; *build* runs too but isn't required.
+`main` be merged only when **build** (the tests and the APKs) has passed.
 Two can push to `main` directly: the repository admin, and the deploy key the GeckoView workflows
 use for their version commits and tags (secret `HOLT_DEPLOY_KEY`, Settings → Deploy keys).
 The workflow's own token can't be allowed that on a personal repository; pushes with the deploy
