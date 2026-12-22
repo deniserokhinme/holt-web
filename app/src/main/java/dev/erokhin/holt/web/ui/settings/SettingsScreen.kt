@@ -157,7 +157,7 @@ private fun SettingsLayout(app: HoltApp) {
                 }
                 .focusGroup()
                 .verticalScroll(scroll)
-                .padding(start = 28.dp, end = 56.dp, top = 26.dp, bottom = 30.dp),
+                .padding(start = ContentStart, end = ContentEnd, top = 26.dp, bottom = 30.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (app.nav.settingsSection) {
@@ -201,7 +201,7 @@ internal fun Heading(title: String, subtitle: String? = null) {
 
 @Composable
 internal fun Label(text: String) {
-    Text(text, color = C.Text, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp))
+    Text(text, color = C.Text, fontSize = 16.sp, modifier = Modifier.padding(top = 16.dp))
 }
 
 /** The mark of a choice: a filled circle with a check when chosen, an empty ring when not. */
@@ -218,10 +218,6 @@ internal fun ChoiceMark(selected: Boolean) {
         if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
     }
 }
-
-/** A thin dark border on the chosen one (the focused one has the accent border instead). */
-private fun Modifier.chosen(selected: Boolean, focused: Boolean, shape: androidx.compose.ui.graphics.Shape) =
-    if (selected && !focused) border(1.dp, Color.Black.copy(alpha = 0.7f), shape) else this
 
 /**
  * A choice as wide as what it says, so nothing is cut off: its mark, the title (in [font]) and
@@ -244,50 +240,57 @@ internal fun Choice(
         color = TileColor,
         focusedColor = TileFocusedColor,
         grow = false,
-    ) { focused ->
+    ) {
         Row(
             Modifier
                 .height(if (subtitle != null) 64.dp else 48.dp)
                 .widthIn(min = minWidth)
-                .chosen(selected, focused, shape)
-                .padding(start = 17.dp, end = 20.dp),
+                .padding(start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             mark()
-            Spacer(Modifier.width(13.dp))
+            Spacer(Modifier.width(12.dp))
             Column {
-                Text(title, color = C.Text, fontSize = 17.sp, fontFamily = font, maxLines = 1, softWrap = false)
-                if (subtitle != null) Text(subtitle, color = C.Text2, fontSize = 12.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                Text(title, color = C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                if (subtitle != null) Text(subtitle, color = C.Text2, fontSize = 11.sp, fontFamily = font, maxLines = 1, softWrap = false)
             }
         }
     }
 }
 
 /**
- * A row of [Choice]s that runs past the right edge of the screen and scrolls sideways as the
- * focus moves along it.
+ * A row of [Choice]s that scrolls sideways as the focus moves along it, across the whole open
+ * section: cut off at the list of sections on the left and at the screen's edge on the right.
  */
 @Composable
 internal fun ChoiceRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
         Modifier
-            .toRightEdge()
+            .toSectionEdges()
             .horizontalScroll(rememberScrollState())
-            .padding(end = 28.dp),
+            .padding(start = ContentStart, end = 28.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
 }
 
-/** Right padding of the open section, which a [ChoiceRow] reaches over to the screen's edge. */
+/** Width of the tiles laid out in two columns (and of themes and fonts). */
+internal val TILE_WIDTH = 240.dp
+
+/** Paddings of the open section, which a [ChoiceRow] reaches over. */
+private val ContentStart = 28.dp
 private val ContentEnd = 56.dp
 
-private fun Modifier.toRightEdge() = layout { measurable, constraints ->
-    val wider = if (constraints.hasBoundedWidth) constraints.maxWidth + ContentEnd.roundToPx() else constraints.maxWidth
-    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = wider))
-    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placeable.width
-    layout(width, placeable.height) { placeable.place(0, 0) }
+private fun Modifier.toSectionEdges() = layout { measurable, constraints ->
+    if (!constraints.hasBoundedWidth) {
+        val p = measurable.measure(constraints)
+        return@layout layout(p.width, p.height) { p.place(0, 0) }
+    }
+    val start = ContentStart.roundToPx()
+    val wider = constraints.maxWidth + start + ContentEnd.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minWidth = wider, maxWidth = wider))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-start, 0) }
 }
 
 @Composable
@@ -300,11 +303,10 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
         color = TileColor,
         focusedColor = TileFocusedColor,
         grow = false,
-    ) { focused ->
+    ) {
         Row(
             Modifier
                 .fillMaxSize()
-                .chosen(selected, focused, shape)
                 .padding(horizontal = 17.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -318,13 +320,14 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
 }
 
 @Composable
-internal fun TextInput(value: String, placeholder: String, onChange: (String) -> Unit, onDone: () -> Unit) {
+internal fun TextInput(value: String, placeholder: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, onDone: () -> Unit) {
     TvTextField(
         value = value,
         onValueChange = onChange,
         placeholder = placeholder,
         onSubmit = onDone,
-        modifier = Modifier.fillMaxWidth().height(48.dp),
+        // Full width unless [modifier] gives it one.
+        modifier = modifier.fillMaxWidth().height(48.dp),
         shape = RoundedCornerShape(8.dp),
         fontSize = 16.sp,
         imeAction = ImeAction.Done,
@@ -336,10 +339,11 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
 @Composable
 private fun SearchSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_search_title), stringResource(R.string.settings_search_subtitle))
+    // Two per row; a long name makes its tile wider instead of being cut off.
     SearchEngines.all.chunked(2).forEach { pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             pair.forEach { engine ->
-                OptionRow(engine.name, engine.note?.let { stringResource(it) }, app.settings.engineId == engine.id, Modifier.weight(1f)) {
+                Choice(engine.name, app.settings.engineId == engine.id, minWidth = TILE_WIDTH) {
                     app.settings.selectEngine(engine.id)
                 }
             }
@@ -350,7 +354,8 @@ private fun SearchSection(app: HoltApp) {
     Label(stringResource(R.string.settings_search_custom))
     // The field with its note right under it, then the button.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
+        // As wide as the two columns above.
+        TextInput(template, "https://search.example.org/?q=%s", { template = it }, Modifier.width(TILE_WIDTH * 2 + 16.dp)) { app.settings.setCustomEngine(template) }
         Note(stringResource(R.string.settings_search_custom_note), C.Text2)
     }
     PillButton(
@@ -409,7 +414,7 @@ internal fun ValueSlider(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(TileFocusedColor)
+            .background(if (focused) TileFocusedColor else TileColor)
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

@@ -113,6 +113,3 @@ internal fun AppearanceSection(app: HoltApp) {
         Choice(stringResource(R.string.common_off), !app.settings.christmas) { app.settings.changeChristmas(false) }
     }
 }
-
-/** Themes and fonts line up at this width at least (wider when the name needs it). */
-private val TILE_WIDTH = 240.dp
