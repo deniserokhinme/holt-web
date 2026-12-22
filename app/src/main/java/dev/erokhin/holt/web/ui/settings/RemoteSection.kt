@@ -122,13 +122,13 @@ fun KeyCaptureOverlay(app: HoltApp) {
             Text(stringResource(action.label), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 stringResource(R.string.settings_remote_press_note),
-                color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
+                color = C.Text2, fontSize = 13.sp, lineHeight = 18.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             if (waited) {
                 Text(
                     stringResource(R.string.settings_remote_press_nothing),
-                    color = C.Accent, fontSize = 11.sp, lineHeight = 15.sp,
+                    color = C.Accent, fontSize = 13.sp, lineHeight = 18.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }

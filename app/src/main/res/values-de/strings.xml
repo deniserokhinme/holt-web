@@ -610,6 +610,7 @@
     <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
     <string name="settings_appearance_text_size">Standard-Textgröße</string>
     <string name="settings_appearance_page_zoom">Standard-Seitenzoom</string>
+    <string name="settings_slider_ok">%1$s  ·  OK zum Ändern</string>
     <string name="settings_appearance_smaller">Kleiner</string>
     <string name="settings_appearance_bigger">Größer</string>
 </resources>

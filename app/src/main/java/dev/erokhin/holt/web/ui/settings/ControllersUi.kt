@@ -67,7 +67,7 @@ fun ControllerQuestion(app: HoltApp) {
             Text(stringResource(R.string.controllers_new_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 stringResource(R.string.controllers_new_text, q.name),
-                color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
+                color = C.Text2, fontSize = 13.sp, lineHeight = 18.sp,
             )
             Spacer(Modifier.height(8.dp))
             ControllerKind.entries.forEach { kind ->
@@ -79,7 +79,7 @@ fun ControllerQuestion(app: HoltApp) {
                 ) { app.controllers.answer(kind) }
             }
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.controllers_new_hint), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.controllers_new_hint), color = C.Text2, fontSize = 12.sp)
         }
     }
     FocusSoon(guessRow)

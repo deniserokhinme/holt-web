@@ -115,7 +115,7 @@ internal fun LicenseCards(app: HoltApp) {
                             Text(n.name, color = if (lit) C.OnAccent else C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                n.license, color = if (lit) C.OnAccent else C.Text2, fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                                n.license, color = if (lit) C.OnAccent else C.Text2, fontSize = 12.sp, fontWeight = FontWeight.Medium,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(if (lit) C.OnAccent.copy(alpha = 0.15f) else C.Surface2).padding(horizontal = 8.dp, vertical = 2.dp),
                             )
                         }
@@ -162,8 +162,8 @@ fun LicensePanel(app: HoltApp) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("${notice.name} · ${notice.license}", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                notice.copyright?.let { Text(it, color = C.Text2, fontSize = 11.sp) }
-                notice.source?.let { Text(stringResource(R.string.settings_about_source_code, it), color = C.Text2, fontSize = 11.sp) }
+                notice.copyright?.let { Text(it, color = C.Text2, fontSize = 13.sp) }
+                notice.source?.let { Text(stringResource(R.string.settings_about_source_code, it), color = C.Text2, fontSize = 13.sp) }
             }
             Box(
                 Modifier
@@ -192,11 +192,11 @@ fun LicensePanel(app: HoltApp) {
                     .verticalScroll(scroll)
                     .padding(horizontal = 18.dp, vertical = 14.dp),
             ) {
-                Text(text, color = C.Text2, fontSize = 11.sp, lineHeight = 16.sp, fontFamily = Fonts.byId("geist_mono").family)
+                Text(text, color = C.Text2, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Fonts.byId("geist_mono").family)
             }
             // The hint, and the buttons under the text.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.settings_about_license_hint), color = C.Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.settings_about_license_hint), color = C.Text2, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 if (notice.id == "geckoview") {
                     // Everything inside the engine, with its own licenses, as Firefox lists it.
                     PillButton(stringResource(R.string.settings_about_engine_components), onClick = {

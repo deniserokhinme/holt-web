@@ -92,5 +92,5 @@ fun HoltDropButton(app: HoltApp, large: Boolean = false) {
 @Composable
 fun HoltDropProblem(app: HoltApp) {
     val failed = app.holtDrop.state as? HoltDrop.State.Failed ?: return
-    Text(failed.message, color = C.Red, fontSize = 11.sp)
+    Text(failed.message, color = C.Red, fontSize = 13.sp)
 }

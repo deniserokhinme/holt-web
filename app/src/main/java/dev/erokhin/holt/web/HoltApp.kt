@@ -292,6 +292,8 @@ class HoltApp(context: Context) {
                 if (!browser.hasPage) nav.show(Screen.HOME)
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
+            // In Settings, Back first ends a slider's change, then goes back to the list of sections.
+            nav.screen == Screen.SETTINGS && nav.settingsBack?.invoke() == true -> Unit
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
             // Zoom mode, video controls, scroll mode: Back leaves them first.
             nav.screen == Screen.BROWSER && modes.leave() -> Unit

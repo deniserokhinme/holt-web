@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -143,10 +145,30 @@ private fun SettingsLayout(app: HoltApp) {
 
         val scroll = rememberScrollState()
         val scope = androidx.compose.runtime.rememberCoroutineScope()
+        // Each section opens at its top.
+        LaunchedEffect(app.nav.settingsSection) { scroll.scrollTo(0) }
+        // ▶ from the list: the item last focused in this section, or else its first one.
+        val sectionStart = remember { FocusRequester() }
+        var contentFocused by remember { mutableStateOf(false) }
+        val steps = remember { BackSteps() }
+        // Back: ends a slider's change; from the open section, back to its item in the list;
+        // only from the list does it leave Settings.
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            app.nav.settingsBack = {
+                val endEdit = steps.endEdit
+                when {
+                    endEdit != null -> { endEdit(); true }
+                    contentFocused -> runCatching { first.requestFocus() }.isSuccess
+                    else -> false
+                }
+            }
+            onDispose { app.nav.settingsBack = null }
+        }
         Column(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .onFocusChanged { contentFocused = it.hasFocus }
                 // ▲ ▼ stay inside the section (2D focus search would otherwise jump to the nearest
                 // item in the list of sections on the left); only ◀ goes back to that list.
                 .focusProperties {
@@ -161,26 +183,40 @@ private fun SettingsLayout(app: HoltApp) {
                         }
                     }
                 }
-                .focusGroup()
+                .focusRestorer(sectionStart)
                 .verticalScroll(scroll)
                 .padding(start = ContentStart, end = ContentEnd, top = 26.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            when (app.nav.settingsSection) {
-                "search" -> SearchSection(app)
-                "appearance" -> AppearanceSection(app)
-                "language" -> LanguageSection(app)
-                "cursor" -> CursorSection(app)
-                "remote" -> RemoteSection(app)
-                "addons" -> AddonsSection(app)
-                "sites" -> SitesSection(app)
-                "holtDrop" -> HoltDropSection(app)
-                else -> AboutSection(app)
+            // A group of its own, so that focusing it means its first item.
+            Column(
+                Modifier.focusRequester(sectionStart).focusGroup(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalBackSteps provides steps) {
+                    when (app.nav.settingsSection) {
+                        "search" -> SearchSection(app)
+                        "appearance" -> AppearanceSection(app)
+                        "language" -> LanguageSection(app)
+                        "cursor" -> CursorSection(app)
+                        "remote" -> RemoteSection(app)
+                        "addons" -> AddonsSection(app)
+                        "sites" -> SitesSection(app)
+                        "holtDrop" -> HoltDropSection(app)
+                        else -> AboutSection(app)
+                    }
+                }
             }
         }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
+
+/** What Back has to undo inside Settings first: a slider being changed. */
+private class BackSteps {
+    var endEdit: (() -> Unit)? = null
+}
+
+private val LocalBackSteps = androidx.compose.runtime.staticCompositionLocalOf<BackSteps?> { null }
 
 /** Background of the open section: a little lighter than the screen's, the list of sections darker. */
 internal val SettingsBg: Color get() = lerp(C.Bg, C.Surface, 0.83f)
@@ -191,10 +227,10 @@ internal val TileColor: Color get() = C.Muted.copy(alpha = 0.4f)
 /** ...darker when focused (with the accent border). */
 internal val TileFocusedColor: Color get() = C.Panel.copy(alpha = 0.6f)
 
-/** A line of explanation under a label or a heading. */
+/** A line of explanation under a label or a heading: big and bright enough to read from the sofa. */
 @Composable
-internal fun Note(text: String, color: Color = C.Muted) {
-    Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
+internal fun Note(text: String, color: Color = C.Text2) {
+    Text(text, color = color, fontSize = 13.sp, lineHeight = 18.sp)
 }
 
 @Composable
@@ -243,7 +279,18 @@ internal fun Choice(
     mark: @Composable (lit: Boolean) -> Unit = { ChoiceMark(selected, it) },
     onClick: () -> Unit,
 ) {
-    AccentBox(onClick = onClick, shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
+    // The chosen one tells its row where it is (see ChoiceRow).
+    val row = LocalRowChoice.current
+    val chosen = if (selected && row != null) {
+        Modifier
+            .focusRequester(row.requester)
+            .onPlaced {
+                row.x = it.positionInParent().x.toInt()
+                row.width = it.size.width
+                row.placed = true
+            }
+    } else Modifier
+    AccentBox(onClick = onClick, modifier = chosen, shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
         Row(
             Modifier
                 .height(if (subtitle != null) 64.dp else 48.dp)
@@ -255,7 +302,7 @@ internal fun Choice(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false)
-                if (subtitle != null) Text(subtitle, color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 11.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                if (subtitle != null) Text(subtitle, color = if (lit) C.OnAccent else C.Text2, fontSize = 13.sp, fontFamily = font, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -267,16 +314,40 @@ internal fun Choice(
  */
 @Composable
 internal fun ChoiceRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Row(
-        Modifier
-            .toSectionEdges()
-            .horizontalScroll(rememberScrollState())
-            .padding(start = ContentStart, end = 28.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+    val chosen = remember { RowChoice() }
+    val scroll = rememberScrollState()
+    // Opened with the chosen one in sight, when it is further along than the screen shows.
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(chosen.placed, scroll.viewportSize) {
+        if (shown || !chosen.placed || scroll.viewportSize == 0) return@LaunchedEffect
+        shown = true
+        // x is from the row's start, after its padding: scrolled by x, it sits where the first one did.
+        if (chosen.x + chosen.width > scroll.viewportSize) scroll.scrollTo(chosen.x)
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalRowChoice provides chosen) {
+        Row(
+            Modifier
+                .toSectionEdges()
+                // ▲ ▼ into the row: the item last focused in it, or else the chosen one.
+                .focusRestorer(if (chosen.placed) chosen.requester else FocusRequester.Default)
+                .horizontalScroll(scroll)
+                .padding(start = ContentStart, end = 28.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }
+
+/** Where the chosen [Choice] of a [ChoiceRow] is, and how to focus it. */
+private class RowChoice {
+    val requester = FocusRequester()
+    var x by mutableStateOf(0)
+    var width by mutableStateOf(0)
+    var placed by mutableStateOf(false)
+}
+
+private val LocalRowChoice = androidx.compose.runtime.staticCompositionLocalOf<RowChoice?> { null }
 
 /** Width of the tiles laid out in two columns (and of themes and fonts). */
 internal val TILE_WIDTH = 240.dp
@@ -323,7 +394,7 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, lineHeight = 20.sp)
-                if (note != null) Text(note, color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 11.sp, lineHeight = 14.sp)
+                if (note != null) Text(note, color = if (lit) C.OnAccent else C.Text2, fontSize = 13.sp, lineHeight = 17.sp)
             }
         }
     }
@@ -439,6 +510,13 @@ internal fun ValueSlider(
     val focused by interaction.collectIsFocusedAsState()
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(focused) { if (!focused) editing = false }
+    // While changing it, Back ends the change (and doesn't leave Settings).
+    val steps = LocalBackSteps.current
+    androidx.compose.runtime.DisposableEffect(editing, steps) {
+        val end = { editing = false }
+        if (editing) steps?.endEdit = end
+        onDispose { if (steps?.endEdit === end) steps.endEdit = null }
+    }
     val fraction = ((value - min) / (max - min)).coerceIn(0f, 1f)
     Column(
         Modifier
@@ -478,7 +556,16 @@ internal fun ValueSlider(
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(if (editing) "◀  ${valueText(value)}  ▶" else valueText(value), color = ink, fontSize = 13.sp)
+            // Focused, it says how to change it; while changing, which keys do.
+            Text(
+                when {
+                    editing -> "◀  ${valueText(value)}  ▶"
+                    focused -> stringResource(R.string.settings_slider_ok, valueText(value))
+                    else -> valueText(value)
+                },
+                color = ink,
+                fontSize = 13.sp,
+            )
             Spacer(Modifier.weight(1f))
             Text(highLabel, color = ink2, fontSize = 12.sp)
         }
@@ -488,13 +575,16 @@ internal fun ValueSlider(
             Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(if (focused) C.OnAccent.copy(alpha = 0.2f) else C.Bg))
             Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(ink))
             if (editing) {
+                // An accent knob with a dark ring, clear against the dark track.
                 Box(
                     Modifier
                         .offset(x = knobX)
                         .size(16.dp)
                         .clip(RoundedCornerShape(50))
                         .background(C.OnAccent)
-                        .border(3.dp, C.Accent.copy(alpha = 0.6f), RoundedCornerShape(50)),
+                        .padding(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(C.Accent),
                 )
             }
         }

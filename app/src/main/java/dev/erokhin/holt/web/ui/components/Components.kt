@@ -162,7 +162,11 @@ fun FillBox(
     }
 }
 
-/** Pill-shaped button with an icon and a label. [large] is the home screen size (40dp high). */
+/**
+ * Pill-shaped button with an icon and a label. [large] is the home screen size (40dp high).
+ * [primary]: accent text at rest; the accent fill is kept for the focus alone, so a primary
+ * button never looks focused when it isn't.
+ */
 @Composable
 fun PillButton(
     text: String,
@@ -176,9 +180,8 @@ fun PillButton(
     FillBox(
         onClick = onClick,
         modifier = modifier.then(if (large) Modifier.height(40.dp) else Modifier),
-        color = if (primary) C.Accent else C.Control,
-        // A primary button is already accent-colored, so focus inverts it instead.
-        focusedColor = if (primary) C.Text else C.Accent,
+        color = C.Control,
+        focusedColor = C.Accent,
         enabled = enabled,
         focusScale = if (large) 1.06f else 1.04f,
     ) { focused ->
@@ -189,7 +192,7 @@ fun PillButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val tint = when {
-                primary && enabled -> if (focused) C.Bg else C.OnAccent
+                primary && enabled && !focused -> C.Accent
                 else -> C.content(focused, enabled)
             }
             if (icon != null) {
@@ -199,7 +202,7 @@ fun PillButton(
             Text(
                 text,
                 color = tint,
-                fontSize = if (large) 14.sp else 11.sp,
+                fontSize = if (large) 14.sp else 12.sp,
                 fontWeight = if (large) FontWeight.Medium else FontWeight.SemiBold,
             )
         }

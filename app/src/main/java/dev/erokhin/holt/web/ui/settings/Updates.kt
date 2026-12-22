@@ -113,7 +113,7 @@ fun UpdateDialog(app: HoltApp) {
         ) {
             Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
-            Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Text2, fontSize = 13.sp)
             if (release.notes.isNotBlank()) {
                 Text(
                     release.notes,
@@ -124,12 +124,12 @@ fun UpdateDialog(app: HoltApp) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(stringResource(R.string.updates_data_stays), color = C.Muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.updates_data_stays), color = C.Text2, fontSize = 12.sp)
 
             when (state) {
                 is State.Downloading -> Progress(stringResource(R.string.updates_downloading, (state.progress * 100).toInt()), state.progress)
                 is State.Installing -> Progress(stringResource(R.string.updates_installing), null)
-                is State.Failed -> Text(state.message, color = C.Text, fontSize = 11.sp)
+                is State.Failed -> Text(state.message, color = C.Text, fontSize = 13.sp)
                 else -> Unit
             }
 
@@ -161,7 +161,7 @@ fun UpdateDialog(app: HoltApp) {
 @Composable
 private fun Progress(label: String, fraction: Float?) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = C.Text, fontSize = 11.sp)
+        Text(label, color = C.Text, fontSize = 13.sp)
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
             Box(
                 Modifier
