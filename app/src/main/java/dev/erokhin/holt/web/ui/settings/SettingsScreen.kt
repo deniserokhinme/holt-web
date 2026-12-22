@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.graphicsLayer
@@ -290,9 +291,11 @@ internal fun Choice(
                 row.placed = true
             }
     } else Modifier
-    AccentBox(onClick = onClick, modifier = chosen, shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
+    // In a grid (see ChoiceGrid) it takes its whole column.
+    val fill = if (InPair.current) Modifier.fillMaxWidth() else Modifier
+    AccentBox(onClick = onClick, modifier = chosen.then(fill), shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
         Row(
-            Modifier
+            fill
                 .height(if (subtitle != null) 64.dp else 48.dp)
                 .widthIn(min = minWidth)
                 .padding(start = 16.dp, end = 16.dp),
@@ -301,8 +304,8 @@ internal fun Choice(
             mark(lit)
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false)
-                if (subtitle != null) Text(subtitle, color = if (lit) C.OnAccent else C.Text2, fontSize = 13.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, color = if (lit) C.OnAccent else C.Text2, fontSize = 13.sp, fontFamily = font, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -412,11 +415,16 @@ internal fun OptionPair(gap: androidx.compose.ui.unit.Dp = 16.dp, content: @Comp
     }
 }
 
-/** [items] two to a row, like a grid of [TILE_WIDTH] tiles. */
+/** [items] two to a row, in two equal columns across the section (as wide as its sliders). */
 @Composable
 internal fun <T> ChoiceGrid(items: List<T>, item: @Composable (T) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        items.chunked(2).forEach { pair -> OptionPair { pair.forEach { item(it) } } }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        items.chunked(2).forEach { pair ->
+            OptionPair {
+                pair.forEach { Box(Modifier.weight(1f)) { item(it) } }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
@@ -455,7 +463,7 @@ private fun SearchSection(app: HoltApp) {
     // The field with its note right under it, then the button.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // As wide as the two columns above.
-        TextInput(template, "https://search.example.org/?q=%s", { template = it }, Modifier.width(TILE_WIDTH * 2 + 16.dp)) { app.settings.setCustomEngine(template) }
+        TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
         Note(stringResource(R.string.settings_search_custom_note), C.Text2)
     }
     PillButton(
