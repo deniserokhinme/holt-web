@@ -181,7 +181,11 @@ private fun ModeChip(label: String, icon: ImageVector, modifier: Modifier, onCli
         ) {
             Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
             Spacer(Modifier.height(4.dp))
-            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A long name (Video controls, Sterowanie wideo) takes a second line.
+            Text(
+                label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
         }
     }
 }

@@ -418,7 +418,7 @@
     <string name="settings_sections_appearance">Aussehen</string>
     <string name="settings_sections_language">Sprache</string>
     <string name="settings_sections_cursor">Cursor</string>
-    <string name="settings_sections_remote">Fernbedienungstasten</string>
+    <string name="settings_sections_remote">Fernbedienung</string>
     <string name="settings_sections_addons">Add-ons</string>
     <string name="settings_sections_sites">Websites &amp; Daten</string>
     <string name="settings_sections_about">Über</string>
@@ -545,6 +545,14 @@
     <string name="settings_about_local">Verlauf und Favoriten werden nur auf diesem Fernseher gespeichert.</string>
     <string name="settings_about_licenses">Open-Source-Lizenzen</string>
     <string name="settings_about_licenses_note">Holt Web selbst und woraus es gebaut ist. Öffne eine Karte, um die Lizenz zu lesen.</string>
+    <string name="license_what_holt">Dieser Browser</string>
+    <string name="license_what_geckoview">Die Browser-Engine, aus Firefox</string>
+    <string name="license_what_androidx">Die Oberfläche: Compose, Material 3, Material Icons</string>
+    <string name="license_what_kotlin">Standardbibliothek und Coroutinen der Sprache</string>
+    <string name="license_what_zxing">QR-Codes, um eine Seite am Handy zu öffnen</string>
+    <string name="license_what_catppuccin">Farbdesigns</string>
+    <string name="license_what_geist">Schriften, von Vercel</string>
+    <string name="license_what_instrument">Schrift, von Instrument</string>
     <string name="settings_about_source_code">Quellcode: %1$s</string>
     <string name="settings_about_engine_components">Engine-Komponenten (about:license)</string>
     <string name="settings_about_license_hint">▲ ▼ scrollen · Zurück schließt</string>
@@ -610,6 +618,7 @@
     <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
     <string name="settings_appearance_text_size">Standard-Textgröße</string>
     <string name="settings_appearance_page_zoom">Standard-Seitenzoom</string>
+    <string name="settings_appearance_page_zoom_note">Websites, die du selbst gezoomt hast, behalten ihren Zoom.</string>
     <string name="settings_slider_ok">%1$s  ·  OK zum Ändern</string>
     <string name="settings_appearance_smaller">Kleiner</string>
     <string name="settings_appearance_bigger">Größer</string>

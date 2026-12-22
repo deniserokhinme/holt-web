@@ -2,14 +2,10 @@ package dev.erokhin.holt.web.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -26,16 +22,14 @@ import dev.erokhin.holt.web.ui.theme.C
 import dev.erokhin.holt.web.ui.theme.HoltIcons
 
 /**
- * Settings → Holt Drop, laid out like About: the name (and installed version) opens its GitHub
- * page, the one thing to do with it sits on the right, what it does below.
+ * Settings → Holt Drop, laid out like About: the name (and installed version), the one thing to
+ * do with it and its GitHub page on the right, what it does below.
  */
 @Composable
 internal fun HoltDropSection(app: HoltApp) {
     val d = app.holtDrop
     LaunchedEffect(Unit) { d.checkLatest() }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GitHubTitle(listOfNotNull("Holt Drop", d.installed).joinToString(" "), stringResource(R.string.holt_drop_github)) { app.browser.open(HoltDrop.PAGE) }
-        Spacer(Modifier.weight(1f))
+    GitHubHeader(listOfNotNull("Holt Drop", d.installed).joinToString(" "), stringResource(R.string.holt_drop_github), { app.browser.open(HoltDrop.PAGE) }) {
         HoltDropButton(app, large = true)
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.offset(y = (-8).dp)) {
@@ -70,12 +64,13 @@ private fun Way(name: String, how: String) {
 @Composable
 fun HoltDropButton(app: HoltApp, large: Boolean = false) {
     val d = app.holtDrop
-    val size = if (large) 14.sp else 11.sp
+    // While it's busy, the button stays (saying how far along it is; OK does nothing), so the
+    // focus on it isn't lost.
     when (val st = d.state) {
-        HoltDrop.State.Checking -> Text(stringResource(R.string.holt_drop_checking), color = C.Muted, fontSize = size)
+        HoltDrop.State.Checking -> PillButton(stringResource(R.string.holt_drop_checking), onClick = {}, large = large)
         is HoltDrop.State.Downloading ->
-            Text(stringResource(R.string.holt_drop_downloading, (st.progress * 100).toInt()), color = C.Muted, fontSize = size)
-        HoltDrop.State.Installing -> Text(stringResource(R.string.holt_drop_installing), color = C.Muted, fontSize = size)
+            PillButton(stringResource(R.string.holt_drop_downloading, (st.progress * 100).toInt()), onClick = {}, icon = HoltIcons.Download, large = large)
+        HoltDrop.State.Installing -> PillButton(stringResource(R.string.holt_drop_installing), onClick = {}, icon = HoltIcons.Download, large = large)
         else -> {
             val latest = d.latest
             when {

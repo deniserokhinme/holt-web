@@ -2,6 +2,7 @@ package dev.erokhin.holt.web.ui.browser
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,9 @@ fun QuickHistoryPanel(app: HoltApp) {
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // ▲ from the list lands on the open tab, not on whichever is nearer (that one would
+            // open, since a tab opens as the focus moves onto it).
+            Row(Modifier.fillMaxWidth().focusRestorer(tab), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val likes = app.nav.quickShowsLikes
                 Segment(stringResource(R.string.quick_history), HoltIcons.Clock, !likes, Modifier.weight(1f).then(if (!likes) Modifier.focusRequester(tab) else Modifier)) { app.nav.quickShowsLikes = false }
                 Segment(stringResource(R.string.quick_likes), Icons.Filled.Favorite, likes, Modifier.weight(1f).then(if (likes) Modifier.focusRequester(tab) else Modifier)) { app.nav.quickShowsLikes = true }
@@ -79,7 +82,8 @@ fun QuickHistoryPanel(app: HoltApp) {
                         onClick = { app.browser.open(entry.url) },
                         modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().height(46.dp),
                         shape = RoundedCornerShape(10.dp),
-                        color = if (current) C.Surface else Color.Transparent,
+                        // The open page is grey, like the chosen item elsewhere.
+                        active = current,
                         focusScale = 1.02f,
                     ) { lit ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -89,7 +93,7 @@ fun QuickHistoryPanel(app: HoltApp) {
                                 Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     if (current) stringResource(R.string.quick_open_now) else "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}",
-                                    color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = if (lit) C.OnAccent else C.Muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

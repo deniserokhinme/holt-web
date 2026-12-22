@@ -46,8 +46,8 @@ internal fun CheckForUpdatesButton(app: HoltApp) {
     val state = app.updates.state
     PillButton(
         stringResource(if (state is State.Checking) R.string.updates_checking else R.string.updates_check),
-        onClick = { app.updates.check(manual = true) },
-        enabled = state !is State.Checking,
+        // Stays focusable while checking (OK does nothing then), so the focus isn't lost.
+        onClick = { if (state !is State.Checking) app.updates.check(manual = true) },
         large = true,
     )
 }

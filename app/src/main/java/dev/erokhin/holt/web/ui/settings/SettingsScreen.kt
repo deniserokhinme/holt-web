@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.graphicsLayer
@@ -94,9 +96,34 @@ private val sections = listOf(
 )
 
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun SettingsScreen(app: HoltApp) {
-    // All of Settings is in medium weight.
-    ProvideTextStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.Medium)) { SettingsLayout(app) }
+    // All of Settings is in medium weight; a focused item scrolls in clear of the screen's edges.
+    ProvideTextStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.Medium)) {
+        val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(margin) { ClearOfEdges(margin) },
+        ) { SettingsLayout(app) }
+    }
+}
+
+/**
+ * Scrolls a focused item in [margin] clear of the edge, instead of flush against it (where its
+ * bigger focused size is cut off and the next one stays out of sight).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private class ClearOfEdges(private val margin: Float) : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        // Less room on a short screen: never so much that the item can't fit between the margins.
+        val m = margin.coerceAtMost(((containerSize - size) / 2).coerceAtLeast(0f))
+        val before = offset - m
+        val after = offset + size + m - containerSize
+        return when {
+            before < 0 -> before
+            after > 0 -> after
+            else -> 0f
+        }
+    }
 }
 
 @Composable
@@ -104,11 +131,13 @@ private fun SettingsLayout(app: HoltApp) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { app.addons.refresh() }
 
+    var listFocused by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxSize().background(SettingsBg)) {
         Column(
             Modifier
                 .width(326.dp)
                 .fillMaxHeight()
+                .onFocusChanged { listFocused = it.hasFocus }
                 .background(C.Panel)
                 // Back from the open section (◀), the focus returns to its own item in the list,
                 // not to whichever item happens to be nearest.
@@ -138,7 +167,7 @@ private fun SettingsLayout(app: HoltApp) {
                     Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(s.icon, null, tint = tint, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(14.dp))
-                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, maxLines = 1)
+                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -150,20 +179,37 @@ private fun SettingsLayout(app: HoltApp) {
         LaunchedEffect(app.nav.settingsSection) { scroll.scrollTo(0) }
         // ▶ from the list: the item last focused in this section, or else its first one.
         val sectionStart = remember { FocusRequester() }
+        val content = remember { FocusRequester() }
         var contentFocused by remember { mutableStateOf(false) }
         val steps = remember { BackSteps() }
-        // Back: ends a slider's change; from the open section, back to its item in the list;
-        // only from the list does it leave Settings.
+        // Back: ends a slider's change; from the open section (or with the focus lost), back to
+        // its item in the list; only from the list does it leave Settings.
         androidx.compose.runtime.DisposableEffect(Unit) {
             app.nav.settingsBack = {
                 val endEdit = steps.endEdit
                 when {
                     endEdit != null -> { endEdit(); true }
-                    contentFocused -> runCatching { first.requestFocus() }.isSuccess
-                    else -> false
+                    listFocused -> false
+                    else -> runCatching { first.requestFocus() }.isSuccess
                 }
             }
             onDispose { app.nav.settingsBack = null }
+        }
+        // The focused item went away (a panel over Settings closed, a button turned into progress):
+        // the focus comes back to the section, on the item it was on or else its first one,
+        // instead of being nowhere.
+        // (A popup of its own, like a text field's Paste, has the window's focus: not lost then.)
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current
+        LaunchedEffect(Unit) {
+            val lost = { !listFocused && !contentFocused && !app.coversSettings() && window.isWindowFocused }
+            androidx.compose.runtime.snapshotFlow { lost() }
+                .collect { isLost ->
+                    if (!isLost) return@collect
+                    kotlinx.coroutines.delay(150)
+                    if (lost()) {
+                        if (runCatching { content.requestFocus() }.isFailure) runCatching { first.requestFocus() }
+                    }
+                }
         }
         Column(
             Modifier
@@ -184,6 +230,7 @@ private fun SettingsLayout(app: HoltApp) {
                         }
                     }
                 }
+                .focusRequester(content)
                 .focusRestorer(sectionStart)
                 .verticalScroll(scroll)
                 .padding(start = ContentStart, end = ContentEnd, top = 26.dp, bottom = 30.dp),
@@ -222,11 +269,11 @@ private val LocalBackSteps = androidx.compose.runtime.staticCompositionLocalOf<B
 /** Background of the open section: a little lighter than the screen's, the list of sections darker. */
 internal val SettingsBg: Color get() = lerp(C.Bg, C.Surface, 0.83f)
 
-/** Option rows, tiles and cards in the open section: a see-through grey... */
-internal val TileColor: Color get() = C.Muted.copy(alpha = 0.4f)
-
-/** ...darker when focused (with the accent border). */
-internal val TileFocusedColor: Color get() = C.Panel.copy(alpha = 0.6f)
+/**
+ * Option rows, tiles and cards in the open section: a see-through grey, dark enough for their
+ * text to read (the lighter [ActiveColor] marks the open section in the list).
+ */
+internal val TileColor: Color get() = C.Muted.copy(alpha = 0.22f)
 
 /** A line of explanation under a label or a heading: big and bright enough to read from the sofa. */
 @Composable
@@ -293,7 +340,8 @@ internal fun Choice(
     } else Modifier
     // In a grid (see ChoiceGrid) it takes its whole column.
     val fill = if (InPair.current) Modifier.fillMaxWidth() else Modifier
-    AccentBox(onClick = onClick, modifier = chosen.then(fill), shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
+    // In a grid it grows as little as the other wide tiles there (see OptionRow).
+    AccentBox(onClick = onClick, modifier = chosen.then(fill), shape = RoundedCornerShape(12.dp), color = TileColor, focusScale = if (InPair.current) 1.02f else 1.04f) { lit ->
         Row(
             fill
                 .height(if (subtitle != null) 64.dp else 48.dp)
@@ -445,6 +493,7 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
         imeAction = ImeAction.Done,
         color = Color.Transparent,
         outline = C.Muted,
+        fillFocus = true,
     )
 }
 
@@ -521,7 +570,9 @@ internal fun ValueSlider(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var editing by remember { mutableStateOf(false) }
-    LaunchedEffect(focused) { if (!focused) editing = false }
+    // OK held: back to its size, like the other items.
+    var held by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) { if (!focused) { editing = false; held = false } }
     // While changing it, Back ends the change (and doesn't leave Settings).
     val steps = LocalBackSteps.current
     androidx.compose.runtime.DisposableEffect(editing, steps) {
@@ -535,7 +586,7 @@ internal fun ValueSlider(
             .fillMaxWidth()
             // Like the other cards: focused, filled with the accent and a little bigger.
             .graphicsLayer {
-                val s = if (focused) 1.02f else 1f
+                val s = if (focused && !held) 1.02f else 1f
                 scaleX = s
                 scaleY = s
             }
@@ -546,6 +597,7 @@ internal fun ValueSlider(
                     // OK: both its down and up are ours; the press (not a held repeat) switches.
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
                         if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) editing = !editing
+                        held = e.type == KeyEventType.KeyDown
                         true
                     }
                     Key.DirectionLeft -> if (editing && e.type == KeyEventType.KeyDown) { onChange(value - 0.1f); true } else editing
@@ -560,7 +612,7 @@ internal fun ValueSlider(
     ) {
         // Dark on the accent when focused.
         val ink = if (focused) C.OnAccent else C.Text
-        val ink2 = if (focused) C.OnAccent.copy(alpha = 0.75f) else C.Text2
+        val ink2 = if (focused) C.OnAccent else C.Text2
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(lowLabel, color = ink2, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
@@ -675,22 +727,22 @@ private fun ContinueWatchingChoice(app: HoltApp) {
     }
 }
 
-/** A section's title that opens its project on GitHub (About, Holt Drop). */
+/**
+ * A section's header (About, Holt Drop): its title, then on the right its main [action] (first
+ * for the focus) and a button that opens its project on GitHub. The title itself is not a button,
+ * so ▶ OK from the list doesn't leave Settings for a web page.
+ */
 @Composable
-internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit) {
-    AccentBox(
-        onClick = onClick,
-        modifier = Modifier.offset(x = (-8).dp),
-        shape = RoundedCornerShape(10.dp),
-        focusScale = 1.03f,
-    ) { lit ->
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 28.sp)
-            Spacer(Modifier.width(12.dp))
-            Icon(HoltIcons.Link, description, tint = if (lit) C.OnAccent else C.Accent, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(5.dp))
-            Text("GitHub", color = if (lit) C.OnAccent else C.Accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        }
+internal fun GitHubHeader(title: String, description: String, onGitHub: () -> Unit, action: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = C.Text, fontSize = 28.sp, maxLines = 1)
+        Spacer(Modifier.weight(1f).widthIn(min = 16.dp))
+        action()
+        Spacer(Modifier.width(12.dp))
+        PillButton(
+            "GitHub", onClick = onGitHub, icon = HoltIcons.Link, large = true,
+            modifier = Modifier.semantics { this.contentDescription = description },
+        )
     }
 }
 
@@ -714,10 +766,8 @@ private fun AboutSection(app: HoltApp) {
             }
         }
     }
-    // Header: the name opens the source code on GitHub, the intro sits on the right.
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        GitHubTitle("Holt Web $version", stringResource(R.string.settings_about_source)) { app.browser.open("https://github.com/deniserokhinme/holt-web") }
-        Spacer(Modifier.weight(1f))
+    // Header: the name, then the intro (first for the focus) and the source code on GitHub.
+    GitHubHeader("Holt Web $version", stringResource(R.string.settings_about_source), { app.browser.open("https://github.com/deniserokhinme/holt-web") }) {
         PillButton(
             stringResource(R.string.settings_about_intro),
             onClick = { app.showIntro() },

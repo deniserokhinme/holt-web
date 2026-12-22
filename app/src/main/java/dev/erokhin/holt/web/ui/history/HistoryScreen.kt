@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -88,14 +91,25 @@ fun HistoryScreen(app: HoltApp) {
             HistorySearch(query) { query = it }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Like the sections in Settings: the chosen one grey, the focused one in the accent.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // The ranges take what the buttons on the right leave, and scroll sideways when that's
+            // not enough (long German or Polish names, the longer "press again" button).
+            Row(
+                Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState())
+                    // Room for a focused (grown) one.
+                    .padding(vertical = 4.dp, horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            // Like the sections in Settings: the others plain, the chosen one grey, the focused one
+            // in the accent.
             Range.entries.forEach { r ->
                 val active = r == range
                 AccentBox(
                     onClick = { range = r },
                     shape = RoundedCornerShape(50),
-                    color = C.Surface2,
                     active = active,
                 ) { lit ->
                     Text(
@@ -107,7 +121,8 @@ fun HistoryScreen(app: HoltApp) {
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
+            }
+            Spacer(Modifier.width(16.dp))
             PillButton(
                 stringResource(if (confirmCookies) R.string.history_confirm_cookies else R.string.history_clear_cookies),
                 onClick = {
@@ -213,6 +228,7 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
         onSubmit = { },
         modifier = Modifier.width(310.dp).height(40.dp),
         fontSize = 14.sp,
+        fillFocus = true,
         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
         imeAction = ImeAction.Search,
         leading = { Icon(Icons.Filled.Search, null, tint = C.Muted, modifier = Modifier.size(16.dp)) },

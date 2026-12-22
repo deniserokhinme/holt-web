@@ -91,6 +91,8 @@ internal fun AppearanceSection(app: HoltApp) {
         stringResource(R.string.settings_appearance_smaller), stringResource(R.string.settings_appearance_bigger),
         valueText = percent,
     ) { app.settings.changeDefaultZoom(it) }
+    // Otherwise it seems not to work on a site zoomed by hand.
+    Note(stringResource(R.string.settings_appearance_page_zoom_note))
     Label(stringResource(R.string.settings_appearance_text_size))
     ValueSlider(
         app.settings.textSize, SettingsController.TEXT_SIZE_MIN, SettingsController.TEXT_SIZE_MAX,

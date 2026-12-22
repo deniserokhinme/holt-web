@@ -249,7 +249,7 @@
     <string name="history_nothing_found">Nothing found</string>
     <string name="history_nothing_yet">Nothing here yet</string>
     <string name="history_clear_cookies">Clear cookies…</string>
-    <string name="history_confirm_cookies">Press again: sign out of all sites</string>
+    <string name="history_confirm_cookies">Again: sign out everywhere</string>
     <string name="history_clear_site_cookies">Clear cookies for this site</string>
     <string name="history_remove_visit">Remove from history</string>
     <string name="history_cookies_cleared">Cookies cleared for %1$s</string>
@@ -555,6 +555,14 @@
     <string name="settings_about_local">History and likes are stored only on this TV.</string>
     <string name="settings_about_licenses">Open-source licenses</string>
     <string name="settings_about_licenses_note">Holt Web itself and what it\'s built with. Open a card to read its license.</string>
+    <string name="license_what_holt">This browser</string>
+    <string name="license_what_geckoview">The browser engine, from Firefox</string>
+    <string name="license_what_androidx">The interface: Compose, Material 3, Material icons</string>
+    <string name="license_what_kotlin">The language\'s standard library and coroutines</string>
+    <string name="license_what_zxing">QR codes for opening a page on the phone</string>
+    <string name="license_what_catppuccin">Color themes</string>
+    <string name="license_what_geist">Fonts, by Vercel</string>
+    <string name="license_what_instrument">Font, by Instrument</string>
     <string name="settings_about_source_code">Source code: %1$s</string>
     <string name="settings_about_engine_components">Engine components (about:license)</string>
     <string name="settings_about_license_hint">▲ ▼ scroll · Back close</string>
@@ -620,6 +628,7 @@
     <string name="zoom_mode_hint">▲ ▶ bigger  ·  ▼ ◀ smaller  ·  OK or Back: done</string>
     <string name="settings_appearance_text_size">Default text size</string>
     <string name="settings_appearance_page_zoom">Default site zoom</string>
+    <string name="settings_appearance_page_zoom_note">Sites you zoomed yourself keep their own zoom.</string>
     <!-- A focused slider: its value, and that OK starts changing it. -->
     <string name="settings_slider_ok">%1$s  ·  OK to change</string>
     <string name="settings_appearance_smaller">Smaller</string>

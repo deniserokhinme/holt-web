@@ -261,6 +261,11 @@ class HoltApp(context: Context) {
         }
     }
 
+    /** Something over Settings that has the focus (a dialog, a panel, the intro). */
+    fun coversSettings(): Boolean =
+        welcomeShown || nav.tour || engine.stall != null || controllers.asking != null || updates.dialog ||
+            nav.showImagePicker || nav.qr != null || nav.license != null || nav.clearHistory || nav.openLink != null
+
     /** A page is on screen with nothing over it. */
     private fun onPage(): Boolean =
         nav.browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus

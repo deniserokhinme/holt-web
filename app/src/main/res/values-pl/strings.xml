@@ -244,7 +244,7 @@
     <string name="history_nothing_found">Nic nie znaleziono</string>
     <string name="history_nothing_yet">Na razie nic tu nie ma</string>
     <string name="history_clear_cookies">Wyczyść ciasteczka…</string>
-    <string name="history_confirm_cookies">Naciśnij ponownie: wyloguj ze wszystkich stron</string>
+    <string name="history_confirm_cookies">Jeszcze raz: wyloguj wszędzie</string>
     <string name="history_clear_site_cookies">Wyczyść ciasteczka tej strony</string>
     <string name="history_remove_visit">Usuń z historii</string>
     <string name="history_cookies_cleared">Wyczyszczono ciasteczka %1$s</string>
@@ -551,6 +551,14 @@
     <string name="settings_about_local">Historia i polubione są przechowywane tylko na tym telewizorze.</string>
     <string name="settings_about_licenses">Licencje open source</string>
     <string name="settings_about_licenses_note">Sam Holt Web i to, z czego jest zbudowany. Otwórz kartę, by przeczytać licencję.</string>
+    <string name="license_what_holt">Ta przeglądarka</string>
+    <string name="license_what_geckoview">Silnik przeglądarki, z Firefoksa</string>
+    <string name="license_what_androidx">Interfejs: Compose, Material 3, ikony Material</string>
+    <string name="license_what_kotlin">Biblioteka standardowa języka i korutyny</string>
+    <string name="license_what_zxing">Kody QR do otwierania strony na telefonie</string>
+    <string name="license_what_catppuccin">Motywy kolorów</string>
+    <string name="license_what_geist">Czcionki od Vercel</string>
+    <string name="license_what_instrument">Czcionka od Instrument</string>
     <string name="settings_about_source_code">Kod źródłowy: %1$s</string>
     <string name="settings_about_engine_components">Komponenty silnika (about:license)</string>
     <string name="settings_about_license_hint">▲ ▼ przewijanie · Wstecz zamyka</string>
@@ -616,6 +624,7 @@
     <string name="zoom_mode_hint">▲ ▶ więcej  ·  ▼ ◀ mniej  ·  OK lub Wstecz: gotowe</string>
     <string name="settings_appearance_text_size">Domyślny rozmiar tekstu</string>
     <string name="settings_appearance_page_zoom">Domyślne powiększenie stron</string>
+    <string name="settings_appearance_page_zoom_note">Strony powiększone przez ciebie zachowują własne powiększenie.</string>
     <string name="settings_slider_ok">%1$s  ·  OK, aby zmienić</string>
     <string name="settings_appearance_smaller">Mniejszy</string>
     <string name="settings_appearance_bigger">Większy</string>

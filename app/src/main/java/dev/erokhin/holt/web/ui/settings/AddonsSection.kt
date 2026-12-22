@@ -50,7 +50,7 @@ internal fun AddonsSection(app: HoltApp) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.settings_addons_open_store), color = if (lit) C.OnAccent else C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.settings_addons_open_store_note), color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 12.sp)
+                Text(stringResource(R.string.settings_addons_open_store_note), color = if (lit) C.OnAccent else C.Text2, fontSize = 13.sp)
             }
         }
     }

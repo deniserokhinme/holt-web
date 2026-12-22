@@ -290,6 +290,11 @@ fun TvTextField(
     color: Color = C.Field,
     /** A thin border when not focused (an outlined field). */
     outline: Color = Color.Transparent,
+    /**
+     * Focused but not typing: filled with the accent and a little bigger, like the list items
+     * around it (Settings, History); the accent border then only while typing.
+     */
+    fillFocus: Boolean = false,
 ) {
     var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var returnFocus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -302,6 +307,7 @@ fun TvTextField(
     val interaction = remember { MutableInteractionSource() }
     val displayFocused by interaction.collectIsFocusedAsState()
     val highlighted = editing || displayFocused
+    val lit = fillFocus && displayFocused && !editing
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -322,9 +328,18 @@ fun TvTextField(
     Row(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                val s = if (lit) 1.02f else 1f
+                scaleX = s
+                scaleY = s
+            }
             .clip(shape)
-            .background(color)
-            .border(if (highlighted) 2.dp else 1.dp, if (highlighted) C.Accent else outline, shape)
+            .background(if (lit) C.Accent else color)
+            .border(
+                if (lit) 0.dp else if (highlighted) 2.dp else 1.dp,
+                if (lit) Color.Transparent else if (highlighted) C.Accent else outline,
+                shape,
+            )
             .padding(start = 14.dp, end = if (trailing != null) 6.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -393,7 +408,11 @@ fun TvTextField(
                 ) {
                     Text(
                         value.ifEmpty { placeholder },
-                        color = if (value.isEmpty()) C.Muted else C.Text,
+                        color = when {
+                            lit -> if (value.isEmpty()) C.OnAccent.copy(alpha = 0.7f) else C.OnAccent
+                            value.isEmpty() -> C.Muted
+                            else -> C.Text
+                        },
                         fontSize = fontSize,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
