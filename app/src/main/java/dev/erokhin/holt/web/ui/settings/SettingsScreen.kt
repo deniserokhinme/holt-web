@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -86,38 +88,43 @@ fun SettingsScreen(app: HoltApp) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { app.addons.refresh() }
 
-    Row(Modifier.fillMaxSize().background(C.Bg)) {
+    Row(Modifier.fillMaxSize().background(SettingsBg)) {
         Column(
             Modifier
-                .width(260.dp)
+                .width(326.dp)
                 .fillMaxHeight()
                 .background(C.Panel)
                 // On a short screen the last sections scroll into view when they get focus.
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+                .padding(start = 46.dp, end = 16.dp, top = 26.dp, bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
-                IconCircle(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onClick = { app.nav.leaveSecondary() }, size = 28.dp)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.settings_title), color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, bottom = 15.dp)) {
+                IconCircle(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onClick = { app.nav.leaveSecondary() }, size = 32.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.settings_title), color = C.Text, fontSize = 22.sp, fontWeight = FontWeight.Medium)
             }
             sections.forEach { s ->
+                // The open section is filled with the accent, wherever the focus is.
                 val active = s.id == app.nav.settingsSection
+                val shape = RoundedCornerShape(13.dp)
                 FocusBox(
                     onClick = { app.nav.settingsSection = s.id },
                     modifier = (if (active) Modifier.focusRequester(first) else Modifier)
+                        .then(if (active) Modifier.shadow(3.dp, shape) else Modifier)
                         .fillMaxWidth()
-                        .height(36.dp)
+                        .height(53.dp)
                         .onFocusChanged { if (it.isFocused) app.nav.settingsSection = s.id },
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (active) C.Surface2 else Color.Transparent,
+                    shape = shape,
+                    color = if (active) C.Accent else Color.Transparent,
+                    focusedColor = if (active) C.Accent else C.Surface,
                     grow = false,
                 ) {
-                    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(s.icon, null, tint = if (active) C.Text else C.Text2, modifier = Modifier.size(13.dp))
-                        Spacer(Modifier.width(9.dp))
-                        Text(stringResource(s.label), color = if (active) C.Text else C.Text2, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold)
+                    val tint = if (active) C.OnAccent else C.Text
+                    Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(s.icon, null, tint = tint, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, fontWeight = if (active) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
                     }
                 }
             }
@@ -145,8 +152,8 @@ fun SettingsScreen(app: HoltApp) {
                 }
                 .focusGroup()
                 .verticalScroll(scroll)
-                .padding(horizontal = 44.dp, vertical = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(start = 28.dp, end = 56.dp, top = 26.dp, bottom = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (app.nav.settingsSection) {
                 "search" -> SearchSection(app)
@@ -164,44 +171,55 @@ fun SettingsScreen(app: HoltApp) {
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
 
+/** Background of the open section: a little lighter than the screen's, the list of sections darker. */
+internal val SettingsBg: Color get() = lerp(C.Bg, C.Surface, 0.83f)
+
 @Composable
 internal fun Heading(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Normal)
+        Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
 }
 
 @Composable
 internal fun Label(text: String) {
-    Text(text, color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+    Text(text, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Normal, modifier = Modifier.padding(top = 18.dp))
 }
 
 @Composable
 internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     FocusBox(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(42.dp),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) C.Surface2 else C.Surface,
-        focusedColor = C.Surface3,
+        modifier = modifier.fillMaxWidth().height(48.dp),
+        shape = shape,
+        color = C.Muted.copy(alpha = 0.4f),
+        // Focused: darker, with the accent border.
+        focusedColor = C.Panel.copy(alpha = 0.6f),
         grow = false,
-    ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    ) { focused ->
+        Row(
+            Modifier
+                .fillMaxSize()
+                .then(if (selected && !focused) Modifier.border(1.dp, Color.Black.copy(alpha = 0.7f), shape) else Modifier)
+                .padding(horizontal = 17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier
-                    .size(14.dp)
+                    .size(20.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) C.Accent else Color.Transparent)
-                    .border(1.5.dp, if (selected) C.Accent else C.Muted, RoundedCornerShape(50)),
+                    .background(if (selected) C.Text else Color.Transparent)
+                    .border(2.dp, C.Text, RoundedCornerShape(50)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (selected) Icon(Icons.Filled.Check, null, tint = C.OnAccent, modifier = Modifier.size(10.dp))
+                if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
             }
-            Spacer(Modifier.width(10.dp))
-            Text(title, color = C.Text, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold)
+            Spacer(Modifier.width(13.dp))
+            Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Normal, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.weight(1f))
-            if (note != null) Text(note, color = C.Muted, fontSize = 9.sp)
+            if (note != null) Text(note, color = C.Muted, fontSize = 12.sp, maxLines = 1)
         }
     }
 }
@@ -213,9 +231,12 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
         onValueChange = onChange,
         placeholder = placeholder,
         onSubmit = onDone,
-        modifier = Modifier.fillMaxWidth().height(38.dp),
-        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+        shape = RoundedCornerShape(8.dp),
+        fontSize = 16.sp,
         imeAction = ImeAction.Done,
+        color = Color.Transparent,
+        outline = C.Muted,
     )
 }
 
@@ -223,7 +244,7 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
 private fun SearchSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_search_title), stringResource(R.string.settings_search_subtitle))
     SearchEngines.all.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             pair.forEach { engine ->
                 OptionRow(engine.name, engine.note?.let { stringResource(it) }, app.settings.engineId == engine.id, Modifier.weight(1f)) {
                     app.settings.selectEngine(engine.id)
@@ -234,17 +255,18 @@ private fun SearchSection(app: HoltApp) {
 
     var template by remember { mutableStateOf(app.settings.customTemplate) }
     Label(stringResource(R.string.settings_search_custom))
-    TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.settings_search_custom_note), color = C.Muted, fontSize = 10.sp)
-        Spacer(Modifier.weight(1f))
-        PillButton(
-            stringResource(if (app.settings.engineId == SearchEngines.CUSTOM) R.string.settings_search_in_use else R.string.settings_search_use),
-            onClick = { app.settings.setCustomEngine(template) },
-            primary = app.settings.engineId == SearchEngines.CUSTOM,
-            enabled = template.contains("%s"),
-        )
+    // The field with its note right under it, then the button.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
+        Text(stringResource(R.string.settings_search_custom_note), color = C.Text2, fontSize = 12.sp)
     }
+    PillButton(
+        stringResource(if (app.settings.engineId == SearchEngines.CUSTOM) R.string.settings_search_in_use else R.string.settings_search_use),
+        onClick = { app.settings.setCustomEngine(template) },
+        primary = app.settings.engineId == SearchEngines.CUSTOM,
+        enabled = template.contains("%s"),
+        large = true,
+    )
 }
 
 @Composable
@@ -330,18 +352,18 @@ internal fun ValueSlider(
 private fun SitesSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_sites_title), stringResource(R.string.settings_sites_subtitle))
     // Each choice is a pair side by side, like the search engines.
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OptionRow(stringResource(R.string.settings_sites_desktop), stringResource(R.string.settings_sites_recommended), app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(true) }
         OptionRow(stringResource(R.string.settings_sites_mobile), null, !app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(false) }
     }
     Label(stringResource(R.string.settings_sites_on_start))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OptionRow(stringResource(R.string.settings_sites_start_home), null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
         OptionRow(stringResource(R.string.settings_sites_start_last), stringResource(R.string.settings_sites_start_last_note), app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
     }
     Label(stringResource(R.string.settings_sites_outside_links))
     dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             pair.forEach { how ->
                 OptionRow(stringResource(how.label), null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
             }
@@ -349,7 +371,7 @@ private fun SitesSection(app: HoltApp) {
         }
     }
     Label(stringResource(R.string.settings_sites_history))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OptionRow(stringResource(R.string.settings_sites_save_history), stringResource(R.string.settings_sites_save_history_note), app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }
         OptionRow(stringResource(R.string.settings_sites_no_history), stringResource(R.string.settings_sites_deletes_saved), !app.settings.saveHistory, Modifier.weight(1f)) {
             if (app.settings.saveHistory) {
@@ -375,7 +397,7 @@ private fun SitesSection(app: HoltApp) {
 @Composable
 private fun ContinueWatchingChoice(app: HoltApp) {
     Label(stringResource(R.string.settings_watching_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OptionRow(stringResource(R.string.settings_watching_on), stringResource(R.string.settings_watching_on_note), app.settings.rememberVideos, Modifier.weight(1f)) {
             app.settings.changeRememberVideos(true)
         }

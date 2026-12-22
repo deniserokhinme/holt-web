@@ -110,7 +110,7 @@ internal fun AppearanceSection(app: HoltApp) {
         valueText = percent,
     ) { app.settings.changeTextSize(it) }
     Label(stringResource(R.string.settings_appearance_page_zoom))
-    Text(stringResource(R.string.settings_appearance_page_zoom_note), color = C.Muted, fontSize = 10.sp)
+    Text(stringResource(R.string.settings_appearance_page_zoom_note), color = C.Muted, fontSize = 12.sp)
     ValueSlider(
         app.settings.defaultZoom, SiteZooms.MIN, SiteZooms.MAX,
         stringResource(R.string.settings_appearance_smaller), stringResource(R.string.settings_appearance_bigger),
@@ -119,7 +119,7 @@ internal fun AppearanceSection(app: HoltApp) {
 
     Label(stringResource(R.string.settings_appearance_background))
     Wallpapers.options().chunked(4).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             row.forEach { (id, label) ->
                 val selected = app.settings.wallpaper == id || (app.settings.wallpaper == "file" && id == "gallery" && app.settings.wallpaperFile.endsWith("wallpaper_tv.img"))
                 OptionRow(stringResource(label), null, selected, Modifier.weight(1f)) {
@@ -137,8 +137,8 @@ internal fun AppearanceSection(app: HoltApp) {
     }
 
     Label(stringResource(R.string.settings_appearance_christmas))
-    Text(stringResource(R.string.settings_appearance_christmas_note), color = C.Muted, fontSize = 10.sp)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(stringResource(R.string.settings_appearance_christmas_note), color = C.Muted, fontSize = 12.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OptionRow(stringResource(R.string.common_on), null, app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(true) }
         OptionRow(stringResource(R.string.common_off), null, !app.settings.christmas, Modifier.weight(1f)) { app.settings.changeChristmas(false) }
     }

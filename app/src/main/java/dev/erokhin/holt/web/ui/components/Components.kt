@@ -252,6 +252,9 @@ fun TvTextField(
     imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Go,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    color: Color = C.Field,
+    /** A thin border when not focused (an outlined field). */
+    outline: Color = Color.Transparent,
 ) {
     var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var returnFocus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -285,8 +288,8 @@ fun TvTextField(
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(C.Field)
-            .border(2.dp, if (highlighted) C.Accent else Color.Transparent, shape)
+            .background(color)
+            .border(if (highlighted) 2.dp else 1.dp, if (highlighted) C.Accent else outline, shape)
             .padding(start = 14.dp, end = if (trailing != null) 6.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

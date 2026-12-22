@@ -27,7 +27,7 @@ fun LanguageChoice(app: HoltApp) {
     val choices = listOf("" to stringResource(R.string.settings_language_system)) + languages.available.map { it.code to it.name }
     val chosen = languages.chosen
     choices.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             pair.forEach { (code, name) ->
                 OptionRow(name, if (code.isEmpty()) languages.systemName() else null, chosen == code, Modifier.weight(1f)) {
                     languages.choose(code)
