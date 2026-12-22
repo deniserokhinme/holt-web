@@ -15,14 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Unit tests first (test.yml): a failing test stops the build and the release.
-  test:
-    uses: ./.github/workflows/test.yml
-
+  # One job: the unit tests first (a failing one stops the build and the release), then the APKs,
+  # on the same machine and Gradle cache. "build" is the check main requires.
   build:
-    needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +31,16 @@ jobs:
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: Test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/testDebugUnitTest/
 
       # Optional release key. Without these secrets the APK is signed with a debug key
       # that changes on every run, so each build has to be installed fresh.

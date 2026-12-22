@@ -1,9 +1,8 @@
 name: Unit tests
 
-# The unit tests (the tests/ folders next to the code). Build APK (build.yml) runs this first, so a
-# failing test stops the build and the release; it can also be run on its own from the Actions tab.
+# The unit tests (the tests/ folders next to the code), on their own from the Actions tab.
+# Build APK (build.yml) runs them too, before the build.
 on:
-  workflow_call:
   workflow_dispatch:
 
 jobs:

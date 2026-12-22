@@ -83,15 +83,22 @@ class Updater(
     /** The downloaded and checked APK, so a second "Update" doesn't download it again. */
     private var ready: Pair<String, File>? = null
 
+    private val installResult = InstallResult()
+
     init {
         ContextCompat.registerReceiver(
             context,
-            InstallResult(),
+            installResult,
             IntentFilter(ACTION_INSTALL_STATUS),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         // Leftovers from an update that has already happened.
         io.execute { dir.listFiles()?.forEach { it.delete() } }
+    }
+
+    /** The activity goes away: its receiver goes with it. */
+    fun unregister() {
+        runCatching { context.unregisterReceiver(installResult) }
     }
 
     private val dir get() = File(context.cacheDir, "update")

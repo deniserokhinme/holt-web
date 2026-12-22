@@ -75,7 +75,6 @@
         } else {
           anchor = caretAt(m.x, m.y);
         }
-        port.postMessage({ type: "begun", ok: !!anchor });
         break;
       }
       case "extend": {

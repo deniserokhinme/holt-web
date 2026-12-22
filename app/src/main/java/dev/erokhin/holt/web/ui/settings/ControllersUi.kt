@@ -1,6 +1,5 @@
 package dev.erokhin.holt.web.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,25 +44,7 @@ import dev.erokhin.holt.web.ui.theme.C
 fun ControllerQuestion(app: HoltApp) {
     val q = app.controllers.asking ?: return
     val guessRow = remember(q.key) { FocusRequester() }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f))
-            .pointerInput(Unit) { detectTapGestures { } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            Modifier
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-                .width(440.dp)
-                .shadow(24.dp, RoundedCornerShape(20.dp))
-                .clip(RoundedCornerShape(20.dp))
-                .background(C.Panel)
-                .border(1.dp, C.Border, RoundedCornerShape(20.dp))
-                .padding(horizontal = 24.dp, vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+    dev.erokhin.holt.web.ui.components.DialogCard(width = 440.dp) {
             Text(stringResource(R.string.controllers_new_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 stringResource(R.string.controllers_new_text, q.name),
@@ -80,7 +61,6 @@ fun ControllerQuestion(app: HoltApp) {
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.controllers_new_hint), color = C.Text2, fontSize = 12.sp)
-        }
     }
     FocusSoon(guessRow)
 }

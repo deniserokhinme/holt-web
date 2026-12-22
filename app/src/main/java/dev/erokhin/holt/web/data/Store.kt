@@ -16,7 +16,12 @@ data class WatchEntry(val url: String, val title: String, val position: Double, 
 /**
  * History and likes in a local SQLite database. The data is small, so everything is synchronous.
  */
-class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 2) {
+class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 3) {
+
+    init {
+        // Reads (the lists) don't wait for a write (a visit) to finish.
+        setWriteAheadLoggingEnabled(true)
+    }
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -28,10 +33,17 @@ class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 2)
             "CREATE TABLE likes (url TEXT PRIMARY KEY, title TEXT NOT NULL, time INTEGER NOT NULL)"
         )
         createWatching(db)
+        createUrlIndex(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createWatching(db)
+        if (oldVersion < 3) createUrlIndex(db)
+    }
+
+    /** Version 3: a page's visits by address (the title update, deleting one, the recent list). */
+    private fun createUrlIndex(db: SQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS history_url ON history(url, time)")
     }
 
     /** Version 2: Continue watching. */
@@ -63,13 +75,15 @@ class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 2)
         })
     }
 
-    fun updateTitle(url: String, title: String) {
-        if (title.isBlank()) return
+    /** Returns whether a like got the new title too. */
+    fun updateTitle(url: String, title: String): Boolean {
+        if (title.isBlank()) return false
         writableDatabase.execSQL(
             "UPDATE history SET title = ? WHERE id = (SELECT id FROM history WHERE url = ? ORDER BY time DESC LIMIT 1)",
             arrayOf(title, url)
         )
-        writableDatabase.execSQL("UPDATE likes SET title = ? WHERE url = ?", arrayOf(title, url))
+        val cv = ContentValues().apply { put("title", title) }
+        return writableDatabase.update("likes", cv, "url = ? AND title != ?", arrayOf(url, title)) > 0
     }
 
     fun history(query: String = "", since: Long = 0L, limit: Int = 500): List<PageEntry> {
@@ -84,10 +98,14 @@ class Store(context: Context) : SQLiteOpenHelper(context, "holtweb.db", null, 2)
     }
 
     /** The latest unique addresses, for the home screen and the quick panel. */
-    fun recent(limit: Int): List<PageEntry> {
-        val seen = HashSet<String>()
-        return history(limit = limit * 4).filter { seen.add(it.url) }.take(limit)
-    }
+    fun recent(limit: Int): List<PageEntry> =
+        // SQLite takes the title from the row with the MAX(time): the latest visit's.
+        readableDatabase.rawQuery(
+            "SELECT url, title, MAX(time) AS t FROM history GROUP BY url ORDER BY t DESC LIMIT ?",
+            arrayOf(limit.toString())
+        ).use { c ->
+            buildList { while (c.moveToNext()) add(PageEntry(c.getString(0), c.getString(1), c.getLong(2))) }
+        }
 
     fun deleteVisit(entry: PageEntry) {
         writableDatabase.delete("history", "url = ? AND time = ?", arrayOf(entry.url, entry.time.toString()))

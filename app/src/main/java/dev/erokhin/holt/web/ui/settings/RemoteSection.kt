@@ -89,12 +89,8 @@ private val edgeActions: List<RemoteAction?> = listOf(
 @Composable
 private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (RemoteAction?) -> Unit) {
     Label(title)
-    edgeActions.chunked(2).forEach { pair ->
-        OptionPair {
-            pair.forEach { action ->
-                OptionRow(stringResource(action?.label ?: R.string.settings_remote_nothing), null, action == selected, Modifier.weight(1f)) { onSelect(action) }
-            }
-        }
+    ChoiceGrid(edgeActions) { action ->
+        OptionRow(stringResource(action?.label ?: R.string.settings_remote_nothing), null, action == selected) { onSelect(action) }
     }
 }
 

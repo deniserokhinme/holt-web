@@ -71,7 +71,8 @@ internal fun AddonsSection(app: HoltApp) {
     if (app.addons.extensions.isEmpty()) {
         Note(stringResource(R.string.settings_addons_none))
     }
-    app.addons.extensions.forEach { ext -> AddonRow(app, ext) }
+    // Keyed: a row's "press again to remove" stays with its add-on, not with its place in the list.
+    app.addons.extensions.forEach { ext -> androidx.compose.runtime.key(ext.id) { AddonRow(app, ext) } }
 }
 
 private fun addonUrl(slug: String): String {

@@ -53,6 +53,7 @@ import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private class LocalImage(val id: Long, val uri: android.net.Uri)
@@ -89,6 +90,7 @@ fun ImagePicker(app: HoltApp) {
     }
 
     val back = remember { FocusRequester() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
         Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 48.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -124,12 +126,21 @@ fun ImagePicker(app: HoltApp) {
                     }
                     FocusBox(
                         onClick = {
-                            val file = File(context.filesDir, "wallpaper_tv.img")
-                            runCatching {
-                                context.contentResolver.openInputStream(img.uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
-                                app.settings.useWallpaperFile(file.absolutePath)
-                                app.nav.showImagePicker = false
-                            }.onFailure { app.toasts.show(R.string.settings_appearance_picture_unreadable) }
+                            // A photo can be many megabytes: copied off the main thread.
+                            scope.launch {
+                                val file = File(context.filesDir, "wallpaper_tv.img")
+                                val copied = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        context.contentResolver.openInputStream(img.uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
+                                    }.isSuccess
+                                }
+                                if (copied) {
+                                    app.settings.useWallpaperFile(file.absolutePath)
+                                    app.nav.showImagePicker = false
+                                } else {
+                                    app.toasts.show(R.string.settings_appearance_picture_unreadable)
+                                }
+                            }
                         },
                         modifier = Modifier.height(96.dp),
                         shape = RoundedCornerShape(10.dp),

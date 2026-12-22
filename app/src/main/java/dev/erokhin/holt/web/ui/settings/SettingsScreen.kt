@@ -465,10 +465,10 @@ internal fun OptionPair(gap: androidx.compose.ui.unit.Dp = 16.dp, content: @Comp
 
 /** [items] two to a row, in two equal columns across the section (as wide as its sliders). */
 @Composable
-internal fun <T> ChoiceGrid(items: List<T>, item: @Composable (T) -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+internal fun <T> ChoiceGrid(items: List<T>, gap: androidx.compose.ui.unit.Dp = 16.dp, item: @Composable (T) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.chunked(2).forEach { pair ->
-            OptionPair {
+            OptionPair(gap) {
                 pair.forEach { Box(Modifier.weight(1f)) { item(it) } }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -493,7 +493,6 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
         imeAction = ImeAction.Done,
         color = Color.Transparent,
         outline = C.Muted,
-        fillFocus = true,
     )
 }
 
@@ -669,13 +668,8 @@ private fun SitesSection(app: HoltApp) {
         OptionRow(stringResource(R.string.settings_sites_start_last), stringResource(R.string.settings_sites_start_last_note), app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
     }
     Label(stringResource(R.string.settings_sites_outside_links))
-    dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries.chunked(2).forEach { pair ->
-        OptionPair {
-            pair.forEach { how ->
-                OptionRow(stringResource(how.label), null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
-            }
-            if (pair.size == 1) Spacer(Modifier.weight(1f))
-        }
+    ChoiceGrid(dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries) { how ->
+        OptionRow(stringResource(how.label), null, app.settings.outsideLinks == how) { app.settings.changeOutsideLinks(how) }
     }
     Label(stringResource(R.string.settings_sites_history))
     OptionPair {

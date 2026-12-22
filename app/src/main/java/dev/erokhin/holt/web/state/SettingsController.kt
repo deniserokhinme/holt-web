@@ -212,9 +212,15 @@ class SettingsController(
             return
         }
         val target = File(filesDir, "wallpaper_drop.img")
-        runCatching { File(path).copyTo(target, overwrite = true) }
-            .onSuccess { useWallpaperFile(target.absolutePath) }
-            .onFailure { toasts.show(R.string.settings_appearance_picture_failed) }
+        // A photo can be many megabytes: copied off the main thread, then back on it.
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread {
+            val copied = runCatching { File(path).copyTo(target, overwrite = true) }.isSuccess
+            main.post {
+                if (copied) useWallpaperFile(target.absolutePath)
+                else toasts.show(R.string.settings_appearance_picture_failed)
+            }
+        }.start()
     }
 
     /** A picture file (from the gallery) becomes the home background. */

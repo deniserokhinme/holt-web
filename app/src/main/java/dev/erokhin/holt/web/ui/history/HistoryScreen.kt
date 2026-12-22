@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -54,7 +54,6 @@ import dev.erokhin.holt.web.util.hostOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 private enum class Range(@StringRes val label: Int) {
     ALL(R.string.history_all_time), TODAY(R.string.history_span_today), WEEK(R.string.history_span_week), LIKES(R.string.history_likes_only),
@@ -75,6 +74,7 @@ fun HistoryScreen(app: HoltApp) {
     val res = resources()
 
     val items = remember(version, query, range, res) { buildItems(app, query, range, res) }
+    val firstRowIndex = remember(items) { items.indexOfFirst { it is HistoryItem.Row } }
 
     Column(
         Modifier
@@ -151,20 +151,19 @@ fun HistoryScreen(app: HoltApp) {
             // Room for a focused (grown) row.
             contentPadding = PaddingValues(vertical = 6.dp, horizontal = 6.dp),
         ) {
-            items(items, key = { item ->
+            itemsIndexed(items, key = { _, item ->
                 when (item) {
                     is HistoryItem.Header -> "h:" + item.label
                     is HistoryItem.Row -> "r:" + item.entry.url + item.entry.time
                 }
-            }) { item ->
+            }) { index, item ->
                 when (item) {
                     is HistoryItem.Header -> Text(
                         item.label, color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
                     )
                     is HistoryItem.Row -> {
-                        val isFirst = item == items.firstOrNull { it is HistoryItem.Row }
-                        HistoryRow(app, item.entry, item.liked, range == Range.LIKES, if (isFirst) Modifier.focusRequester(firstRow) else Modifier)
+                        HistoryRow(app, item.entry, item.liked, range == Range.LIKES, if (index == firstRowIndex) Modifier.focusRequester(firstRow) else Modifier)
                     }
                 }
             }
@@ -189,7 +188,7 @@ private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode
             val muted = if (lit) C.OnAccent else C.Muted
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (likesMode) timeLabel(entry.time, res) else SimpleDateFormat("HH:mm", Locale.ENGLISH).format(Date(entry.time)),
+                    if (likesMode) timeLabel(entry.time, res) else ClockFormat.format(Date(entry.time)),
                     color = muted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.width(if (likesMode) 72.dp else 44.dp),
                 )
                 Spacer(Modifier.width(8.dp))
@@ -227,8 +226,6 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
         placeholder = stringResource(R.string.history_search),
         onSubmit = { },
         modifier = Modifier.width(310.dp).height(40.dp),
-        fontSize = 14.sp,
-        fillFocus = true,
         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
         imeAction = ImeAction.Search,
         leading = { Icon(Icons.Filled.Search, null, tint = C.Muted, modifier = Modifier.size(16.dp)) },
@@ -236,10 +233,10 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
 }
 
 private fun buildItems(app: HoltApp, query: String, range: Range, res: Resources): List<HistoryItem> {
-    val likedUrls = app.library.likes().map { it.url }.toHashSet()
     if (range == Range.LIKES) {
         return app.library.likes(query).map { HistoryItem.Row(it, true) }
     }
+    val likedUrls = app.library.likes().map { it.url }.toHashSet()
     val startOfToday = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis

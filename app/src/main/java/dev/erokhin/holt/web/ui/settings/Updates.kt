@@ -1,7 +1,6 @@
 package dev.erokhin.holt.web.ui.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +34,7 @@ import dev.erokhin.holt.web.HoltApp
 import androidx.compose.ui.res.stringResource
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.Updater.State
+import dev.erokhin.holt.web.ui.components.DialogCard
 import dev.erokhin.holt.web.ui.components.FocusSoon
 import dev.erokhin.holt.web.ui.components.PillButton
 import dev.erokhin.holt.web.ui.theme.C
@@ -92,25 +92,7 @@ fun UpdateDialog(app: HoltApp) {
     val release = updates.release ?: return
     val state = updates.state
     val main = remember { FocusRequester() }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f))
-            .pointerInput(Unit) { detectTapGestures { } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            Modifier
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-                .width(480.dp)
-                .shadow(24.dp, RoundedCornerShape(20.dp))
-                .clip(RoundedCornerShape(20.dp))
-                .background(C.Panel)
-                .border(1.dp, C.Border, RoundedCornerShape(20.dp))
-                .padding(horizontal = 24.dp, vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    DialogCard(width = 480.dp, spacing = 8.dp) {
             Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
             Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Text2, fontSize = 13.sp)
@@ -152,7 +134,6 @@ fun UpdateDialog(app: HoltApp) {
                     }
                 }
             }
-        }
     }
     // The buttons change with the state: keep the focus on the main one.
     FocusSoon(main, key = state::class)

@@ -63,21 +63,25 @@ class HoltDrop(
     /** The resources in the current language (messages are made on the download thread too). */
     private val res get() = toasts.res()
 
+    private val installResult = InstallResult()
+
+    /** Installed, updated or removed some other way (adb, the Play Store, the TV's settings). */
+    private val packageChanges = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context, intent: Intent) {
+            if (intent.data?.schemeSpecificPart == PACKAGE) refresh()
+        }
+    }
+
     init {
         ContextCompat.registerReceiver(
             context,
-            InstallResult(),
+            installResult,
             IntentFilter(ACTION_INSTALL_STATUS),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        // Installed, updated or removed some other way (adb, the Play Store, the TV's settings).
         ContextCompat.registerReceiver(
             context,
-            object : BroadcastReceiver() {
-                override fun onReceive(ctx: Context, intent: Intent) {
-                    if (intent.data?.schemeSpecificPart == PACKAGE) refresh()
-                }
-            },
+            packageChanges,
             IntentFilter().apply {
                 addAction(Intent.ACTION_PACKAGE_ADDED)
                 addAction(Intent.ACTION_PACKAGE_REPLACED)
@@ -86,6 +90,12 @@ class HoltDrop(
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
+    }
+
+    /** The activity goes away: its receivers go with it. */
+    fun unregister() {
+        runCatching { context.unregisterReceiver(installResult) }
+        runCatching { context.unregisterReceiver(packageChanges) }
     }
 
     private val dir get() = File(context.cacheDir, "holt-drop")

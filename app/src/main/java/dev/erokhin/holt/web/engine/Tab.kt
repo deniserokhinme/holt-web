@@ -61,7 +61,6 @@ class Tab internal constructor(
 
     /** False between page start and the first paint or completed load. */
     internal var pageReady = true
-    internal var slowScripts = 0
     internal var loadToken = 0
     internal var probeToken = 0
     internal var recovering = false

@@ -182,6 +182,12 @@ class HoltApp(context: Context) {
     /** The app goes to the background: keep the open tabs for the next start. */
     fun saveSession() = session.saveNow()
 
+    /** The activity is destroyed (closed, or made again): the receivers registered with it go. */
+    fun detach() {
+        updates.unregister()
+        holtDrop.unregister()
+    }
+
     fun close() {
         library.autoClear(sessionEnd = true)
         engine.close()

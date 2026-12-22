@@ -60,32 +60,29 @@ fun FocusBox(
     shape: Shape = RoundedCornerShape(12.dp),
     color: Color = C.Surface,
     focusedColor: Color = C.Surface2,
-    enabled: Boolean = true,
-    grow: Boolean = true,
     focusScale: Float = 1.04f,
-    content: @Composable (focused: Boolean) -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(
         modifier = modifier
             .graphicsLayer {
-                val s = if (focused && grow) focusScale else 1f
+                val s = if (focused) focusScale else 1f
                 scaleX = s
                 scaleY = s
             }
-            .then(if (focused && grow) Modifier.shadow(10.dp, shape) else Modifier)
+            .then(if (focused) Modifier.shadow(10.dp, shape) else Modifier)
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, shape)
             .clip(shape)
             .background(if (focused) focusedColor else color)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                enabled = enabled,
                 onClick = onClick,
             ),
     ) {
-        content(focused)
+        content()
     }
 }
 
@@ -126,7 +123,6 @@ val ActiveColor: Color get() = C.Muted.copy(alpha = 0.4f)
  * Use [C.content] for text and icons inside.
  */
 @Composable
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun FillBox(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -135,7 +131,6 @@ fun FillBox(
     focusedColor: Color = C.Accent,
     enabled: Boolean = true,
     focusScale: Float = 1.03f,
-    onLongClick: (() -> Unit)? = null,
     content: @Composable (focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -150,11 +145,10 @@ fun FillBox(
             }
             .clip(shape)
             .background(if (focused) focusedColor else color)
-            .combinedClickable(
+            .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
-                onLongClick = onLongClick,
                 onClick = onClick,
             ),
     ) {
@@ -243,17 +237,6 @@ fun Monogram(url: String, size: Dp = 28.dp) {
     }
 }
 
-@Composable
-fun SectionTitle(text: String, icon: ImageVector? = null, iconTint: Color = C.Text2) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(14.dp))
-            Box(Modifier.size(6.dp))
-        }
-        Text(text, color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
 /** Remote key hint at the bottom of a screen: "**Ok** — open". */
 @Composable
 fun KeyHint(key: String, action: String) {
@@ -271,7 +254,9 @@ private fun buildHint(key: String, action: String) =
 
 /**
  * Text field for the remote: moving focus onto it does NOT open the keyboard.
- * OK starts typing; Enter / Go on the keyboard submits right away.
+ * OK starts typing; Enter / Go on the keyboard submits right away. Focused but not typing, it is
+ * filled with the accent and a little bigger, like the list items around it (Settings, History);
+ * the accent border only while typing.
  */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -282,32 +267,26 @@ fun TvTextField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(50),
-    fontSize: androidx.compose.ui.unit.TextUnit = 11.sp,
+    fontSize: androidx.compose.ui.unit.TextUnit = 14.sp,
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
     imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Go,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
     color: Color = C.Field,
     /** A thin border when not focused (an outlined field). */
     outline: Color = Color.Transparent,
-    /**
-     * Focused but not typing: filled with the accent and a little bigger, like the list items
-     * around it (Settings, History); the accent border then only while typing.
-     */
-    fillFocus: Boolean = false,
 ) {
-    var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    var returnFocus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    var hadFocus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    var heldOk by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var returnFocus by remember { mutableStateOf(false) }
+    var hadFocus by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var heldOk by remember { mutableStateOf(false) }
     val fieldFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val displayFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val interaction = remember { MutableInteractionSource() }
     val displayFocused by interaction.collectIsFocusedAsState()
     val highlighted = editing || displayFocused
-    val lit = fillFocus && displayFocused && !editing
+    val lit = displayFocused && !editing
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -340,7 +319,7 @@ fun TvTextField(
                 if (lit) Color.Transparent else if (highlighted) C.Accent else outline,
                 shape,
             )
-            .padding(start = 14.dp, end = if (trailing != null) 6.dp else 14.dp),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -425,10 +404,6 @@ fun TvTextField(
                     }
                 }
             }
-        }
-        if (trailing != null) {
-            Box(Modifier.size(6.dp))
-            trailing()
         }
     }
         if (menu) {
