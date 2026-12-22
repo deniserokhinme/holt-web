@@ -42,6 +42,12 @@ import org.mozilla.geckoview.GeckoSession
 class HoltApp(context: Context) {
     private val prefs = Prefs(context)
 
+    /**
+     * Leaves the app (to the TV's home), as Back does when there's nothing left to close: the
+     * pages stop, the tabs are kept. Set by the activity.
+     */
+    var exit: () -> Unit = {}
+
     /** The app's language (Settings → Appearance, the intro's first card); loaded before anything shows a text. */
     val languages = Languages(context, saved = { prefs.language }, save = { prefs.language = it }).apply { start() }
 

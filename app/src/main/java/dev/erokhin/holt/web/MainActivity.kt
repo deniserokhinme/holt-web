@@ -23,7 +23,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         app = HoltApp(this)
-        keys = RemoteKeys(app, onExit = { moveTaskToBack(true) })
+        app.exit = { moveTaskToBack(true) }
+        keys = RemoteKeys(app, onExit = { app.exit() })
         app.start()
         setContent { HoltUi(app) }
         handleIntent(intent)

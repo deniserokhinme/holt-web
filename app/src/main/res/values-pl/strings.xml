@@ -85,6 +85,7 @@
     <string name="menu_addons">Dodatki</string>
     <string name="menu_get_addons">Pobierz dodatki (addons.mozilla.org)</string>
     <string name="menu_settings">Ustawienia</string>
+    <string name="menu_exit">Zamknij Holt Web</string>
     <string name="menu_closes">Wstecz lub ▶ zamyka menu</string>
 
     <!-- context menu -->

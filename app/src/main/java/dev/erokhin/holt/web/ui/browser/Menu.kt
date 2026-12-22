@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,6 +127,10 @@ fun MenuDrawer(app: HoltApp) {
                 MenuRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
 
                 MenuRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
+                MenuRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
+                    app.nav.overlay = Overlay.NONE
+                    app.exit()
+                }
             }
             Text(stringResource(R.string.menu_closes), color = C.Muted, fontSize = 12.sp)
         }
