@@ -47,7 +47,9 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return false
         }
 
-        // The key-up of a held OK finishes the long press, even if a menu opened meanwhile.
+        // A held OK's repeats and key-up belong to its press, even if the menu opened meanwhile
+        // (it opens while OK is held): they mustn't reach the menu. The key-up finishes the press.
+        if (down && event.repeatCount > 0 && cursor.pressing && isOkKey(code)) return true
         if (!down && cursor.pressing && isOkKey(code)) {
             cursor.onKey(event)
             // A phone's long press is still held for a moment: the cursor reports its end itself.

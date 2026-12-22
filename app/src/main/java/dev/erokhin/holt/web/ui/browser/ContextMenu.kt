@@ -30,6 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +58,7 @@ import dev.erokhin.holt.web.ui.theme.*
 fun ContextMenu(app: HoltApp) {
     val el = app.page.contextElement
     val first = remember { FocusRequester() }
+    val last = remember { FocusRequester() }
     val link = el?.linkUri?.takeIf { it.isNotBlank() }
     val image = el?.srcUri?.takeIf { it.isNotBlank() && el.type == org.mozilla.geckoview.GeckoSession.ContentDelegate.ContextElement.TYPE_IMAGE }
     // A video under the cursor: its own address if it has one (not blob:), else what the page played.
@@ -123,8 +129,10 @@ fun ContextMenu(app: HoltApp) {
                     add(Triple(t(R.string.context_menu_copy_page_address), HoltIcons.Copy) { done { app.page.copyText(app.browser.url, R.string.context_menu_address_copied) } })
                 }
             }
+            // Round and round: ▲ on the first row goes to the last (the bottom row of modes),
+            // ▼ on the bottom row back to the first.
             rows.forEachIndexed { i, (label, icon, action) ->
-                ContextRow(label, icon, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
+                ContextRow(label, icon, if (i == 0) Modifier.focusRequester(first).onArrow(Key.DirectionUp, last) else Modifier, action)
             }
 
             // The modes, in one row: the menu closes, then the mode goes on (Select text starts
@@ -138,8 +146,9 @@ fun ContextMenu(app: HoltApp) {
             Spacer(Modifier.height(6.dp))
             Text(t(R.string.context_menu_modes), color = C.Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                modes.forEach { (mode, label, icon) ->
-                    ModeChip(label, icon, Modifier.weight(1f)) {
+                modes.forEachIndexed { i, (mode, label, icon) ->
+                    val wrap = Modifier.onArrow(Key.DirectionDown, first)
+                    ModeChip(label, icon, Modifier.weight(1f).then(if (i == modes.lastIndex) wrap.focusRequester(last) else wrap)) {
                         app.page.closeMenu()
                         app.modes.enter(mode)
                     }
@@ -152,6 +161,13 @@ fun ContextMenu(app: HoltApp) {
     // Again when what's in it changes (the page's answer came after its own menu opened), so
     // the focus doesn't stay on a row that now does something else.
     FocusSoon(first, key = Triple(el, selected, canPaste))
+}
+
+/** [arrow] pressed here moves the focus to [to] instead (the menu goes round). */
+private fun Modifier.onArrow(arrow: Key, to: FocusRequester): Modifier = onPreviewKeyEvent { e ->
+    if (e.key != arrow) return@onPreviewKeyEvent false
+    if (e.type == KeyEventType.KeyDown) runCatching { to.requestFocus() }
+    true
 }
 
 /** A mode at the bottom of the menu: its icon over its name. */

@@ -71,13 +71,20 @@ class PageTools(
     /** OK went up. */
     fun onRelease() = longPress.up()
 
-    /** OK has been held on the page long enough to count as a long press. */
-    fun onLongPress() = longPress.held()
+    /**
+     * OK has been held on the page long enough to count as a long press: the menu opens a moment
+     * later, OK still held (like a long tap on a phone), once the page had time to say what's
+     * under the cursor. Letting OK go then does nothing more.
+     */
+    fun onLongPress() {
+        longPress.held()
+        handler.postDelayed(::afterLongPress, MENU_AFTER_MS)
+    }
 
     /**
-     * The long press ended. If the page didn't open the menu for a link, an image or a field,
-     * it opens anyway: for the page itself, with its modes. Not over something else that came up
-     * meanwhile (the top bar, a panel).
+     * The long press went on a moment (or ended). If the page didn't open the menu for a link, an
+     * image or a field, it opens anyway: for the page itself, with its modes. Not over something
+     * else that came up meanwhile (the top bar, a panel). Once only per long press.
      */
     fun afterLongPress() {
         if (!longPress.released()) return
@@ -332,5 +339,8 @@ class PageTools(
         /** One step of Zoom − / + (menu, remote buttons, zoom mode). */
         const val ZOOM_STEP = 0.1f
         private const val ZOOM_REPEAT_MS = 200L
+
+        /** After a long press is recognised, the page's own menu opens this much later if nothing came. */
+        private const val MENU_AFTER_MS = 200L
     }
 }

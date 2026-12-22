@@ -2,8 +2,8 @@ package dev.erokhin.holt.web.state
 
 /**
  * One long press on the page, from OK going down to its menu (see [PageTools]). It answers:
- * - Once OK is let go, should the menu open for the page itself? Yes if the page hasn't opened
- *   it for a link, an image or a field, however long OK was held ([released]).
+ * - A moment after the long press (OK still held, or let go), should the menu open for the page
+ *   itself? Yes if the page hasn't opened it for a link, an image or a field ([released]).
  * - Does a field's answer (an editable selection) belong to a long press ([forLongPress])? While
  *   OK is down (the page's own long press is as long as ours and may come first) and until after
  *   it's let go (a slow TV may answer late). Not after a short click: that's just a click.
@@ -60,8 +60,8 @@ class LongPress(private val now: () -> Long) {
     }
 
     /**
-     * OK was let go (a moment ago): returns true once if the menu for the page itself should
-     * open. The page's late answers still count for a while after this.
+     * The long press went on a moment (OK still held) or ended: returns true once if the menu for
+     * the page itself should open. The page's late answers still count for a while after this.
      */
     fun released(): Boolean {
         if (!waiting) return false
