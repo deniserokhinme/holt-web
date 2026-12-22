@@ -6,6 +6,11 @@ The code here: [`CursorController`](CursorController.kt) (the cursor, accelerati
 the wheel under the cursor, screen edges) and [`RemoteKeys`](RemoteKeys.kt) (the order buttons are
 handled in: assigning a button, holding, Back, a full-screen video, the cursor).
 
+The cursor doesn't read key codes itself: each device's presses go through its own
+[`GestureSource`](Gestures.kt), which turns them into gestures (an arrow, OK, a phone's long press).
+A remote's presses are what they are; a phone app's two taps a second apart become a long press.
+Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
+
 ## On a site
 | Button | Action |
 |---|---|
@@ -61,11 +66,17 @@ the same button leave. None of them has a button until you give it one.
 (Code: [`state/PageTools`](../state/PageTools.kt), [`data/SiteZooms`](../data/SiteZooms.kt).)
 
 ## Remote or phone?
-The first press from a new device asks what it is: a remote or a phone app (the likely answer is
-picked: a device that held a button is a remote, one that only sends instant taps is a phone). On a
-remote, quick presses are small steps for aiming and holding speeds up; a phone app can't hold, so
-its quick taps and swipes speed the cursor up. Settings → Remote buttons → Remotes and phones
-changes or forgets the answer.
+On a remote, quick presses are small steps for aiming and holding speeds up; a phone app can't hold,
+so its quick taps and swipes speed the cursor up. Which one a device is, Holt Web mostly tells by
+itself on its first press:
+- the Google TV remote service (the phone app, and other apps on its protocol, a virtual device
+  of Google's) is a phone;
+- a device of its own (Bluetooth, infrared, USB) whose button was pressed for a normal while, not
+  instantly, is a remote.
+
+Only the rest (keys sent by software, an unknown device that taps instantly) is asked about, with
+the likely answer picked. Settings → Remote buttons → Remotes and phones changes or forgets it.
+(Code: [`state/Controllers`](../state/Controllers.kt).)
 
 ## The phone as a remote
 The Google TV app on a phone works as a remote:

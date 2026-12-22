@@ -2,7 +2,6 @@ package dev.erokhin.holt.web
 
 import android.content.Context
 import android.net.Uri
-import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.data.SiteZooms
@@ -109,7 +108,7 @@ class HoltApp(context: Context) {
         }
         cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
-        cursor.fromPhone = { e -> controllers.kindOrGuess(Controllers.keyOf(e))?.let { it == ControllerKind.PHONE } }
+        cursor.kindOf = controllers::kindOrGuess
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
         controllers.canAsk = {
             !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
