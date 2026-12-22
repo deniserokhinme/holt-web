@@ -446,7 +446,7 @@
     <string name="settings_appearance_wallpaper_sunset">Sonnenuntergang</string>
     <string name="settings_appearance_wallpaper_ocean">Ozean</string>
     <string name="settings_appearance_wallpaper_bing">Bing-Foto des Tages</string>
-    <string name="settings_appearance_wallpaper_url">Bild von einem Link</string>
+    <string name="settings_appearance_wallpaper_url">Bild von einer Website</string>
     <string name="settings_appearance_wallpaper_gallery">Von diesem Fernseher</string>
     <string name="settings_appearance_christmas">Weihnachtsstimmung</string>
     <string name="settings_appearance_accent">Akzentfarbe</string>

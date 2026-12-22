@@ -8,10 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,10 +68,10 @@ internal fun AppearanceSection(app: HoltApp) {
                 }
             }
         }
-    }
-    if (app.settings.wallpaper == "url") {
-        var link by remember { mutableStateOf(app.settings.wallpaperUrl) }
-        TextInput(link, "https://example.com/picture.jpg", { link = it.trim() }) { app.settings.changeWallpaper("url", link) }
+        // Set from a page (right click → use as home background): shown only while it's the one.
+        if (app.settings.wallpaper == "url") {
+            Choice(stringResource(R.string.settings_appearance_wallpaper_url), selected = true) {}
+        }
     }
 
     Label(stringResource(R.string.settings_appearance_accent))

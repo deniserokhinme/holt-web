@@ -450,7 +450,7 @@
     <string name="settings_appearance_wallpaper_sunset">Zachód słońca</string>
     <string name="settings_appearance_wallpaper_ocean">Ocean</string>
     <string name="settings_appearance_wallpaper_bing">Zdjęcie dnia Bing</string>
-    <string name="settings_appearance_wallpaper_url">Obraz z linku</string>
+    <string name="settings_appearance_wallpaper_url">Obraz ze strony</string>
     <string name="settings_appearance_wallpaper_gallery">Z tego telewizora</string>
     <string name="settings_appearance_christmas">Świąteczny klimat</string>
     <string name="settings_appearance_accent">Kolor akcentu</string>
