@@ -20,6 +20,8 @@ import dev.erokhin.holt.web.state.ExternalPlayer
 import dev.erokhin.holt.web.state.HoltDrop
 import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
+import dev.erokhin.holt.web.state.Mode
+import dev.erokhin.holt.web.state.Modes
 import dev.erokhin.holt.web.state.Navigator
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.PageTools
@@ -61,6 +63,23 @@ class HoltApp(context: Context) {
     val controllers = Controllers(prefs)
     val cursor = CursorController(engine, CursorEvents())
     val video = VideoControls(helper, browser, nav, cursor, res = { languages.resources })
+
+    /** The cursor's modes (scroll, zoom, video controls, selecting text): one at a time. */
+    val modes = Modes(
+        mapOf(
+            Mode.SELECT to part({ cursor.selecting }, start = {}, stop = cursor::cancelSelection),
+            Mode.ZOOM to part({ page.zoomMode }, start = page::toggleZoomMode, stop = page::stopZoomMode),
+            // Full screen, "on" switches between the video and the cursor (see VideoControls.toggle).
+            Mode.VIDEO to part({ video.pageMode }, start = video::toggle, stop = video::stop),
+            Mode.SCROLL to part({ cursor.scrollMode }, start = cursor::toggleScrollMode, stop = cursor::toggleScrollMode),
+        ),
+    )
+
+    private fun part(on: () -> Boolean, start: () -> Unit, stop: () -> Unit) = object : Modes.Part {
+        override val on get() = on()
+        override fun start() = start()
+        override fun stop() = stop()
+    }
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
     /** The companion app for sending from phones and computers: installed from here if wanted. */
@@ -218,15 +237,11 @@ class HoltApp(context: Context) {
             RemoteAction.HOME -> nav.show(Screen.HOME)
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
-            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) cursor.toggleScrollMode()
-            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) video.toggle()
+            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.SCROLL)
+            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.VIDEO)
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
-            RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) {
-                video.stop()
-                if (cursor.scrollMode) cursor.toggleScrollMode()
-                page.toggleZoomMode()
-            }
+            RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) modes.enter(Mode.ZOOM)
             RemoteAction.ZOOM_IN -> if (onPage()) page.stepZoom(PageTools.ZOOM_STEP, repeat)
             RemoteAction.ZOOM_OUT -> if (onPage()) page.stepZoom(-PageTools.ZOOM_STEP, repeat)
         }
@@ -264,8 +279,8 @@ class HoltApp(context: Context) {
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
-            page.zoomMode && nav.screen == Screen.BROWSER -> page.stopZoomMode()
-            video.pageMode && nav.screen == Screen.BROWSER -> video.stop()
+            // Zoom mode, video controls, scroll mode: Back leaves them first.
+            nav.screen == Screen.BROWSER && modes.leave() -> Unit
             nav.screen == Screen.BROWSER -> browser.back()
             // From home: an empty extra tab closes; otherwise back to the open site.
             browser.closeEmptyTab() -> Unit

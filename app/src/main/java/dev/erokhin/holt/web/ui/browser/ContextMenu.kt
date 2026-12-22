@@ -89,7 +89,7 @@ fun ContextMenu(app: HoltApp) {
             Spacer(Modifier.height(8.dp))
 
             val rows = buildList<Triple<String, ImageVector, () -> Unit>> {
-                if (onVideo && !app.video.pageMode) add(Triple(t(R.string.context_menu_video_controls), Icons.Filled.PlayArrow) { done { app.video.toggle() } })
+                if (onVideo && !app.video.pageMode) add(Triple(t(R.string.context_menu_video_controls), Icons.Filled.PlayArrow) { done { app.modes.enter(dev.erokhin.holt.web.state.Mode.VIDEO) } })
                 if (video != null) add(Triple(t(R.string.context_menu_play_elsewhere), Icons.Filled.PlayArrow) { done { app.player.play(url = videoSrc) } })
                 if (canPaste) add(Triple(t(R.string.context_menu_paste), HoltIcons.Paste) { done { app.page.pasteIntoPage() } })
                 if (selected != null) add(Triple(t(R.string.context_menu_copy_text), HoltIcons.Copy) { done { app.page.copyText(selected) } })

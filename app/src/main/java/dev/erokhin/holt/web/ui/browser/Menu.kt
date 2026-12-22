@@ -107,7 +107,7 @@ fun MenuDrawer(app: HoltApp) {
                 if (app.engine.current.hasVideo || app.video.pageMode) {
                     MenuRow(stringResource(if (app.video.pageMode) R.string.menu_video_controls_off else R.string.menu_video_controls), Icons.Filled.PlayArrow) {
                         app.nav.overlay = Overlay.NONE
-                        app.video.toggle()
+                        app.modes.toggle(dev.erokhin.holt.web.state.Mode.VIDEO)
                     }
                 }
                 MenuRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) { app.browser.toggleTabDesktop() }
