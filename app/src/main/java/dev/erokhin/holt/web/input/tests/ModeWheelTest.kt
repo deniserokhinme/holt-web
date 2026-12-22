@@ -32,10 +32,34 @@ class ModeWheelTest {
         assertFalse(wheel.due(1100L))
     }
 
-    @Test fun lettingGoWithNothingPointedAtIsARightClick() {
+    @Test fun lettingGoWithTheRingUpKeepsItUp() {
         wheel.down(0L)
         wheel.due(1000L)
-        assertEquals(Release.RightClick, wheel.up(1500L))
+        assertEquals(Release.Open, wheel.up(1500L))
+        assertTrue(wheel.shown)
+        assertTrue(wheel.open)
+        assertFalse(wheel.holding)
+    }
+
+    // A TV remote: nothing for the arrows while OK is held, so they come after.
+    @Test fun onTheOpenRingAnArrowThenOkTurnsAModeOn() {
+        wheel.down(0L)
+        wheel.due(1000L)
+        wheel.up(1500L)
+        assertTrue(wheel.point(0, -1))
+        assertTrue(wheel.point(1, 0))
+        wheel.down(3000L)
+        assertFalse(wheel.due(4500L)) // OK on the ring brings up no other
+        assertEquals(Release.Picked(Mode.VIDEO), wheel.up(3100L))
+        assertFalse(wheel.shown)
+    }
+
+    @Test fun okOnTheOpenRingWithNothingPointedAtIsARightClick() {
+        wheel.down(0L)
+        wheel.due(1000L)
+        wheel.up(1500L)
+        wheel.down(3000L)
+        assertEquals(Release.RightClick, wheel.up(3100L))
         assertFalse(wheel.shown)
     }
 
@@ -50,6 +74,7 @@ class ModeWheelTest {
         assertTrue(wheel.shown) // pointing keeps the ring up
     }
 
+    // A controller or the emulator: an arrow while OK is still held.
     @Test fun lettingGoPicksWhatWasPointedAtLast() {
         wheel.down(0L)
         wheel.due(1000L)

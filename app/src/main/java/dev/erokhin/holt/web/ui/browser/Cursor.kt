@@ -81,7 +81,7 @@ fun CursorLayer(app: HoltApp) {
         val density = LocalDensity.current
         val scale = app.settings.cursorSize
         // Under the cursor, which stays visible in its middle.
-        if (cursor.wheel.shown) ModeRing(cursor.x, cursor.y, cursor.wheel.focused, video = app.engine.current.hasVideo)
+        if (cursor.wheel.shown) ModeRing(cursor.x, cursor.y, cursor.wheel.focused, cursor.wheel.open, video = app.engine.current.hasVideo)
         Canvas(Modifier.fillMaxSize().alpha(alpha)) {
             drawCursor(Offset(cursor.x, cursor.y), scale, cursor.pressed)
         }
@@ -166,11 +166,11 @@ private fun DrawScope.drawCursor(c: Offset, scale: Float, pressed: Boolean) {
 
 /**
  * Holding OK: the modes around the cursor at ([x], [y]) (see input/ModeWheel). An arrow points
- * at one, [focused], which grows; letting go of OK turns it on.
+ * at one, [focused], which grows; OK turns it on. [open]: OK was let go, the ring stays.
  * [video]: the page has a video (or Video does nothing).
  */
 @Composable
-private fun ModeRing(x: Float, y: Float, focused: Mode?, video: Boolean) {
+private fun ModeRing(x: Float, y: Float, focused: Mode?, open: Boolean, video: Boolean) {
     val density = LocalDensity.current
     val px = { dp: Float -> with(density) { dp.dp.toPx() } }
     val fill = ringFill()
@@ -216,10 +216,13 @@ private fun ModeRing(x: Float, y: Float, focused: Mode?, video: Boolean) {
             enabled = mode != Mode.VIDEO || video, scale = 1f + 0.15f * grow[i],
         )
     }
-    // Nothing pointed at yet: what letting go does.
-    if (focused == null) {
-        RingLabel(stringResource(R.string.wheel_release), x, y + px(RING_OUTER + RING_GROW_OUT + 16f), enabled = true, hint = true)
+    // What the next button does.
+    val hint = when {
+        focused != null -> R.string.wheel_turn_on
+        open -> R.string.wheel_right_click
+        else -> R.string.wheel_release
     }
+    RingLabel(stringResource(hint), x, y + px(RING_OUTER + RING_GROW_OUT + 16f), enabled = true, hint = true)
 }
 
 /** The ring's colour: white on a light theme, dark grey on a dark one (drawn at [RING_ALPHA]). */

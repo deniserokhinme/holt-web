@@ -6,10 +6,14 @@ import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.state.Mode
 
 /**
- * Holding OK on a page: after [delayMs] a ring of modes comes up around the cursor. An arrow
- * points at one ([focused]: ▲ scroll, ▼ select text, ◀ zoom, ▶ video; another arrow points
- * elsewhere), and letting go of OK picks it. Letting go without pointing at any is a right
- * click (a long press on the page); a short press is a click, as always.
+ * Holding OK on a page: after [delayMs] a ring of modes comes up around the cursor, and stays up
+ * once OK is let go. An arrow points at a mode ([focused]: ▲ scroll, ▼ select text, ◀ zoom,
+ * ▶ video; another arrow points elsewhere), and OK turns it on. OK with nothing pointed at is a
+ * right click (a long press on the page); Back closes the ring. A short press is a click, as always.
+ *
+ * Most TV remotes send nothing for an arrow while OK is held, so the ring can't count on both at
+ * once. One that can (a controller, the emulator) may point while still holding OK: letting go
+ * then turns the mode on straight away.
  *
  * [delayMs] 0 (Settings → Cursor): no ring; holding OK is a long press while it's held, as before.
  */
@@ -30,30 +34,38 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
     var focused by mutableStateOf<Mode?>(null)
         private set
 
-    /** OK is held (and the ring is on). */
+    /** OK is held: the press that may bring the ring up, or one on the ring that's up. */
     var holding = false
         private set
+
+    /** The ring is up and OK isn't held: arrows point, OK chooses. */
+    val open: Boolean get() = shown && !holding
 
     /** When OK went down. */
     private var downAt = 0L
 
-    /** How OK was let go; [Picked]: with the ring pointing at [Picked.mode]. */
+    /** The press held now went down with the ring already up. */
+    private var onRing = false
+
+    /** How OK was let go. */
     sealed interface Release {
         data object Click : Release
         data object RightClick : Release
+        /** The ring is up and stays up: now an arrow points, OK chooses. */
+        data object Open : Release
         data class Picked(val mode: Mode) : Release
     }
 
     fun down(now: Long) {
         holding = true
         downAt = now
-        shown = false
-        focused = null
+        onRing = shown
+        if (!onRing) focused = null
     }
 
     /** Time to show the ring? True once, if OK is still held [delayMs] after it went down. */
     fun due(now: Long): Boolean {
-        if (!holding || shown || now - downAt < delayMs) return false
+        if (!holding || onRing || shown || now - downAt < delayMs) return false
         shown = true
         return true
     }
@@ -74,9 +86,16 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
     fun up(now: Long): Release {
         val held = now - downAt
         val mode = focused
+        val wasShown = shown
+        if (wasShown && !onRing && mode == null) {
+            // The ring just came up: it stays for the arrows.
+            holding = false
+            return Release.Open
+        }
         cancel()
         return when {
             mode != null -> Release.Picked(mode)
+            wasShown -> Release.RightClick
             held < RIGHT_CLICK_MS -> Release.Click
             else -> Release.RightClick
         }
@@ -86,6 +105,7 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
         holding = false
         shown = false
         focused = null
+        onRing = false
     }
 
     companion object {

@@ -7,14 +7,17 @@ import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import dev.erokhin.holt.web.input.Gamepad
+import dev.erokhin.holt.web.input.OkEcho
 import dev.erokhin.holt.web.input.RemoteKeys
 import dev.erokhin.holt.web.ui.HoltUi
+import dev.erokhin.holt.web.util.isOkKey
 
 /** The only activity: hosts the UI, forwards remote buttons and links opened from other apps. */
 class MainActivity : ComponentActivity() {
 
     private lateinit var app: HoltApp
     private lateinit var keys: RemoteKeys
+    private val okEcho = OkEcho()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +40,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // A remote's own OK right after a long one: nobody pressed it.
+        if (isOkKey(event.keyCode) &&
+            okEcho.drop(event.action == KeyEvent.ACTION_DOWN, event.repeatCount, event.downTime, event.eventTime)
+        ) return true
         val remote = Gamepad.remoteKey(event.keyCode) ?: return keys.dispatch(event) || super.dispatchKeyEvent(event)
         // A controller's A or B: it is OK or Back, for the page and the UI alike. Always used, or
         // Android would send its own stand-in for it next.

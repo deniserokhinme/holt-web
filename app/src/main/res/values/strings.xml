@@ -478,13 +478,15 @@
     <string name="settings_wheel_half">Modes after 0.5 s</string>
     <string name="settings_wheel_one">Modes after 1 s</string>
     <string name="settings_wheel_off">Right click</string>
-    <string name="settings_wheel_note">A ring around the cursor: ▲ scroll, ▼ select text, ◀ zoom, ▶ video. An arrow points at one, letting go of OK turns it on; without an arrow it is a right click.</string>
+    <string name="settings_wheel_note">A ring around the cursor: ▲ scroll, ▼ select text, ◀ zoom, ▶ video. Let go of OK, then an arrow points at one and OK turns it on; OK with none is a right click, Back closes the ring.</string>
     <string name="settings_wheel_off_note">Holding OK is a right click right away, with no ring.</string>
     <string name="wheel_scroll">Scroll</string>
     <string name="wheel_select">Select text</string>
     <string name="wheel_zoom">Zoom</string>
     <string name="wheel_video">Video</string>
-    <string name="wheel_release">Let go: right click</string>
+    <string name="wheel_release">Let go, then pick with the arrows</string>
+    <string name="wheel_right_click">OK: right click · Back: close</string>
+    <string name="wheel_turn_on">OK: turn on</string>
     <string name="settings_cursor_nothing">nothing</string>
     <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
 

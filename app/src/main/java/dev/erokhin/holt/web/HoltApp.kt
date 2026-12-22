@@ -269,6 +269,8 @@ class HoltApp(context: Context) {
             nav.openLink != null -> nav.openLink = null
             // "Continue from …?" — no: the video goes on from where it is.
             nav.overlay == Overlay.NONE && watching.dismiss() -> Unit
+            // The ring of modes: closed, nothing chosen.
+            cursor.closeWheel() -> Unit
             cursor.selecting -> cursor.cancelSelection()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()

@@ -156,9 +156,9 @@ class CursorController(
             }
             barHold = false
         }
-        // OK held: an arrow points at a mode on the ring once it's up, and does nothing before.
-        // Key-ups go on (an arrow pressed before OK must still stop the cursor).
-        if (wheel.holding && g !is Gesture.Ok) {
+        // OK held, or the ring up: an arrow points at a mode on the ring once it's up, and does
+        // nothing before. Key-ups go on (an arrow pressed before OK must still stop the cursor).
+        if ((wheel.holding || wheel.shown) && g !is Gesture.Ok) {
             if (g is Gesture.Arrow && g.down) {
                 if (g.repeat == 0) wheel.point(g.dx, g.dy)
                 return
@@ -248,7 +248,7 @@ class CursorController(
     private fun onOk(g: Gesture.Ok) {
         touch()
         // Before the modes: letting go of the OK that picked one mustn't also leave it.
-        if (wheel.on && onWheelOk(g)) return
+        if ((wheel.on || wheel.shown) && onWheelOk(g)) return
         if (scrollMode) {
             // In scroll mode OK brings the cursor back.
             if (!g.down) scrollMode = false
@@ -282,13 +282,14 @@ class CursorController(
      */
     private fun onWheelOk(g: Gesture.Ok): Boolean {
         if (g.down) {
-            if (scrollMode || selecting) return false
+            if (!wheel.shown && (scrollMode || selecting)) return false
             if (g.repeat == 0) {
                 pressed = true
                 pointer.up() // a phone long press still being held
+                val open = wheel.open
                 wheel.down(SystemClock.uptimeMillis())
                 engine.view.removeCallbacks(showWheel)
-                engine.view.postDelayed(showWheel, wheel.delayMs)
+                if (!open) engine.view.postDelayed(showWheel, wheel.delayMs)
             }
             return true
         }
@@ -306,8 +307,19 @@ class CursorController(
                 pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
                 holdFinger()
             }
+            ModeWheel.Release.Open -> Unit
             is ModeWheel.Release.Picked -> callbacks.onWheelPick(release.mode)
         }
+        return true
+    }
+
+    /** Closes the ring of modes if it's up (Back). Returns false if it wasn't. */
+    fun closeWheel(): Boolean {
+        if (!wheel.shown) return false
+        engine.view.removeCallbacks(showWheel)
+        wheel.cancel()
+        pressed = false
+        touch()
         return true
     }
 
@@ -350,6 +362,7 @@ class CursorController(
     /** Down from the top bar: the cursor appears just under the button that had the focus. */
     fun placeBelowBar(barX: Float) {
         barHold = false
+        closeWheel()
         axisX.stop()
         axisY.stop()
         stopSticks()
@@ -502,6 +515,7 @@ class CursorController(
         dirY = 0
         // A stick pushed up goes on in the top bar as an arrow (Android makes it one there).
         stopSticks()
+        closeWheel()
         axisX.stop()
         axisY.stop()
         topTap = 0L
@@ -581,7 +595,7 @@ class CursorController(
     }
 
     /** No arrow or OK for a while: the cursor hides (and a full-screen video gets the buttons back). */
-    fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = now - lastActivity > IDLE_MS
+    fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = !wheel.shown && now - lastActivity > IDLE_MS
 
     private companion object {
         const val LONG_PRESS_MS = 450L

@@ -472,13 +472,15 @@
     <string name="settings_wheel_half">Tryby po 0,5 s</string>
     <string name="settings_wheel_one">Tryby po 1 s</string>
     <string name="settings_wheel_off">Prawy klik</string>
-    <string name="settings_wheel_note">Koło wokół kursora: ▲ przewijanie, ▼ zaznaczanie tekstu, ◀ powiększenie, ▶ wideo. Strzałka wskazuje tryb, puszczenie OK go włącza; bez strzałki to prawy klik.</string>
+    <string name="settings_wheel_note">Koło wokół kursora: ▲ przewijanie, ▼ zaznaczanie tekstu, ◀ powiększenie, ▶ wideo. Puść OK, potem strzałka wskazuje tryb, a OK go włącza; OK bez wyboru to prawy klik, Wstecz zamyka koło.</string>
     <string name="settings_wheel_off_note">Przytrzymanie OK od razu działa jak prawy klik, bez koła.</string>
     <string name="wheel_scroll">Przewijanie</string>
     <string name="wheel_select">Zaznacz tekst</string>
     <string name="wheel_zoom">Powiększenie</string>
     <string name="wheel_video">Wideo</string>
-    <string name="wheel_release">Puść: prawy klik</string>
+    <string name="wheel_release">Puść, potem wybierz strzałkami</string>
+    <string name="wheel_right_click">OK: prawy klik · Wstecz: zamknij</string>
+    <string name="wheel_turn_on">OK: włącz</string>
     <string name="settings_cursor_nothing">nic</string>
     <string name="settings_cursor_edges">◀ przy lewej krawędzi – %1$s · ▶ przy prawej krawędzi – %2$s</string>
 
