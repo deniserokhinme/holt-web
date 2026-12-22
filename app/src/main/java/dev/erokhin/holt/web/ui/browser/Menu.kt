@@ -140,26 +140,26 @@ private fun MenuAction(
     tint: Color = C.Text,
     onClick: () -> Unit,
 ) {
-    FocusBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(10.dp), color = C.Surface2, focusedColor = C.Surface3, enabled = enabled) {
+    AccentBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(12.dp), color = C.Surface2, enabled = enabled) { lit ->
         Column(
             Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = if (enabled) tint else C.Disabled, modifier = Modifier.size(15.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else if (enabled) tint else C.Disabled, modifier = Modifier.size(15.dp))
             Spacer(Modifier.height(4.dp))
-            Text(label, color = if (enabled) C.Text else C.Disabled, fontSize = 9.sp)
+            Text(label, color = if (lit) C.OnAccent else if (enabled) C.Text else C.Disabled, fontSize = 9.sp)
         }
     }
 }
 
 @Composable
 private fun MenuRow(label: String, icon: ImageVector, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), color = Color.Transparent, focusedColor = C.Surface2, grow = false) {
+    AccentBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(10.dp)) { lit ->
         Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(13.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(9.dp))
-            Text(label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

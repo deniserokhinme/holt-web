@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -86,6 +87,36 @@ fun FocusBox(
     ) {
         content(focused)
     }
+}
+
+/**
+ * An item in a side list (the sections in Settings, the menu, quick history): focused, or
+ * [active], it is filled with the accent and lifted by a small shadow. [content] gets whether it
+ * is lit, to use [C.OnAccent] for its text and icons then.
+ */
+@Composable
+fun AccentBox(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(13.dp),
+    color: Color = Color.Transparent,
+    active: Boolean = false,
+    enabled: Boolean = true,
+    content: @Composable (lit: Boolean) -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val lit = focused || active
+    FocusBox(
+        onClick = onClick,
+        modifier = modifier
+            .then(if (lit) Modifier.shadow(3.dp, shape) else Modifier)
+            .onFocusChanged { focused = it.isFocused },
+        shape = shape,
+        color = if (active) C.Accent else color,
+        focusedColor = C.Accent,
+        enabled = enabled,
+        grow = false,
+    ) { content(lit) }
 }
 
 /**

@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusDirection
@@ -107,24 +106,19 @@ fun SettingsScreen(app: HoltApp) {
             sections.forEach { s ->
                 // The open section is filled with the accent, wherever the focus is.
                 val active = s.id == app.nav.settingsSection
-                val shape = RoundedCornerShape(13.dp)
-                FocusBox(
+                AccentBox(
                     onClick = { app.nav.settingsSection = s.id },
                     modifier = (if (active) Modifier.focusRequester(first) else Modifier)
-                        .then(if (active) Modifier.shadow(3.dp, shape) else Modifier)
                         .fillMaxWidth()
                         .height(53.dp)
                         .onFocusChanged { if (it.isFocused) app.nav.settingsSection = s.id },
-                    shape = shape,
-                    color = if (active) C.Accent else Color.Transparent,
-                    focusedColor = if (active) C.Accent else C.Surface,
-                    grow = false,
-                ) {
-                    val tint = if (active) C.OnAccent else C.Text
+                    active = active,
+                ) { lit ->
+                    val tint = if (lit) C.OnAccent else C.Text
                     Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(s.icon, null, tint = tint, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(14.dp))
-                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, fontWeight = if (active) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
+                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, fontWeight = if (lit) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
                     }
                 }
             }

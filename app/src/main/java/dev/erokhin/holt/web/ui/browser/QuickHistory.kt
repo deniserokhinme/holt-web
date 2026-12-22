@@ -75,38 +75,35 @@ fun QuickHistoryPanel(app: HoltApp) {
                 }
                 items.forEachIndexed { i, entry ->
                     val current = entry.url == app.browser.url
-                    FocusBox(
+                    AccentBox(
                         onClick = { app.browser.open(entry.url) },
                         modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = if (current) C.Surface else Color.Transparent,
-                        focusedColor = C.Surface2,
-                        grow = false,
-                    ) {
+                    ) { lit ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Monogram(entry.url, 20.dp)
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(entry.title, color = C.Text, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     if (current) stringResource(R.string.quick_open_now) else "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}",
-                                    color = C.Muted, fontSize = 8.sp, maxLines = 1,
+                                    color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Muted, fontSize = 8.sp, maxLines = 1,
                                 )
                             }
                         }
                     }
                 }
             }
-            FocusBox(
+            AccentBox(
                 onClick = { app.nav.showHistory(likesOnly = app.nav.quickShowsLikes) },
-                modifier = Modifier.fillMaxWidth().height(32.dp).border(1.dp, C.Border, RoundedCornerShape(8.dp)),
-                shape = RoundedCornerShape(8.dp),
-                color = Color.Transparent,
-                grow = false,
-            ) {
+                modifier = Modifier.fillMaxWidth().height(32.dp).border(1.dp, C.Border, RoundedCornerShape(10.dp)),
+                shape = RoundedCornerShape(10.dp),
+            ) { lit ->
+                val tint = if (lit) C.OnAccent else C.Text
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_all_likes else R.string.quick_all_history), color = C.Text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Text, modifier = Modifier.size(13.dp))
+                    Text(stringResource(if (app.nav.quickShowsLikes) R.string.quick_all_likes else R.string.quick_all_history), color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = tint, modifier = Modifier.size(13.dp))
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -118,18 +115,22 @@ fun QuickHistoryPanel(app: HoltApp) {
 
 @Composable
 private fun Segment(label: String, icon: ImageVector, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(
+    // The chosen one stays light, so it isn't mistaken for the focused one (the accent).
+    AccentBox(
         onClick = onClick,
         modifier = modifier.height(28.dp),
         shape = RoundedCornerShape(7.dp),
         color = if (active) C.Text else Color.Transparent,
-        focusedColor = if (active) C.Text else C.Surface3,
-        grow = false,
-    ) {
+    ) { lit ->
+        val tint = when {
+            lit -> C.OnAccent
+            active -> C.Bg
+            else -> C.Text2
+        }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (active) C.Bg else C.Text2, modifier = Modifier.size(11.dp))
+            Icon(icon, null, tint = tint, modifier = Modifier.size(11.dp))
             Spacer(Modifier.width(5.dp))
-            Text(label, color = if (active) C.Bg else C.Text2, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
