@@ -381,21 +381,32 @@ private fun CursorSection(app: HoltApp) {
         stringResource(R.string.settings_cursor_small), stringResource(R.string.settings_cursor_large),
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor).padding(horizontal = 17.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    // The focus can rest here too: the sliders keep ◀ for themselves, and from here ◀ goes
+    // back to the list of sections.
+    FocusBox(
+        onClick = {},
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = TileColor,
+        focusedColor = TileFocusedColor,
+        grow = false,
     ) {
-        Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-        Note(stringResource(R.string.settings_cursor_keys1), C.Text2)
-        Note(stringResource(R.string.settings_cursor_keys2), C.Text2)
-        Note(stringResource(R.string.settings_cursor_keys3), C.Text2)
-        val left = stringResource(app.keys.leftEdge?.label ?: R.string.settings_cursor_nothing)
-        val right = stringResource(app.keys.rightEdge?.label ?: R.string.settings_cursor_nothing)
-        Note(stringResource(R.string.settings_cursor_edges, left, right), C.Text2)
+        Column(Modifier.padding(horizontal = 17.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Note(stringResource(R.string.settings_cursor_keys1), C.Text2)
+            Note(stringResource(R.string.settings_cursor_keys2), C.Text2)
+            Note(stringResource(R.string.settings_cursor_keys3), C.Text2)
+            val left = stringResource(app.keys.leftEdge?.label ?: R.string.settings_cursor_nothing)
+            val right = stringResource(app.keys.rightEdge?.label ?: R.string.settings_cursor_nothing)
+            Note(stringResource(R.string.settings_cursor_edges, left, right), C.Text2)
+        }
     }
 }
 
-/** A slider for the remote: focus it, then ◀ ▶ change the value in steps of 0.1. */
+/**
+ * A slider for the remote: focus it, then ◀ ▶ change the value in steps of 0.1. At the lowest
+ * value ◀ isn't needed, so it goes on to the list of sections.
+ */
 @Composable
 internal fun ValueSlider(
     value: Float,
@@ -419,7 +430,7 @@ internal fun ValueSlider(
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionLeft -> { onChange(value - 0.1f); true }
+                    Key.DirectionLeft -> if (value <= min + 0.001f) false else { onChange(value - 0.1f); true }
                     Key.DirectionRight -> { onChange(value + 0.1f); true }
                     else -> false
                 }
