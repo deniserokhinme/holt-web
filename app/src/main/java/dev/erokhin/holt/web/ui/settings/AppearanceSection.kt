@@ -110,7 +110,6 @@ internal fun AppearanceSection(app: HoltApp) {
         valueText = percent,
     ) { app.settings.changeTextSize(it) }
     Label(stringResource(R.string.settings_appearance_page_zoom))
-    Note(stringResource(R.string.settings_appearance_page_zoom_note))
     ValueSlider(
         app.settings.defaultZoom, SiteZooms.MIN, SiteZooms.MAX,
         stringResource(R.string.settings_appearance_smaller), stringResource(R.string.settings_appearance_bigger),
@@ -118,7 +117,8 @@ internal fun AppearanceSection(app: HoltApp) {
     ) { app.settings.changeDefaultZoom(it) }
 
     Label(stringResource(R.string.settings_appearance_background))
-    Wallpapers.options().chunked(4).forEach { row ->
+    // Two per row, like the other choices: four did not fit their names.
+    Wallpapers.options().chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             row.forEach { (id, label) ->
                 val selected = app.settings.wallpaper == id || (app.settings.wallpaper == "file" && id == "gallery" && app.settings.wallpaperFile.endsWith("wallpaper_tv.img"))
@@ -129,6 +129,7 @@ internal fun AppearanceSection(app: HoltApp) {
                     }
                 }
             }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
     if (app.settings.wallpaper == "url") {

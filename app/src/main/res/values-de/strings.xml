@@ -613,8 +613,7 @@
     <string name="remote_actions_zoom_out_label">Verkleinern</string>
     <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
     <string name="settings_appearance_text_size">Textgröße auf Websites</string>
-    <string name="settings_appearance_page_zoom">Seitenzoom</string>
-    <string name="settings_appearance_page_zoom_note">Für alle Websites, die du nicht selbst gezoomt hast. Gezoomte Websites behalten ihren eigenen.</string>
+    <string name="settings_appearance_page_zoom">Standard-Seitenzoom</string>
     <string name="settings_appearance_smaller">Kleiner</string>
     <string name="settings_appearance_bigger">Größer</string>
 </resources>

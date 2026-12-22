@@ -49,7 +49,7 @@ internal fun RemoteSection(app: HoltApp) {
         val assignFocus = remember { androidx.compose.ui.focus.FocusRequester() }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(action.label), color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Normal)
+                Text(stringResource(action.label), color = C.Text, fontSize = 16.sp)
                 Text(
                     keys.ifEmpty { stringResource(R.string.settings_remote_not_assigned) } + if (note != null) "  ·  $note" else "",
                     color = if (keys.isEmpty()) C.Muted else C.Accent, fontSize = 13.sp,

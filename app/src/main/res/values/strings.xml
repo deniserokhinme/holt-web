@@ -623,8 +623,7 @@
     <string name="remote_actions_zoom_out_label">Zoom out</string>
     <string name="zoom_mode_hint">▲ ▶ bigger  ·  ▼ ◀ smaller  ·  OK or Back: done</string>
     <string name="settings_appearance_text_size">Text size on sites</string>
-    <string name="settings_appearance_page_zoom">Page zoom</string>
-    <string name="settings_appearance_page_zoom_note">For every site you haven\'t zoomed yourself. Sites you zoomed keep their own.</string>
+    <string name="settings_appearance_page_zoom">Default page zoom</string>
     <string name="settings_appearance_smaller">Smaller</string>
     <string name="settings_appearance_bigger">Bigger</string>
 </resources>

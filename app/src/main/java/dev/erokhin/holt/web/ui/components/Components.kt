@@ -334,7 +334,8 @@ fun TvTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
-                    textStyle = TextStyle(color = C.Text, fontSize = fontSize, fontFamily = C.Font),
+                    // The weight around it (medium in Settings), like the placeholder's.
+                    textStyle = TextStyle(color = C.Text, fontSize = fontSize, fontFamily = C.Font, fontWeight = androidx.compose.material3.LocalTextStyle.current.fontWeight),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(C.Accent),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(

@@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +86,12 @@ private val sections = listOf(
 
 @Composable
 fun SettingsScreen(app: HoltApp) {
+    // All of Settings is in medium weight.
+    ProvideTextStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.Medium)) { SettingsLayout(app) }
+}
+
+@Composable
+private fun SettingsLayout(app: HoltApp) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { app.addons.refresh() }
 
@@ -118,7 +126,7 @@ fun SettingsScreen(app: HoltApp) {
                     Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(s.icon, null, tint = tint, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(14.dp))
-                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, fontWeight = if (lit) FontWeight.Medium else FontWeight.Normal, maxLines = 1)
+                        Text(stringResource(s.label), color = tint, fontSize = 17.sp, maxLines = 1)
                     }
                 }
             }
@@ -183,14 +191,14 @@ internal fun Note(text: String, color: Color = C.Muted) {
 @Composable
 internal fun Heading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Normal)
+        Text(title, color = C.Text, fontSize = 28.sp)
         Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
 }
 
 @Composable
 internal fun Label(text: String) {
-    Text(text, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Normal, modifier = Modifier.padding(top = 18.dp))
+    Text(text, color = C.Text, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp))
 }
 
 @Composable
@@ -222,7 +230,7 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
                 if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(13.dp))
-            Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Normal, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+            Text(title, color = C.Text, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.weight(1f))
             if (note != null) Text(note, color = C.Muted, fontSize = 12.sp, maxLines = 1)
         }
@@ -437,7 +445,7 @@ internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit
         grow = false,
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Normal)
+            Text(title, color = C.Text, fontSize = 28.sp)
             Spacer(Modifier.width(12.dp))
             Icon(HoltIcons.Link, description, tint = C.Accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(5.dp))

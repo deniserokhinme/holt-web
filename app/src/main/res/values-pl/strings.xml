@@ -619,8 +619,7 @@
     <string name="remote_actions_zoom_out_label">Pomniejsz</string>
     <string name="zoom_mode_hint">▲ ▶ więcej  ·  ▼ ◀ mniej  ·  OK lub Wstecz: gotowe</string>
     <string name="settings_appearance_text_size">Rozmiar tekstu na stronach</string>
-    <string name="settings_appearance_page_zoom">Powiększenie stron</string>
-    <string name="settings_appearance_page_zoom_note">Dla każdej strony, której nie powiększyłeś sam. Powiększone strony zachowują własne.</string>
+    <string name="settings_appearance_page_zoom">Domyślne powiększenie stron</string>
     <string name="settings_appearance_smaller">Mniejszy</string>
     <string name="settings_appearance_bigger">Większy</string>
 </resources>
