@@ -630,10 +630,10 @@
     <string name="intro_buttons_note2">Arrows, OK and a short Back always stay as they are.</string>
 
     <string name="remote_actions_zoom_mode_label">Zoom mode</string>
-    <string name="remote_actions_zoom_mode_note">◀ ▶ zoom the page, ▼ resets</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▼ zoom the page, ◀ ▶ reset</string>
     <string name="remote_actions_zoom_in_label">Zoom in</string>
     <string name="remote_actions_zoom_out_label">Zoom out</string>
-    <string name="zoom_mode_hint">◀ smaller  ·  ▶ bigger  ·  ▼ reset  ·  OK or Back: done</string>
+    <string name="zoom_mode_hint">▲ bigger  ·  ▼ smaller  ·  ◀ ▶ reset  ·  OK or Back: done</string>
     <string name="settings_appearance_text_size">Text size on sites</string>
     <string name="settings_appearance_page_zoom">Page zoom</string>
     <string name="settings_appearance_page_zoom_note">For every site you haven\'t zoomed yourself. Sites you zoomed keep their own.</string>

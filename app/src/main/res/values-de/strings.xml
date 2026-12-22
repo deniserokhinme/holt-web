@@ -620,10 +620,10 @@
     <string name="intro_buttons_note2">Pfeile, OK und ein kurzes Zurück bleiben immer, wie sie sind.</string>
 
     <string name="remote_actions_zoom_mode_label">Zoommodus</string>
-    <string name="remote_actions_zoom_mode_note">◀ ▶ zoomen die Seite, ▼ setzt zurück</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▼ zoomen die Seite, ◀ ▶ setzen zurück</string>
     <string name="remote_actions_zoom_in_label">Vergrößern</string>
     <string name="remote_actions_zoom_out_label">Verkleinern</string>
-    <string name="zoom_mode_hint">◀ kleiner  ·  ▶ größer  ·  ▼ zurücksetzen  ·  OK oder Zurück: fertig</string>
+    <string name="zoom_mode_hint">▲ größer  ·  ▼ kleiner  ·  ◀ ▶ zurücksetzen  ·  OK oder Zurück: fertig</string>
     <string name="settings_appearance_text_size">Textgröße auf Websites</string>
     <string name="settings_appearance_page_zoom">Seitenzoom</string>
     <string name="settings_appearance_page_zoom_note">Für alle Websites, die du nicht selbst gezoomt hast. Gezoomte Websites behalten ihren eigenen.</string>

@@ -38,8 +38,12 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
     var holding = false
         private set
 
-    /** The ring is up and OK isn't held: arrows point, OK chooses. */
-    val open: Boolean get() = shown && !holding
+    /** The ring is up, OK isn't held and nothing is chosen yet: an arrow chooses, OK right-clicks. */
+    val open: Boolean get() = shown && !holding && chosen == null
+
+    /** Chosen with an arrow: the ring shows it a moment (see [choose]) before it goes. */
+    var chosen: Mode? = null
+        private set
 
     /** When OK went down. */
     private var downAt = 0L
@@ -77,11 +81,16 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
         return true
     }
 
-    /** An arrow on the [open] ring: its mode, and the ring goes. Null if the ring isn't open. */
+    /**
+     * An arrow on the [open] ring: its mode, which it shows as [focused] and [chosen] until
+     * [cancel] takes the ring away. Null if the ring isn't open.
+     */
     fun choose(dx: Int, dy: Int): Mode? {
         if (!open) return null
-        cancel()
-        return modeOf(dx, dy)
+        val mode = modeOf(dx, dy)
+        focused = mode
+        chosen = mode
+        return mode
     }
 
     private fun modeOf(dx: Int, dy: Int): Mode = when {
@@ -114,6 +123,7 @@ class ModeWheel(delayMs: Long = DEFAULT_MS) {
         holding = false
         shown = false
         focused = null
+        chosen = null
         onRing = false
     }
 

@@ -232,7 +232,7 @@ class PageTools(
     private fun zoomOf(host: String, incognito: Boolean): Float =
         (if (incognito) incognitoZooms[host] else null) ?: zooms.of(host)
 
-    // --- Zoom mode: ◀ ▶ zoom, ▼ resets, OK or Back leave ---
+    // --- Zoom mode: ▲ ▼ zoom, ◀ ▶ reset, OK or Back leave ---
 
     var zoomMode by mutableStateOf(false)
         private set
@@ -253,12 +253,11 @@ class PageTools(
         if (!zoomMode || nav.overlay != Overlay.NONE) return false
         val down = event.action == KeyEvent.ACTION_DOWN
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
-                if (down) stepZoom(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -ZOOM_STEP else ZOOM_STEP, event.repeatCount > 0)
-            KeyEvent.KEYCODE_DPAD_DOWN -> if (down && event.repeatCount == 0) changeZoom(0f)
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN ->
+                if (down) stepZoom(if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) -ZOOM_STEP else ZOOM_STEP, event.repeatCount > 0)
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (down && event.repeatCount == 0) changeZoom(0f)
             // OK leaves on its key-up, so the page doesn't get the rest of the press.
             in OK_KEYS -> if (!down) stopZoomMode()
-            KeyEvent.KEYCODE_DPAD_UP -> Unit
             else -> return false
         }
         return true

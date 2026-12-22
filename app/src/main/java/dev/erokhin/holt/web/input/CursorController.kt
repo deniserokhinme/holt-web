@@ -161,13 +161,18 @@ class CursorController(
             if (!g.down) choosingArrow = false
             return
         }
-        // The ring open: an arrow turns its mode on.
+        // The ring open: an arrow turns its mode on, once the ring has shown which one.
         if (wheel.open && g is Gesture.Arrow && g.down && g.repeat == 0) {
             val mode = wheel.choose(g.dx, g.dy) ?: return
             choosingArrow = true
             pressed = false
             touch()
-            callbacks.onWheelPick(mode)
+            engine.view.postDelayed({
+                // Back may have closed the ring meanwhile.
+                if (wheel.chosen != mode) return@postDelayed
+                wheel.cancel()
+                callbacks.onWheelPick(mode)
+            }, CHOSEN_MS)
             return
         }
         // OK held, or the ring up: an arrow points at a mode on the ring once it's up, and does
@@ -295,6 +300,8 @@ class CursorController(
      * long press, so the ring has the time to come up first. Returns false if OK isn't the ring's.
      */
     private fun onWheelOk(g: Gesture.Ok): Boolean {
+        // A mode is chosen and about to go on: OK waits for it.
+        if (wheel.chosen != null) return true
         if (g.down) {
             if (!wheel.shown && (scrollMode || selecting)) return false
             if (g.repeat == 0) {
@@ -616,6 +623,9 @@ class CursorController(
 
     private companion object {
         const val LONG_PRESS_MS = 450L
+
+        /** The chosen section grows on the ring this long before its mode goes on. */
+        const val CHOSEN_MS = 300L
 
         const val IDLE_MS = 4000L
 

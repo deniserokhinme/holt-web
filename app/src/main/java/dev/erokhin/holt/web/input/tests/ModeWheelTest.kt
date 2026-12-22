@@ -47,9 +47,24 @@ class ModeWheelTest {
             wheel.down(0L)
             wheel.due(1000L)
             wheel.up(1500L)
-            wheel.choose(dx, dy).also { assertFalse(wheel.shown) }
+            wheel.choose(dx, dy).also { wheel.cancel() }
         }
         assertEquals(listOf(Mode.SCROLL, Mode.SELECT, Mode.ZOOM, Mode.VIDEO), chosen)
+    }
+
+    @Test fun theChoiceStaysOnTheRingAMomentAndNoOtherFollows() {
+        wheel.down(0L)
+        wheel.due(1000L)
+        wheel.up(1500L)
+        assertEquals(Mode.ZOOM, wheel.choose(-1, 0))
+        assertTrue(wheel.shown)
+        assertEquals(Mode.ZOOM, wheel.focused)
+        assertEquals(Mode.ZOOM, wheel.chosen)
+        assertFalse(wheel.open)
+        assertNull(wheel.choose(0, 1))
+        wheel.cancel()
+        assertNull(wheel.chosen)
+        assertFalse(wheel.shown)
     }
 
     @Test fun withOkHeldOrNoRingArrowsChooseNothing() {

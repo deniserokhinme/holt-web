@@ -54,7 +54,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         }
 
         if (cursorHasKeys()) {
-            // Zoom mode: ◀ ▶ zoom, ▼ resets, OK leaves.
+            // Zoom mode: ▲ ▼ zoom, ◀ ▶ reset, OK leaves.
             if (!cursor.selecting && app.page.onZoomKey(event)) return true
             // "Continue from …?" takes OK while it's up.
             if (nav.overlay == Overlay.NONE && !cursor.selecting && app.watching.onKey(event)) return true
