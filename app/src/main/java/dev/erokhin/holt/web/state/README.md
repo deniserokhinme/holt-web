@@ -13,7 +13,7 @@ Back on the home screen returns to the open site.
 - Desktop versions of sites by default; a tab can switch to the mobile one from the menu.
 - Video and full screen ([remote buttons in full screen](../input/README.md#full-screen-videos)).
 - Page zoom (50–200 %): from the menu, Zoom in / out remote buttons, or zoom mode (a remote button:
-  ◀ ▶ zoom, ▼ back to the default, OK or Back leave). Each site keeps its zoom across restarts;
+  ▲ ▶ bigger, ▼ ◀ smaller, OK or Back leave). Each site keeps its zoom across restarts;
   the rest get the default page zoom (Settings → Appearance). Which sites were zoomed counts as
   history: kept in the app's settings (not cookies), only while history is saved, cleared with the
   whole history; incognito zooms last until the incognito tabs close. Quick OK presses don't zoom the page
@@ -36,12 +36,12 @@ Reached with ▲ at the top of a page; ◀ ▶ move between buttons, ▼ goes ba
 Hidden in full screen.
 
 ## Menu
-Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with ◀ at the
-left edge of the screen. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
+Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with a
+screen edge set to it. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
 likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
 
 ## History and likes
-- The quick panel: ▶ at the right edge of the screen (Back or ◀ closes it).
+- The quick panel: the yellow button, or a screen edge set to it (Back or ◀ closes it).
 - The full history by day, with search and filters; delete entries, clear history, clear cookies
   per site or all.
 - Saving history can be turned off (Settings → Sites & data), which also clears what's there.

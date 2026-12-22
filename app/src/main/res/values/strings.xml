@@ -96,7 +96,6 @@
     <string name="context_menu_image">Image</string>
     <string name="context_menu_video">Video</string>
     <string name="context_menu_text_field">Text field</string>
-    <string name="context_menu_video_controls">Video controls</string>
     <string name="context_menu_play_elsewhere">Play in another app</string>
     <string name="context_menu_paste">Paste</string>
     <string name="context_menu_copy_text">Copy text</string>
@@ -118,6 +117,12 @@
     <string name="context_menu_address_copied">Address copied</string>
     <string name="context_menu_download_link">Download link</string>
     <string name="context_menu_save_image">Save image</string>
+    <string name="context_menu_page">This page</string>
+    <string name="context_menu_modes">Mode</string>
+    <string name="context_menu_mode_scroll">Scroll</string>
+    <string name="context_menu_mode_select">Select text</string>
+    <string name="context_menu_mode_zoom">Zoom</string>
+    <string name="context_menu_mode_video">Video controls</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Downloads</string>
@@ -189,7 +194,7 @@
     <string name="page_clipboard_empty">Clipboard is empty — copy something</string>
     <string name="page_clipboard_empty_short">Clipboard is empty</string>
     <string name="page_pick_field">Pick a text field first</string>
-    <string name="page_zoom">Zoom %1$s%%</string>
+    <string name="page_zoom">Zoom %1$d%%</string>
     <string name="page_no_zoom">This page can\'t be zoomed</string>
 
     <!-- player -->
@@ -300,7 +305,7 @@
     <string name="addons_error_cancelled">install was cancelled</string>
     <string name="addons_error_incompatible">not compatible with this version</string>
     <string name="addons_error_blocked">blocked by Mozilla</string>
-    <string name="addons_error_code">error code %1$s</string>
+    <string name="addons_error_code">error code %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Check for updates</string>
@@ -389,6 +394,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s is needed by the browser itself — try another button (or hold it)</string>
     <string name="remote_reset_done">Buttons reset to defaults</string>
+    <string name="remote_system_key">%1$s is used by the TV: it opened something of its own. Try another button.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Open the menu</string>
@@ -470,7 +476,7 @@
     <string name="settings_cursor_small">Small</string>
     <string name="settings_cursor_large">Large</string>
     <string name="settings_cursor_keys_title">Remote buttons on a website</string>
-    <string name="settings_cursor_keys1">OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
+    <string name="settings_cursor_keys1">OK — click, hold — menu · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
     <string name="settings_cursor_keys2">CH + / CH − — scroll a page up / down · Menu — browser menu</string>
     <string name="settings_cursor_keys3">Cursor at the bottom edge scrolls the page · ▲ at the top goes to the top bar</string>
     <string name="settings_cursor_nothing">nothing</string>
@@ -492,6 +498,7 @@
     <string name="settings_remote_nothing">Nothing</string>
     <string name="settings_remote_press_for">Press a button for</string>
     <string name="settings_remote_press_note">Short press, or hold it for half a second to use the button’s “hold”. A short Back cancels; holding Back can be assigned.</string>
+    <string name="settings_remote_press_nothing">Nothing arrived? Some buttons (Home, Input, the assistant, app buttons) are kept by the TV and never reach the browser. Try another one.</string>
 
     <string name="settings_addons_title">Add-ons</string>
     <string name="settings_addons_subtitle">Firefox add-ons from addons.mozilla.org. Open the store, pick an add-on and click “Add to Firefox”. Pinned add-ons appear in the top bar; click one to open its panel.</string>
@@ -595,15 +602,11 @@
     <string name="intro_controls_arrows">Arrows</string>
     <string name="intro_controls_arrows_note">move the cursor; hold to go faster</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">click · hold for the link menu, text selection, paste</string>
+    <string name="intro_controls_ok_note">click · hold for a menu: links, copy, paste, modes</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">scroll the page</string>
     <string name="intro_controls_top">▲ at the top</string>
     <string name="intro_controls_top_note">the top bar: address, tabs, add-ons</string>
-    <string name="intro_controls_left">◀ at the left edge</string>
-    <string name="intro_controls_left_note">the browser menu</string>
-    <string name="intro_controls_right">▶ at the right edge</string>
-    <string name="intro_controls_right_note">history and likes</string>
     <string name="intro_controls_menu">Menu or hold Back</string>
     <string name="intro_controls_menu_note">the browser menu</string>
     <string name="intro_controls_back">Back</string>
@@ -615,10 +618,10 @@
     <string name="intro_buttons_note2">Arrows, OK and a short Back always stay as they are.</string>
 
     <string name="remote_actions_zoom_mode_label">Zoom mode</string>
-    <string name="remote_actions_zoom_mode_note">◀ ▶ zoom the page, ▼ resets</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▶ zoom in, ▼ ◀ zoom out</string>
     <string name="remote_actions_zoom_in_label">Zoom in</string>
     <string name="remote_actions_zoom_out_label">Zoom out</string>
-    <string name="zoom_mode_hint">◀ smaller  ·  ▶ bigger  ·  ▼ reset  ·  OK or Back: done</string>
+    <string name="zoom_mode_hint">▲ ▶ bigger  ·  ▼ ◀ smaller  ·  OK or Back: done</string>
     <string name="settings_appearance_text_size">Text size on sites</string>
     <string name="settings_appearance_page_zoom">Page zoom</string>
     <string name="settings_appearance_page_zoom_note">For every site you haven\'t zoomed yourself. Sites you zoomed keep their own.</string>

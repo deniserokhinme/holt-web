@@ -86,6 +86,19 @@ class VideoControls(
         }
     }
 
+    /**
+     * Video controls on (the menu's Mode row): on a page they turn on; full screen, the buttons go
+     * to the video, however long the cursor has been still.
+     */
+    fun start() {
+        if (browser.fullScreen) {
+            cursorMode = false
+            helper.media("state")
+        } else if (!pageMode) {
+            toggle()
+        }
+    }
+
     /** Video controls off: the cursor drives the page again. */
     fun stop() {
         if (!pageMode) return

@@ -2,7 +2,6 @@ package dev.erokhin.holt.web
 
 import android.content.Context
 import android.net.Uri
-import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.data.SiteZooms
@@ -21,6 +20,8 @@ import dev.erokhin.holt.web.state.ExternalPlayer
 import dev.erokhin.holt.web.state.HoltDrop
 import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
+import dev.erokhin.holt.web.state.Mode
+import dev.erokhin.holt.web.state.Modes
 import dev.erokhin.holt.web.state.Navigator
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.PageTools
@@ -62,6 +63,23 @@ class HoltApp(context: Context) {
     val controllers = Controllers(prefs)
     val cursor = CursorController(engine, CursorEvents())
     val video = VideoControls(helper, browser, nav, cursor, res = { languages.resources })
+
+    /** The cursor's modes (scroll, zoom, video controls, selecting text): one at a time. */
+    val modes = Modes(
+        mapOf(
+            Mode.SELECT to part({ cursor.selecting }, start = ::selectAtCursor, stop = cursor::cancelSelection),
+            Mode.ZOOM to part({ page.zoomMode }, start = page::toggleZoomMode, stop = page::stopZoomMode),
+            // Full screen, "start" gives the buttons to the video (see VideoControls.start).
+            Mode.VIDEO to part({ video.pageMode }, start = video::start, stop = video::stop),
+            Mode.SCROLL to part({ cursor.scrollMode }, start = cursor::toggleScrollMode, stop = cursor::toggleScrollMode),
+        ),
+    )
+
+    private fun part(on: () -> Boolean, start: () -> Unit, stop: () -> Unit) = object : Modes.Part {
+        override val on get() = on()
+        override fun start() = start()
+        override fun stop() = stop()
+    }
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
     /** The companion app for sending from phones and computers: installed from here if wanted. */
@@ -109,7 +127,13 @@ class HoltApp(context: Context) {
         }
         cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
-        cursor.fromPhone = { e -> controllers.kindOrGuess(Controllers.keyOf(e))?.let { it == ControllerKind.PHONE } }
+        page.onMenuOpened = { cursor.letGoFinger() }
+        // No long-press menu over a dialog that isn't a panel.
+        page.busy = {
+            welcomeShown || controllers.asking != null || engine.stall != null || updates.dialog ||
+                nav.qr != null || nav.openLink != null || nav.showImagePicker
+        }
+        cursor.kindOf = controllers::kindOrGuess
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
         controllers.canAsk = {
             !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
@@ -219,15 +243,19 @@ class HoltApp(context: Context) {
             RemoteAction.HOME -> nav.show(Screen.HOME)
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
-            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) cursor.toggleScrollMode()
-            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) video.toggle()
+            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.SCROLL)
+            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) {
+                // Full screen the button switches between the video and the cursor; on a page it's a mode.
+                if (browser.fullScreen) {
+                    modes.leaveAll(except = Mode.VIDEO)
+                    video.toggle()
+                } else {
+                    modes.toggle(Mode.VIDEO)
+                }
+            }
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
-            RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) {
-                video.stop()
-                if (cursor.scrollMode) cursor.toggleScrollMode()
-                page.toggleZoomMode()
-            }
+            RemoteAction.ZOOM_MODE -> if (page.zoomMode) page.stopZoomMode() else if (onPage()) modes.enter(Mode.ZOOM)
             RemoteAction.ZOOM_IN -> if (onPage()) page.stepZoom(PageTools.ZOOM_STEP, repeat)
             RemoteAction.ZOOM_OUT -> if (onPage()) page.stepZoom(-PageTools.ZOOM_STEP, repeat)
         }
@@ -265,8 +293,8 @@ class HoltApp(context: Context) {
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
-            page.zoomMode && nav.screen == Screen.BROWSER -> page.stopZoomMode()
-            video.pageMode && nav.screen == Screen.BROWSER -> video.stop()
+            // Zoom mode, video controls, scroll mode: Back leaves them first.
+            nav.screen == Screen.BROWSER && modes.leave() -> Unit
             nav.screen == Screen.BROWSER -> browser.back()
             // From home: an empty extra tab closes; otherwise back to the open site.
             browser.closeEmptyTab() -> Unit
@@ -276,16 +304,10 @@ class HoltApp(context: Context) {
         return true
     }
 
-    /**
-     * A long press on the page just ended. If it selected plain text, the cursor starts selecting
-     * from there: moving extends the selection, OK finishes it. Returns true if it started.
-     */
-    fun startPendingSelection(): Boolean {
-        if (!page.takePendingSelection()) return false
+    /** Starts selecting text right where the cursor is (the menu's Mode → Select text). */
+    private fun selectAtCursor() {
         val rect = cursor.pageRect
-        if (nav.overlay != Overlay.NONE || !page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) return false
-        cursor.beginSelection()
-        return true
+        if (nav.overlay == Overlay.NONE && page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) cursor.beginSelection()
     }
 
     private inner class EngineEvents : BrowserEngine.Events {
@@ -358,9 +380,11 @@ class HoltApp(context: Context) {
     private inner class CursorEvents : CursorController.Callbacks {
         private val pageRect get() = cursor.pageRect
 
-        override fun onLongPress() = page.onLongPress()
+        override fun onPress() = page.onPress()
 
-        override fun onLongPressReleased() = startPendingSelection()
+        override fun onRelease() = page.onRelease()
+
+        override fun onLongPress() = page.onLongPress()
 
         override fun onRightEdgePush() = edge(keys.rightEdge)
 

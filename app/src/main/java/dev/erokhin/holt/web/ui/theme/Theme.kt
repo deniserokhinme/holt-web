@@ -220,6 +220,21 @@ object HoltIcons {
         moveTo(4f, 17f); lineTo(4f, 20f); lineTo(20f, 20f); lineTo(20f, 17f)
     }
 
+    /** A line with a chevron at each end: scrolling up and down (the menu's Mode row). */
+    val Scroll: ImageVector = stroke("scroll") {
+        moveTo(12f, 4f); lineTo(12f, 20f)
+        moveTo(8f, 8f); lineTo(12f, 4f); lineTo(16f, 8f)
+        moveTo(8f, 16f); lineTo(12f, 20f); lineTo(16f, 16f)
+    }
+
+    /** A text cursor (I-beam): selecting text (the menu's Mode row). */
+    val TextCursor: ImageVector = stroke("text_cursor") {
+        moveTo(9f, 4f); lineTo(10.5f, 4f); lineTo(12f, 5.5f); lineTo(13.5f, 4f); lineTo(15f, 4f)
+        moveTo(12f, 5.5f); lineTo(12f, 18.5f)
+        moveTo(9f, 20f); lineTo(10.5f, 20f); lineTo(12f, 18.5f); lineTo(13.5f, 20f); lineTo(15f, 20f)
+        moveTo(10f, 12f); lineTo(14f, 12f)
+    }
+
     /** A magnifier with − (zoom mode). */
     val ZoomOut: ImageVector = stroke("zoom_out") {
         magnifier()

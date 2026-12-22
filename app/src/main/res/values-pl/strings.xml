@@ -91,7 +91,6 @@
     <string name="context_menu_image">Obraz</string>
     <string name="context_menu_video">Wideo</string>
     <string name="context_menu_text_field">Pole tekstowe</string>
-    <string name="context_menu_video_controls">Sterowanie wideo</string>
     <string name="context_menu_play_elsewhere">Odtwórz w innej aplikacji</string>
     <string name="context_menu_paste">Wklej</string>
     <string name="context_menu_copy_text">Kopiuj tekst</string>
@@ -113,6 +112,12 @@
     <string name="context_menu_address_copied">Adres skopiowany</string>
     <string name="context_menu_download_link">Pobierz link</string>
     <string name="context_menu_save_image">Zapisz obraz</string>
+    <string name="context_menu_page">Ta strona</string>
+    <string name="context_menu_modes">Tryb</string>
+    <string name="context_menu_mode_scroll">Przewijanie</string>
+    <string name="context_menu_mode_select">Zaznacz tekst</string>
+    <string name="context_menu_mode_zoom">Powiększenie</string>
+    <string name="context_menu_mode_video">Sterowanie wideo</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Pobrane</string>
@@ -184,7 +189,7 @@
     <string name="page_clipboard_empty">Schowek jest pusty – najpierw coś skopiuj</string>
     <string name="page_clipboard_empty_short">Schowek jest pusty</string>
     <string name="page_pick_field">Najpierw wybierz pole tekstowe</string>
-    <string name="page_zoom">Powiększenie %1$s%%</string>
+    <string name="page_zoom">Powiększenie %1$d%%</string>
     <string name="page_no_zoom">Tej strony nie da się powiększyć</string>
 
     <!-- player -->
@@ -297,7 +302,7 @@
     <string name="addons_error_cancelled">instalację anulowano</string>
     <string name="addons_error_incompatible">niezgodny z tą wersją</string>
     <string name="addons_error_blocked">zablokowany przez Mozillę</string>
-    <string name="addons_error_code">kod błędu %1$s</string>
+    <string name="addons_error_code">kod błędu %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Sprawdź aktualizacje</string>
@@ -384,6 +389,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s jest potrzebny samej przeglądarce – wybierz inny przycisk (albo go przytrzymaj)</string>
     <string name="remote_reset_done">Przywrócono domyślne przyciski</string>
+    <string name="remote_system_key">%1$s używa telewizor: otworzył coś własnego. Wybierz inny przycisk.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Otwórz menu</string>
@@ -464,7 +470,7 @@
     <string name="settings_cursor_small">Mały</string>
     <string name="settings_cursor_large">Duży</string>
     <string name="settings_cursor_keys_title">Przyciski pilota na stronie</string>
-    <string name="settings_cursor_keys1">OK – klik · ▶❚❚ – kursor / tryb przewijania · Wstecz – poprzednia strona</string>
+    <string name="settings_cursor_keys1">OK – klik, przytrzymaj – menu · ▶❚❚ – kursor / tryb przewijania · Wstecz – poprzednia strona</string>
     <string name="settings_cursor_keys2">CH + / CH − – przewiń stronę w górę / w dół · Menu – menu przeglądarki</string>
     <string name="settings_cursor_keys3">Kursor przy dolnej krawędzi przewija stronę · ▲ na górze przechodzi do górnego paska</string>
     <string name="settings_cursor_nothing">nic</string>
@@ -486,6 +492,7 @@
     <string name="settings_remote_nothing">Nic</string>
     <string name="settings_remote_press_for">Naciśnij przycisk dla</string>
     <string name="settings_remote_press_note">Krótko naciśnij albo przytrzymaj pół sekundy, by użyć „przytrzymania” przycisku. Krótkie Wstecz anuluje; przytrzymanie Wstecz można przypisać.</string>
+    <string name="settings_remote_press_nothing">Nic nie dotarło? Niektóre przyciski (Home, Źródło, asystent, przyciski aplikacji) telewizor zatrzymuje dla siebie i nigdy nie trafiają do przeglądarki. Wybierz inny.</string>
 
     <string name="settings_addons_title">Dodatki</string>
     <string name="settings_addons_subtitle">Dodatki Firefoksa z addons.mozilla.org. Otwórz sklep, wybierz dodatek i kliknij „Dodaj do Firefoksa”. Przypięte dodatki są na górnym pasku; kliknięcie otwiera ich panel.</string>
@@ -591,15 +598,11 @@
     <string name="intro_controls_arrows">Strzałki</string>
     <string name="intro_controls_arrows_note">ruszaj kursorem; przytrzymaj, by przyspieszyć</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">klik · przytrzymaj: menu linku, zaznaczanie, wklejanie</string>
+    <string name="intro_controls_ok_note">klik · przytrzymaj: menu – linki, kopiowanie, wklejanie, tryby</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">przewijanie strony</string>
     <string name="intro_controls_top">▲ na samej górze</string>
     <string name="intro_controls_top_note">górny pasek: adres, karty, dodatki</string>
-    <string name="intro_controls_left">◀ przy lewej krawędzi</string>
-    <string name="intro_controls_left_note">menu przeglądarki</string>
-    <string name="intro_controls_right">▶ przy prawej krawędzi</string>
-    <string name="intro_controls_right_note">historia i polubione</string>
     <string name="intro_controls_menu">Menu lub przytrzymaj Wstecz</string>
     <string name="intro_controls_menu_note">menu przeglądarki</string>
     <string name="intro_controls_back">Wstecz</string>
@@ -611,10 +614,10 @@
     <string name="intro_buttons_note2">Strzałki, OK i krótkie Wstecz zawsze działają tak samo.</string>
 
     <string name="remote_actions_zoom_mode_label">Tryb powiększania</string>
-    <string name="remote_actions_zoom_mode_note">◀ ▶ powiększają stronę, ▼ resetuje</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▶ powiększają, ▼ ◀ pomniejszają</string>
     <string name="remote_actions_zoom_in_label">Powiększ</string>
     <string name="remote_actions_zoom_out_label">Pomniejsz</string>
-    <string name="zoom_mode_hint">◀ mniej  ·  ▶ więcej  ·  ▼ reset  ·  OK lub Wstecz: gotowe</string>
+    <string name="zoom_mode_hint">▲ ▶ więcej  ·  ▼ ◀ mniej  ·  OK lub Wstecz: gotowe</string>
     <string name="settings_appearance_text_size">Rozmiar tekstu na stronach</string>
     <string name="settings_appearance_page_zoom">Powiększenie stron</string>
     <string name="settings_appearance_page_zoom_note">Dla każdej strony, której nie powiększyłeś sam. Powiększone strony zachowują własne.</string>

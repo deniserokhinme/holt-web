@@ -11,8 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.engine.BrowserEngine
-import dev.erokhin.holt.web.util.OK_KEYS
+import dev.erokhin.holt.web.engine.GeckoRuntimes
+import dev.erokhin.holt.web.state.Controllers
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -26,26 +28,31 @@ import kotlin.math.sign
  *   a hold) take bigger and bigger steps, and the cursor glides between them. A real remote's
  *   quick presses stay small steps: that's aiming, holding is for speed.
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
- * - OK is a finger tap; holding OK is a long press (Gecko's context menu, text selection).
+ * - OK is a finger tap; holding OK is a long press, and a moment later, OK still held, the app's
+ *   menu opens (links, copy, paste, modes; see state/PageTools).
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
+ *
+ * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
+ * app's long press is two taps, see [PhoneGestures]). A game controller's sticks set a speed
+ * ([Gesture.Stick], see [Gamepad]): the left one moves the cursor, the right one scrolls.
  *
  * Coordinates are root-screen pixels; the page (GeckoView) occupies [pageRect]. What the cursor
  * does to the page under it (press, hover, wheel) is [PagePointer]'s job; tap streaks are
- * [TapStreak]'s, a phone's long press [PhoneLongPress]'s.
+ * [TapStreak]'s.
  */
 class CursorController(
     private val engine: BrowserEngine,
     private val callbacks: Callbacks,
 ) {
     interface Callbacks {
-        /** OK has been held on the page long enough to count as a long press. */
-        fun onLongPress() {}
+        /** OK went down (a new press: an earlier long press is over). */
+        fun onPress() {}
 
-        /**
-         * A phone's long press (see [onKey]) was let go a moment after its key-up. Returns true if
-         * that started selecting text.
-         */
-        fun onLongPressReleased(): Boolean = false
+        /** OK went up (after [onPress]). */
+        fun onRelease() {}
+
+        /** OK has been held on the page (not in an add-on's popup) long enough to count as a long press. */
+        fun onLongPress() {}
 
         /** The cursor is at the right edge and ▶ was pressed again. Returns true if that did something. */
         fun onRightEdgePush(): Boolean = false
@@ -80,9 +87,6 @@ class CursorController(
         private set
     private var lastTopPress = 0L
 
-    /** Phone remote long press (swipe mode): two instant OK taps about a second apart. */
-    private val phoneLongPress = PhoneLongPress()
-
     /** When ▲ went down at the top edge (0 = not), to tell a tap from a hold. */
     private var topTap = 0L
 
@@ -93,8 +97,10 @@ class CursorController(
     /** Speed multiplier from settings (0.3 … 3.0). */
     var speedFactor = 1f
 
-    /** Whether a key came from a phone app (true), a remote (false) or isn't known (null). */
-    var fromPhone: (KeyEvent) -> Boolean? = { null }
+    /** What a device is (by its key, see state/Controllers): a remote, a phone app, or not known (null). */
+    var kindOf: (deviceKey: String) -> ControllerKind? = { null }
+
+    private val gestures = Gestures { kindOf(it) }
 
     private var screen = Rect.Zero
     var pageRect = Rect.Zero
@@ -122,30 +128,73 @@ class CursorController(
         clamp()
     }
 
-    /** Handles the key if it's a cursor key. Returns true if it was used. */
+    /** Handles the key if it's a cursor key (arrows, OK). Returns true if it was used. */
     fun onKey(event: KeyEvent): Boolean {
-        val down = event.action == KeyEvent.ACTION_DOWN
+        val g = gestures.translate(Controllers.keyOf(event), Press.of(event), x, y) ?: return false
+        onGesture(g)
+        return true
+    }
+
+    fun onGesture(g: Gesture) {
         if (barHold) {
             // ▲ held from the page into the top bar: its repeats may still come here until the
             // bar takes the focus; they keep scrolling the page.
-            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-                if (!down) barHold = false
-                return true
+            if (g is Gesture.Arrow && g.dy < 0) {
+                if (!g.down) barHold = false
+                return
             }
             barHold = false
         }
-        when (event.keyCode) {
+        when (g) {
+            is Gesture.Arrow -> onArrow(g)
+            is Gesture.Ok -> onOk(g)
+            is Gesture.Stick -> onStick(g)
+        }
+    }
+
+    /** A controller's stick: the frame loop moves (or scrolls) at its speed until it's let go. */
+    private fun onStick(g: Gesture.Stick) {
+        if (g.scroll) {
+            scrollStickX = g.x
+            scrollStickY = g.y
+        } else {
+            stickX = g.x
+            stickY = g.y
+        }
+        if (g.x != 0f || g.y != 0f) {
+            touch()
+            startLoop()
+        }
+    }
+
+    /** The sticks' speeds (-1…1, see [Gamepad.curve]). */
+    private var stickX = 0f
+    private var stickY = 0f
+    private var scrollStickX = 0f
+    private var scrollStickY = 0f
+    private val sticking: Boolean get() = stickX != 0f || stickY != 0f || scrollStickX != 0f || scrollStickY != 0f
+
+    private fun stopSticks() {
+        stickX = 0f
+        stickY = 0f
+        scrollStickX = 0f
+        scrollStickY = 0f
+    }
+
+    private fun onArrow(g: Gesture.Arrow) {
+        val down = g.down
+        when {
             // ◀ / ▶ again at the screen's edge: Settings → Remote buttons → Screen edges.
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (edgePush(down, event.repeatCount, x <= screen.left + 1f, -1) && callbacks.onLeftEdgePush()) return true
-                direction(down, event.repeatCount, -1, 0, held(event), fromPhone(event))
+            g.dx < 0 -> {
+                if (edgePush(down, g.repeat, x <= screen.left + 1f, -1) && callbacks.onLeftEdgePush()) return
+                direction(g)
             }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (edgePush(down, event.repeatCount, x >= screen.right - 2f, 1) && callbacks.onRightEdgePush()) return true
-                direction(down, event.repeatCount, 1, 0, held(event), fromPhone(event))
+            g.dx > 0 -> {
+                if (edgePush(down, g.repeat, x >= screen.right - 2f, 1) && callbacks.onRightEdgePush()) return
+                direction(g)
             }
-            KeyEvent.KEYCODE_DPAD_UP -> {
-                if (down && event.repeatCount == 0 && !scrollMode && !selecting && !inPopup && y <= pageRect.top + 2f) {
+            g.dy < 0 -> {
+                if (down && g.repeat == 0 && !scrollMode && !selecting && !inPopup && y <= pageRect.top + 2f) {
                     val now = SystemClock.uptimeMillis()
                     val atTop = engine.current.scrollY <= 0
                     // At the top of the page (or ▲ twice quickly) the top bar takes over.
@@ -153,7 +202,7 @@ class CursorController(
                         lastTopPress = 0L
                         topTap = 0L
                         callbacks.onTopEdgePush()
-                        return true
+                        return
                     }
                     lastTopPress = now
                     topTap = now
@@ -167,57 +216,70 @@ class CursorController(
                         direction(false, 0, 0, -1)
                         lastTopPress = 0L
                         callbacks.onTopEdgePush()
-                        return true
+                        return
                     }
                 }
-                direction(down, event.repeatCount, 0, -1, held(event), fromPhone(event))
+                direction(g)
             }
-            KeyEvent.KEYCODE_DPAD_DOWN -> direction(down, event.repeatCount, 0, 1, held(event), fromPhone(event))
-
-            in OK_KEYS -> {
-                touch()
-                if (scrollMode) {
-                    // In scroll mode OK brings the cursor back.
-                    if (!down) scrollMode = false
-                    return true
-                }
-                if (selecting) {
-                    if (down && event.repeatCount == 0) finishSelection()
-                    return true
-                }
-                // OK goes down → finger down on the page; up → finger up. Holding OK is a
-                // long press, which Gecko turns into a context menu (like a right click).
-                if (down) {
-                    if (event.repeatCount == 0) {
-                        pressed = true
-                        pointer.up() // a phone long press still being held
-                        phoneLongPress.down(event.eventTime, x, y)
-                        pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
-                    }
-                } else {
-                    pressed = false
-                    // Phone remotes in swipe mode send a long press as two instant OK taps
-                    // a second apart (one when the finger goes down, one when it's recognised):
-                    // on the second one, the finger stays down long enough to be a long press.
-                    if (phoneLongPress.up(event.eventTime, x, y)) {
-                        val press = pointer.currentPress
-                        engine.view.postDelayed({
-                            if (pointer.currentPress !== press) return@postDelayed
-                            pointer.up()
-                            // The page's selection may come a little later on a slow TV.
-                            if (!callbacks.onLongPressReleased()) {
-                                engine.view.postDelayed({ if (!pointer.pressing) callbacks.onLongPressReleased() }, 400)
-                            }
-                        }, LONG_PRESS_MS + 250)
-                    } else {
-                        pointer.up()
-                    }
-                }
-            }
-
-            else -> return false
+            else -> direction(g)
         }
-        return true
+    }
+
+    private fun onOk(g: Gesture.Ok) {
+        touch()
+        // The finger on the page is let go first, whatever came up meanwhile (scroll mode
+        // turned on by another button while OK was held): it mustn't stay down.
+        if (!g.down && pressed) {
+            release(g)
+            return
+        }
+        if (scrollMode) {
+            // In scroll mode OK brings the cursor back.
+            if (!g.down) scrollMode = false
+            return
+        }
+        if (selecting) {
+            if (g.down && g.repeat == 0) finishSelection()
+            return
+        }
+        // OK goes down → finger down on the page; up → finger up. Holding OK is a
+        // long press; the menu opens while it's held (like a right click, see state/PageTools).
+        if (g.down) {
+            if (g.repeat == 0) {
+                pressed = true
+                pointer.up() // a phone long press still being held
+                callbacks.onPress()
+                // In an add-on's popup a long press is the popup's own: no menu for the page.
+                val onPage = !inPopup
+                pointer.down(LONG_PRESS_MS) { if (onPage) callbacks.onLongPress() }
+            }
+        }
+    }
+
+    /** OK went up after going down on the page: the finger lets go (a phone's long press later). */
+    private fun release(g: Gesture.Ok) {
+        pressed = false
+        if (!g.longTap) {
+            pointer.up()
+            callbacks.onRelease()
+            return
+        }
+        holdFinger()
+    }
+
+    /**
+     * OK was let go, but it's a long press (a phone app's two taps a second apart, see
+     * PhoneGestures): the finger on the page stays down long enough to be a long press, then
+     * lets go.
+     */
+    private fun holdFinger() {
+        val press = pointer.currentPress
+        engine.view.postDelayed({
+            if (pointer.currentPress !== press) return@postDelayed
+            pointer.up()
+            // Only now is it let go: the page's answer meanwhile belongs to the long press.
+            callbacks.onRelease()
+        }, LONG_PRESS_MS + 250)
     }
 
     /** ▲ held in the top bar: the page scrolls up smoothly (a tap scrolls a step, see [barUp]). */
@@ -244,6 +306,7 @@ class CursorController(
         barHold = false
         axisX.stop()
         axisY.stop()
+        stopSticks()
         dirX = 0
         dirY = 0
         x = barX
@@ -265,8 +328,7 @@ class CursorController(
         lastActivity = SystemClock.uptimeMillis()
     }
 
-    /** How long the key has been pressed (on its release: the whole press). */
-    private fun held(event: KeyEvent) = event.eventTime - event.downTime
+    private fun direction(g: Gesture.Arrow) = direction(g.down, g.repeat, g.dx, g.dy, g.heldMs, g.phone)
 
     /** An arrow went down or up; [heldMs]: how long it was pressed (see [TapStreak.release]). */
     private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, heldMs: Long = 0L, phone: Boolean? = null) {
@@ -299,7 +361,7 @@ class CursorController(
 
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (dirX == 0 && dirY == 0 && axisX.speed == 0f && axisY.speed == 0f && !barHold) {
+            if (dirX == 0 && dirY == 0 && axisX.speed == 0f && axisY.speed == 0f && !barHold && !sticking) {
                 running = false
                 return
             }
@@ -318,6 +380,19 @@ class CursorController(
                         edgeScroll(abs(sy), sign(sy).toInt())
                     }
                 }
+            }
+            if (sticking && dt > 0f) {
+                touch()
+                val s = STICK_SPEED * speedFactor * dt
+                if (stickX != 0f || stickY != 0f) {
+                    if (scrollMode) {
+                        wheel(stickX * s, stickY * s * 1.2f)
+                    } else {
+                        moveBy(stickX * s, stickY * s)
+                        if (stickY != 0f) edgeScroll(abs(stickY) * s, sign(stickY).toInt())
+                    }
+                }
+                if (scrollStickX != 0f || scrollStickY != 0f) wheel(scrollStickX * s, scrollStickY * s * 1.2f)
             }
             val held = now - holdStart
             if (barHold && held > BAR_HOLD_MS && dt > 0f) {
@@ -379,6 +454,8 @@ class CursorController(
         val holding = dirY < 0
         dirX = 0
         dirY = 0
+        // A stick pushed up goes on in the top bar as an arrow (Android makes it one there).
+        stopSticks()
         axisX.stop()
         axisY.stop()
         topTap = 0L
@@ -424,6 +501,17 @@ class CursorController(
             pointer.popupScroller = value
         }
 
+    /**
+     * The long-press menu opened: a phone's long press, whose finger stays on the page a moment
+     * after its key-up ([holdFinger]), lets go now, so the next tap goes to the menu whole.
+     * A held OK (a remote) keeps its press: its key-up finishes it.
+     */
+    fun letGoFinger() {
+        if (pressed || !pointer.pressing) return
+        pointer.up()
+        callbacks.onRelease()
+    }
+
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
     val pressing: Boolean get() = pointer.pressing
 
@@ -438,7 +526,7 @@ class CursorController(
         wheel(0f, pageRect.height * fraction)
     }
 
-    /** Starts selecting text from the word that the long press selected: move to extend, OK to finish. */
+    /** Starts selecting text at the cursor (Mode → Select text): move to extend, OK to finish. */
     fun beginSelection() {
         if (selecting) return
         selecting = true
@@ -460,8 +548,13 @@ class CursorController(
     /** No arrow or OK for a while: the cursor hides (and a full-screen video gets the buttons back). */
     fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = now - lastActivity > IDLE_MS
 
-    private companion object {
-        const val LONG_PRESS_MS = 450L
+    companion object {
+        /**
+         * OK held this long is a long press: the same as the page's own (Gecko's), so a press is
+         * a long one for both or for neither (no click on a link that also opens a menu, no long
+         * press of the page's without ours).
+         */
+        const val LONG_PRESS_MS = GeckoRuntimes.LONG_PRESS_MS
 
         const val IDLE_MS = 4000L
 
@@ -473,5 +566,8 @@ class CursorController(
 
         /** Where the cursor appears under the top bar when coming down from it. */
         const val BELOW_BAR_DP = 16f
+
+        /** A stick pushed all the way: px per second, as fast as a held arrow gets. */
+        const val STICK_SPEED = 2400f
     }
 }

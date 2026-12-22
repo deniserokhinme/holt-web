@@ -5,7 +5,9 @@ import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.ControllerList
 import dev.erokhin.holt.web.state.Controllers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,74 +19,102 @@ import org.robolectric.annotation.Config
 class ControllersTest {
     private val controllers = Controllers(prefs = null)
 
-    private fun press(key: String, heldMs: Long, repeats: Int = 0) {
-        controllers.observe(key, "Device $key", down = true, repeat = 0, heldMs = 0)
-        repeat(repeats) { controllers.observe(key, "Device $key", down = true, repeat = it + 1, heldMs = 0) }
-        controllers.observe(key, "Device $key", down = false, repeat = 0, heldMs = heldMs)
+    private fun press(key: String, heldMs: Long, repeats: Int = 0, phoneService: Boolean = false, software: Boolean = false) {
+        fun send(down: Boolean, repeat: Int, held: Long) =
+            controllers.observe(key, "Device $key", down, repeat, held, phoneService, software)
+        send(down = true, repeat = 0, held = 0)
+        repeat(repeats) { send(down = true, repeat = it + 1, held = 0) }
+        send(down = false, repeat = 0, held = heldMs)
     }
 
     @Test
-    fun askedAfterTheFirstPressIsOver() {
-        controllers.observe("r", "Remote", down = true, repeat = 0, heldMs = 0)
+    fun theGooglePhoneServiceIsAPhoneWithoutAsking() {
+        controllers.observe("p", "virtual-remote", down = true, repeat = 0, heldMs = 0, phoneService = true)
+        assertEquals(ControllerKind.PHONE, controllers.kindOf("p"))
+        press("p", heldMs = 2, phoneService = true)
         assertNull(controllers.asking)
-        controllers.observe("r", "Remote", down = false, repeat = 0, heldMs = 90)
-        assertEquals("r", controllers.asking?.key)
     }
 
     @Test
-    fun aNormalPressLooksLikeARemote() {
+    fun aRealButtonIsARemoteWithoutAsking() {
         press("r", heldMs = 90)
+        assertNull(controllers.asking)
+        assertEquals(ControllerKind.REMOTE, controllers.kindOf("r"))
+    }
+
+    @Test
+    fun aRealButtonHeldIsARemote() {
+        press("r", heldMs = 600, repeats = 5)
+        assertEquals(ControllerKind.REMOTE, controllers.kindOf("r"))
+    }
+
+    @Test
+    fun theSignatures() {
+        assertTrue(Controllers.isPhoneService(0x18d1, 0x0100, "virtual-remote"))
+        assertTrue(Controllers.isPhoneService(0, 0, "virtual-remote"))
+        // The TCL remote over Bluetooth.
+        assertFalse(Controllers.isPhoneService(0x0417, 0x0304, "BT_RC833A_B5 Consumer Control"))
+    }
+
+    @Test
+    fun softwareKeysAreAskedAfterTheFirstPress() {
+        controllers.observe("v", "Virtual", down = true, repeat = 0, heldMs = 0, software = true)
+        assertNull(controllers.asking)
+        controllers.observe("v", "Virtual", down = false, repeat = 0, heldMs = 90, software = true)
+        assertEquals("v", controllers.asking?.key)
         assertEquals(ControllerKind.REMOTE, controllers.asking?.guess)
     }
 
     @Test
-    fun anInstantTapLooksLikeAPhone() {
+    fun anInstantTapIsAskedAboutAndLooksLikeAPhone() {
         press("p", heldMs = 2)
         assertEquals(ControllerKind.PHONE, controllers.asking?.guess)
     }
 
     @Test
-    fun holdingMakesItARemoteEvenWithInstantPresses() {
-        controllers.canAsk = { false }
+    fun aRealPressAfterAnInstantTapSettlesTheQuestion() {
         press("ir", heldMs = 1)
-        assertEquals(ControllerKind.PHONE, controllers.kindOrGuess("ir"))
-        press("ir", heldMs = 1, repeats = 3)
-        assertEquals(ControllerKind.REMOTE, controllers.kindOrGuess("ir"))
+        assertEquals("ir", controllers.asking?.key)
+        press("ir", heldMs = 90)
+        assertNull(controllers.asking)
+        assertEquals(ControllerKind.REMOTE, controllers.kindOf("ir"))
     }
 
     @Test
     fun theAnswerIsKeptAndNotAskedAgain() {
-        press("r", heldMs = 90)
+        press("p", heldMs = 2)
         controllers.answer(ControllerKind.PHONE)
         assertNull(controllers.asking)
-        assertEquals(ControllerKind.PHONE, controllers.kindOrGuess("r"))
-        press("r", heldMs = 90)
+        assertEquals(ControllerKind.PHONE, controllers.kindOrGuess("p"))
+        press("p", heldMs = 90)
         assertNull(controllers.asking)
+        assertEquals(ControllerKind.PHONE, controllers.kindOf("p"))
     }
 
     @Test
     fun laterWaitsForTheNextStart() {
-        press("r", heldMs = 90)
+        press("p", heldMs = 2)
         controllers.askLater()
-        press("r", heldMs = 90)
+        press("p", heldMs = 2)
         assertNull(controllers.asking)
-        assertNull(controllers.kindOf("r"))
+        assertNull(controllers.kindOf("p"))
     }
 
     @Test
     fun notAskedWhenItIsntTheTime() {
         controllers.canAsk = { false }
-        press("r", heldMs = 90)
+        press("p", heldMs = 2)
         assertNull(controllers.asking)
+        assertEquals(ControllerKind.PHONE, controllers.kindOrGuess("p"))
     }
 
     @Test
-    fun forgetAsksAgain() {
-        press("r", heldMs = 90)
+    fun forgetLooksAgain() {
+        press("p", heldMs = 2)
         controllers.answer(ControllerKind.REMOTE)
-        controllers.forget("r")
-        press("r", heldMs = 90)
-        assertEquals("r", controllers.asking?.key)
+        controllers.forget("p")
+        press("p", heldMs = 2)
+        assertEquals("p", controllers.asking?.key)
     }
 
     @Test

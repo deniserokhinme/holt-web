@@ -89,7 +89,6 @@
     <string name="context_menu_image">Bild</string>
     <string name="context_menu_video">Video</string>
     <string name="context_menu_text_field">Textfeld</string>
-    <string name="context_menu_video_controls">Videosteuerung</string>
     <string name="context_menu_play_elsewhere">In einer anderen App abspielen</string>
     <string name="context_menu_paste">Einfügen</string>
     <string name="context_menu_copy_text">Text kopieren</string>
@@ -111,6 +110,12 @@
     <string name="context_menu_address_copied">Adresse kopiert</string>
     <string name="context_menu_download_link">Link herunterladen</string>
     <string name="context_menu_save_image">Bild speichern</string>
+    <string name="context_menu_page">Diese Seite</string>
+    <string name="context_menu_modes">Modus</string>
+    <string name="context_menu_mode_scroll">Scrollen</string>
+    <string name="context_menu_mode_select">Text markieren</string>
+    <string name="context_menu_mode_zoom">Zoom</string>
+    <string name="context_menu_mode_video">Videosteuerung</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Downloads</string>
@@ -182,7 +187,7 @@
     <string name="page_clipboard_empty">Die Zwischenablage ist leer – kopiere erst etwas</string>
     <string name="page_clipboard_empty_short">Zwischenablage ist leer</string>
     <string name="page_pick_field">Wähle zuerst ein Textfeld</string>
-    <string name="page_zoom">Zoom %1$s %%</string>
+    <string name="page_zoom">Zoom %1$d %%</string>
     <string name="page_no_zoom">Diese Seite lässt sich nicht zoomen</string>
 
     <!-- player -->
@@ -293,7 +298,7 @@
     <string name="addons_error_cancelled">Installation abgebrochen</string>
     <string name="addons_error_incompatible">nicht mit dieser Version kompatibel</string>
     <string name="addons_error_blocked">von Mozilla gesperrt</string>
-    <string name="addons_error_code">Fehlercode %1$s</string>
+    <string name="addons_error_code">Fehlercode %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Nach Updates suchen</string>
@@ -380,6 +385,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s braucht der Browser selbst – nimm eine andere Taste (oder halte sie)</string>
     <string name="remote_reset_done">Tasten auf Standard zurückgesetzt</string>
+    <string name="remote_system_key">%1$s nutzt der Fernseher selbst: Er hat etwas Eigenes geöffnet. Nimm eine andere Taste.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Menü öffnen</string>
@@ -460,7 +466,7 @@
     <string name="settings_cursor_small">Klein</string>
     <string name="settings_cursor_large">Groß</string>
     <string name="settings_cursor_keys_title">Fernbedienung auf einer Website</string>
-    <string name="settings_cursor_keys1">OK – klicken · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
+    <string name="settings_cursor_keys1">OK – klicken, halten – Menü · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
     <string name="settings_cursor_keys2">CH + / CH − – eine Seite hoch / runter · Menü – Browsermenü</string>
     <string name="settings_cursor_keys3">Cursor am unteren Rand scrollt die Seite · ▲ oben führt zur oberen Leiste</string>
     <string name="settings_cursor_nothing">nichts</string>
@@ -482,6 +488,7 @@
     <string name="settings_remote_nothing">Nichts</string>
     <string name="settings_remote_press_for">Drück eine Taste für</string>
     <string name="settings_remote_press_note">Kurz drücken oder eine halbe Sekunde halten, um das „Halten“ der Taste zu belegen. Ein kurzes Zurück bricht ab; Zurück halten lässt sich belegen.</string>
+    <string name="settings_remote_press_nothing">Nichts angekommen? Manche Tasten (Home, Eingang, der Assistent, App-Tasten) behält der Fernseher und sie erreichen den Browser nie. Nimm eine andere.</string>
 
     <string name="settings_addons_title">Add-ons</string>
     <string name="settings_addons_subtitle">Firefox-Add-ons von addons.mozilla.org. Öffne den Store, wähle ein Add-on und klicke „Zu Firefox hinzufügen“. Angeheftete Add-ons erscheinen in der oberen Leiste; ein Klick öffnet ihr Panel.</string>
@@ -585,15 +592,11 @@
     <string name="intro_controls_arrows">Pfeile</string>
     <string name="intro_controls_arrows_note">Cursor bewegen; halten für mehr Tempo</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">klicken · halten für Linkmenü, Text markieren, Einfügen</string>
+    <string name="intro_controls_ok_note">klicken · halten für ein Menü: Links, Kopieren, Einfügen, Modi</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">die Seite scrollen</string>
     <string name="intro_controls_top">▲ ganz oben</string>
     <string name="intro_controls_top_note">die obere Leiste: Adresse, Tabs, Add-ons</string>
-    <string name="intro_controls_left">◀ am linken Rand</string>
-    <string name="intro_controls_left_note">das Browsermenü</string>
-    <string name="intro_controls_right">▶ am rechten Rand</string>
-    <string name="intro_controls_right_note">Verlauf und Favoriten</string>
     <string name="intro_controls_menu">Menü oder Zurück halten</string>
     <string name="intro_controls_menu_note">das Browsermenü</string>
     <string name="intro_controls_back">Zurück</string>
@@ -605,10 +608,10 @@
     <string name="intro_buttons_note2">Pfeile, OK und ein kurzes Zurück bleiben immer, wie sie sind.</string>
 
     <string name="remote_actions_zoom_mode_label">Zoommodus</string>
-    <string name="remote_actions_zoom_mode_note">◀ ▶ zoomen die Seite, ▼ setzt zurück</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▶ vergrößern, ▼ ◀ verkleinern</string>
     <string name="remote_actions_zoom_in_label">Vergrößern</string>
     <string name="remote_actions_zoom_out_label">Verkleinern</string>
-    <string name="zoom_mode_hint">◀ kleiner  ·  ▶ größer  ·  ▼ zurücksetzen  ·  OK oder Zurück: fertig</string>
+    <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
     <string name="settings_appearance_text_size">Textgröße auf Websites</string>
     <string name="settings_appearance_page_zoom">Seitenzoom</string>
     <string name="settings_appearance_page_zoom_note">Für alle Websites, die du nicht selbst gezoomt hast. Gezoomte Websites behalten ihren eigenen.</string>

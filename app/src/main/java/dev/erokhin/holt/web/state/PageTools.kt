@@ -51,60 +51,133 @@ class PageTools(
     var canPaste by mutableStateOf(false)
         private set
 
-    /** A long press landed on plain text: once OK is released, the cursor starts selecting. */
-    private var pendingTextSelection = false
+    private val longPress = LongPress(SystemClock::uptimeMillis)
 
-    private var longPressAt = 0L
+    /** The open menu is the page's own, opened after the long press (nothing came from the page). */
+    private var pageMenu = false
 
-    /** OK has been held on the page long enough to count as a long press. */
-    fun onLongPress() {
-        longPressAt = SystemClock.uptimeMillis()
-        pendingTextSelection = false
+    /** The menu was opened and not closed by [closeMenu] (something else may have replaced it). */
+    private var menuShown = false
+
+    /** A dialog that isn't a panel is up ("What is this device?", a QR code, …): no menu over it. */
+    var busy: () -> Boolean = { false }
+
+    /** OK went down: an earlier long press is over (and the menu isn't open: OK reached the page). */
+    fun onPress() {
+        menuShown = false
+        handler.removeCallbacks(menuSoon)
+        longPress.press()
     }
+
+    /** OK went up. */
+    fun onRelease() = longPress.up()
 
     /**
-     * The long press that just ended selected plain text: true once, then it's used up (a later
-     * tap mustn't start selecting from an old long press).
+     * OK has been held on the page long enough to count as a long press: the menu opens a moment
+     * later, OK still held (like a long tap on a phone), once the page had time to say what's
+     * under the cursor. Letting OK go then does nothing more.
      */
-    fun takePendingSelection(): Boolean {
-        val pending = pendingTextSelection && recentLongPress()
-        pendingTextSelection = false
-        return pending
+    fun onLongPress() {
+        longPress.held()
+        handler.removeCallbacks(menuSoon)
+        handler.postDelayed(menuSoon, MENU_AFTER_MS)
     }
 
-    private fun recentLongPress() = SystemClock.uptimeMillis() - longPressAt < 2500
+    private val menuSoon = Runnable { afterLongPress() }
+
+    /**
+     * Another button went down (Back, a tab, …) before the menu opened: the user moved on, so the
+     * long press opens nothing. Right away, not once the next page commits (slow on a TV).
+     */
+    fun cancelPendingMenu() {
+        if (menuShown) return
+        handler.removeCallbacks(menuSoon)
+        longPress.cancel()
+    }
+
+    /** The menu opened: a phone's long press still holding the finger on the page lets it go. */
+    var onMenuOpened: () -> Unit = {}
+
+    /**
+     * The long press went on a moment. If the page didn't open the menu for a link, an image or a
+     * field, it opens anyway: for the page itself, with its modes. Not over something else that
+     * came up meanwhile (the top bar, a panel). Once only per long press.
+     */
+    private fun afterLongPress() {
+        if (!longPress.released()) return
+        if (nav.overlay != Overlay.NONE || nav.barFocus || busy()) return
+        contextElement = null
+        selectedText = null
+        canPaste = false
+        openMenu(page = true)
+    }
 
     fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
         if (element.linkUri.isNullOrBlank() && element.srcUri.isNullOrBlank()) return
+        // A long press (or a mouse's right click), not a late one after the menu closed.
+        noticeClosed()
+        if (!longPress.contextMenuWelcome || !canTakeOver()) return
         contextElement = element
+        selectedText = null
+        canPaste = false
         openMenu()
     }
 
     fun onSelection(sel: GeckoSession.SelectionActionDelegate.Selection?) {
-        // While the menu is open keep what we captured; the page's selection goes away on blur.
-        if (sel == null || nav.overlay == Overlay.CONTEXT || !recentLongPress()) return
+        // While a menu for something is open keep what we captured; the page's selection goes
+        // away on blur. The page's own menu gives way: the field's answer came late.
+        noticeClosed()
+        if (sel == null || !longPress.forLongPress || !canTakeOver()) return
         val editable = sel.isActionAvailable(GeckoSession.SelectionActionDelegate.ACTION_PASTE) ||
             (sel.flags and GeckoSession.SelectionActionDelegate.FLAG_IS_EDITABLE) != 0
+        // Plain text: the menu comes after the long press (afterLongPress); Select text is in it.
         if (editable) {
+            contextElement = null
             selectedText = sel.text.takeIf { it.isNotBlank() }
             canPaste = true
             openMenu()
-        } else {
-            pendingTextSelection = true
         }
+    }
+
+    /**
+     * The menu went away without [closeMenu] (another panel took its place, maybe long ago): its
+     * long press is over. Not "just closed": a mouse's right click now is welcome.
+     */
+    private fun noticeClosed() {
+        if (!menuShown || nav.overlay == Overlay.CONTEXT) return
+        menuShown = false
+        pageMenu = false
+        contextElement = null
+        selectedText = null
+        canPaste = false
+        longPress.forget()
+    }
+
+    /** The page's answer may open the menu: nothing is over the page, or just the page's own menu. */
+    private fun canTakeOver(): Boolean = !busy() && when (nav.overlay) {
+        Overlay.NONE, Overlay.POPUP -> !nav.barFocus
+        Overlay.CONTEXT -> pageMenu
+        else -> false
     }
 
     fun closeMenu() {
         contextElement = null
         selectedText = null
         canPaste = false
+        pageMenu = false
+        menuShown = false
+        longPress.closed()
         nav.close(Overlay.CONTEXT)
     }
 
-    private fun openMenu() {
+    private fun openMenu(page: Boolean = false) {
         if (!nav.browsing) return
+        longPress.answered()
+        pageMenu = page
+        menuShown = true
         if (nav.overlay == Overlay.POPUP) closePopup()
         nav.overlay = Overlay.CONTEXT
+        onMenuOpened()
     }
 
     private fun showSelectedText(text: String) {
@@ -112,6 +185,7 @@ class PageTools(
             toasts.show(R.string.page_nothing_selected)
             return
         }
+        if (nav.overlay != Overlay.NONE) return
         contextElement = null
         canPaste = false
         selectedText = text
@@ -232,7 +306,7 @@ class PageTools(
     private fun zoomOf(host: String, incognito: Boolean): Float =
         (if (incognito) incognitoZooms[host] else null) ?: zooms.of(host)
 
-    // --- Zoom mode: ◀ ▶ zoom, ▼ resets, OK or Back leave ---
+    // --- Zoom mode: ▲ ▶ bigger, ▼ ◀ smaller, OK or Back leave ---
 
     var zoomMode by mutableStateOf(false)
         private set
@@ -253,12 +327,10 @@ class PageTools(
         if (!zoomMode || nav.overlay != Overlay.NONE) return false
         val down = event.action == KeyEvent.ACTION_DOWN
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
-                if (down) stepZoom(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -ZOOM_STEP else ZOOM_STEP, event.repeatCount > 0)
-            KeyEvent.KEYCODE_DPAD_DOWN -> if (down && event.repeatCount == 0) changeZoom(0f)
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) stepZoom(ZOOM_STEP, event.repeatCount > 0)
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT -> if (down) stepZoom(-ZOOM_STEP, event.repeatCount > 0)
             // OK leaves on its key-up, so the page doesn't get the rest of the press.
             in OK_KEYS -> if (!down) stopZoomMode()
-            KeyEvent.KEYCODE_DPAD_UP -> Unit
             else -> return false
         }
         return true
@@ -285,5 +357,8 @@ class PageTools(
         /** One step of Zoom − / + (menu, remote buttons, zoom mode). */
         const val ZOOM_STEP = 0.1f
         private const val ZOOM_REPEAT_MS = 200L
+
+        /** After a long press is recognised, the page's own menu opens this much later if nothing came. */
+        private const val MENU_AFTER_MS = 200L
     }
 }

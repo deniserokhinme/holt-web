@@ -70,19 +70,21 @@ class KeyMap(private val prefs: Prefs) {
         save()
     }
 
+    /** Puts back [saved] (an earlier [bindings]): undoes an assignment. */
+    fun restore(saved: Map<Binding, RemoteAction>) {
+        bindings = saved
+        save()
+    }
+
     private fun load(): Map<Binding, RemoteAction> {
         val raw = prefs.keyBindings ?: return DEFAULTS
-        return raw.split(';').mapNotNull { part ->
-            val (k, v) = part.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
-            val hold = k.startsWith("h")
-            val code = k.removePrefix("h").toIntOrNull() ?: return@mapNotNull null
-            val action = RemoteAction.entries.firstOrNull { it.name == v } ?: return@mapNotNull null
-            Binding(code, hold) to action
-        }.toMap()
+        if (GAMEPAD_MARK in raw.split(';')) return decode(raw)
+        // Saved before game controllers had defaults: they get them once (where not taken).
+        return withGamepad(decode(raw)).also { prefs.keyBindings = encode(it) }
     }
 
     private fun save() {
-        prefs.keyBindings = bindings.entries.joinToString(";") { it.key.encode() + "=" + it.value.name }
+        prefs.keyBindings = encode(bindings)
     }
 
     companion object {
@@ -94,6 +96,37 @@ class KeyMap(private val prefs: Prefs) {
             KeyEvent.KEYCODE_BACK -> !hold // a short Back stays Back
             else -> false
         }
+
+        fun decode(raw: String): Map<Binding, RemoteAction> = raw.split(';').mapNotNull { part ->
+            val (k, v) = part.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
+            val hold = k.startsWith("h")
+            val code = k.removePrefix("h").toIntOrNull() ?: return@mapNotNull null
+            val action = RemoteAction.entries.firstOrNull { it.name == v } ?: return@mapNotNull null
+            Binding(code, hold) to action
+        }.toMap()
+
+        /** Ends with [GAMEPAD_MARK]: the game controller's defaults were offered already. */
+        fun encode(bindings: Map<Binding, RemoteAction>): String =
+            (bindings.entries.map { it.key.encode() + "=" + it.value.name } + GAMEPAD_MARK).joinToString(";")
+
+        /** [saved] plus the game controller's defaults, for its buttons that do nothing there yet. */
+        fun withGamepad(saved: Map<Binding, RemoteAction>): Map<Binding, RemoteAction> {
+            val taken = saved.keys.map { it.code }.toSet()
+            return saved + GAMEPAD_DEFAULTS.filterKeys { it.code !in taken }
+        }
+
+        private const val GAMEPAD_MARK = "pad"
+
+        /** A game controller's (A is OK and B is Back already, see input/Gamepad). */
+        val GAMEPAD_DEFAULTS: Map<Binding, RemoteAction> = mapOf(
+            Binding(KeyEvent.KEYCODE_BUTTON_START, false) to RemoteAction.MENU,
+            Binding(KeyEvent.KEYCODE_BUTTON_L1, false) to RemoteAction.PAGE_UP,
+            Binding(KeyEvent.KEYCODE_BUTTON_R1, false) to RemoteAction.PAGE_DOWN,
+            Binding(KeyEvent.KEYCODE_BUTTON_L2, false) to RemoteAction.ZOOM_OUT,
+            Binding(KeyEvent.KEYCODE_BUTTON_R2, false) to RemoteAction.ZOOM_IN,
+            Binding(KeyEvent.KEYCODE_BUTTON_X, false) to RemoteAction.ADDRESS,
+            Binding(KeyEvent.KEYCODE_BUTTON_Y, false) to RemoteAction.TABS,
+        )
 
         val DEFAULTS: Map<Binding, RemoteAction> = mapOf(
             Binding(KeyEvent.KEYCODE_MENU, false) to RemoteAction.MENU,
@@ -108,7 +141,7 @@ class KeyMap(private val prefs: Prefs) {
             Binding(KeyEvent.KEYCODE_PROG_GREEN, false) to RemoteAction.LIKE,
             Binding(KeyEvent.KEYCODE_PROG_YELLOW, false) to RemoteAction.QUICK_HISTORY,
             Binding(KeyEvent.KEYCODE_PROG_BLUE, false) to RemoteAction.TABS,
-        )
+        ) + GAMEPAD_DEFAULTS
 
         fun keyName(code: Int, res: Resources): String {
             val name = when (code) {
@@ -140,10 +173,13 @@ class KeyMap(private val prefs: Prefs) {
                 KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> R.string.keys_audio
                 else -> null
             }
+            val string = KeyEvent.keyCodeToString(code)
             return when {
                 name != null -> res.getString(name)
                 code in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> "${code - KeyEvent.KEYCODE_0}"
-                else -> KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase()
+                // A game controller's: A, X, L1, START…
+                string.startsWith("KEYCODE_BUTTON_") -> string.removePrefix("KEYCODE_BUTTON_")
+                else -> string.removePrefix("KEYCODE_").lowercase()
                     .replace('_', ' ').replaceFirstChar { it.uppercase() }
             }
         }

@@ -21,7 +21,7 @@ Firefox for Android, with the UI in Jetpack Compose.
   the edges. Works with the Google TV app on a phone too (swipe to move, tap to click).
 - **Full sites**: desktop versions by default, tabs, video and full screen.
 - **Zoom and text size**: each site remembers its zoom; a default zoom and text size for the rest;
-  a zoom mode on a remote button (◀ ▶).
+  a zoom mode on a remote button (the arrows zoom).
 - **Downloads** like in any browser: files go to the TV's Download folder and show up on the
   Downloads screen, where OK hands them to Android (it asks with which app); the button next to
   each deletes it.
@@ -29,8 +29,10 @@ Firefox for Android, with the UI in Jetpack Compose.
   player's own settings (quality, subtitles).
 - **Firefox add-ons** from addons.mozilla.org; uBlock Origin is offered on first launch.
 - **History and likes** by day, with search and filters; or don't keep history at all.
-- **The screen edges do things**: ◀ at the left edge opens the menu, ▶ at the right edge history and
-  likes; you choose what each edge does.
+- **Hold OK for a menu**, like a right click: link, image or page actions, paste, and the modes
+  (scroll, select text, zoom, video controls).
+- **The screen edges can do things**: ◀ / ▶ pushed against an edge can open the menu, history and
+  likes, or anything else you choose (nothing out of the box).
 - **Any remote button** can be given another action, short press or hold.
 - **Copy and paste** with the remote: select text with the cursor, paste into page fields.
 - **From a phone or computer** via [Holt Drop](#holt-drop) (Quick Share, LocalSend): links open in
@@ -77,7 +79,7 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
   </tr>
   <tr>
     <td>The intro on first launch: links from a phone with Holt Drop</td>
-    <td>Zoom mode: ◄ ► zoom the page, each site keeps its zoom</td>
+    <td>Zoom mode: ▲ ▶ bigger, ▼ ◀ smaller, each site keeps its zoom</td>
   </tr>
 </table>
 
