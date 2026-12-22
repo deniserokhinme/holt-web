@@ -101,27 +101,25 @@ internal fun LicenseCards(app: HoltApp) {
     notices.chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             row.forEach { n ->
-                FocusBox(
+                AccentBox(
                     onClick = { app.nav.license = n.id },
                     modifier = Modifier.weight(1f).height(70.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = TileColor,
-                    focusedColor = TileFocusedColor,
-                    grow = false,
-                ) {
+                ) { lit ->
                     Column(
                         Modifier.fillMaxSize().padding(horizontal = 17.dp, vertical = 11.dp),
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(n.name, color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
+                            Text(n.name, color = if (lit) C.OnAccent else C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                n.license, color = C.Text2, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(C.Surface2).padding(horizontal = 8.dp, vertical = 2.dp),
+                                n.license, color = if (lit) C.OnAccent else C.Text2, fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(if (lit) C.OnAccent.copy(alpha = 0.15f) else C.Surface2).padding(horizontal = 8.dp, vertical = 2.dp),
                             )
                         }
-                        Text(n.what, color = C.Text2, fontSize = 12.sp, maxLines = 1)
+                        Text(n.what, color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }

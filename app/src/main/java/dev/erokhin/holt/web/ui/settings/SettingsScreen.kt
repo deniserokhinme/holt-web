@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -209,18 +210,22 @@ internal fun Label(text: String) {
     Text(text, color = C.Text, fontSize = 16.sp, modifier = Modifier.padding(top = 16.dp))
 }
 
-/** The mark of a choice: a filled circle with a check when chosen, an empty ring when not. */
+/**
+ * The mark of a choice: a filled circle with a check when chosen, an empty ring when not; dark on
+ * the accent when [lit].
+ */
 @Composable
-internal fun ChoiceMark(selected: Boolean) {
+internal fun ChoiceMark(selected: Boolean, lit: Boolean = false) {
+    val ink = if (lit) C.OnAccent else C.Text
     Box(
         Modifier
             .size(20.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (selected) C.Text else Color.Transparent)
-            .border(2.dp, C.Text, RoundedCornerShape(50)),
+            .background(if (selected) ink else Color.Transparent)
+            .border(2.dp, ink, RoundedCornerShape(50)),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Icon(Icons.Filled.Check, null, tint = SettingsBg, modifier = Modifier.size(14.dp))
+        if (selected) Icon(Icons.Filled.Check, null, tint = if (lit) C.Accent else SettingsBg, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -235,17 +240,10 @@ internal fun Choice(
     subtitle: String? = null,
     font: androidx.compose.ui.text.font.FontFamily? = null,
     minWidth: androidx.compose.ui.unit.Dp = 0.dp,
-    mark: @Composable () -> Unit = { ChoiceMark(selected) },
+    mark: @Composable (lit: Boolean) -> Unit = { ChoiceMark(selected, it) },
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(12.dp)
-    FocusBox(
-        onClick = onClick,
-        shape = shape,
-        color = TileColor,
-        focusedColor = TileFocusedColor,
-        grow = false,
-    ) {
+    AccentBox(onClick = onClick, shape = RoundedCornerShape(12.dp), color = TileColor) { lit ->
         Row(
             Modifier
                 .height(if (subtitle != null) 64.dp else 48.dp)
@@ -253,11 +251,11 @@ internal fun Choice(
                 .padding(start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            mark()
+            mark(lit)
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(title, color = C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false)
-                if (subtitle != null) Text(subtitle, color = C.Text2, fontSize = 11.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, fontFamily = font, maxLines = 1, softWrap = false)
+                if (subtitle != null) Text(subtitle, color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 11.sp, fontFamily = font, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -304,16 +302,15 @@ private fun Modifier.toSectionEdges() = layout { measurable, constraints ->
  */
 @Composable
 internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    FocusBox(
+    AccentBox(
         onClick = onClick,
         // As tall as its neighbour only in a pair: in a dialog's column it would fill the screen.
         modifier = modifier.fillMaxWidth().then(if (InPair.current) Modifier.fillMaxHeight() else Modifier).heightIn(min = 48.dp),
-        shape = shape,
+        shape = RoundedCornerShape(12.dp),
         color = TileColor,
-        focusedColor = TileFocusedColor,
-        grow = false,
-    ) {
+        // A wide row grows less.
+        focusScale = 1.02f,
+    ) { lit ->
         Row(
             Modifier
                 .fillMaxWidth()
@@ -322,11 +319,11 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChoiceMark(selected)
+            ChoiceMark(selected, lit)
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(title, color = C.Text, fontSize = 16.sp, lineHeight = 20.sp)
-                if (note != null) Text(note, color = C.Text2, fontSize = 11.sp, lineHeight = 14.sp)
+                Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp, lineHeight = 20.sp)
+                if (note != null) Text(note, color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
     }
@@ -446,9 +443,14 @@ internal fun ValueSlider(
     Column(
         Modifier
             .fillMaxWidth()
+            // Like the other cards: focused, filled with the accent and a little bigger.
+            .graphicsLayer {
+                val s = if (focused) 1.02f else 1f
+                scaleX = s
+                scaleY = s
+            }
             .clip(RoundedCornerShape(12.dp))
-            .background(if (focused) TileFocusedColor else TileColor)
-            .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
+            .background(if (focused) C.Accent else TileColor)
             .onPreviewKeyEvent { e ->
                 when (e.key) {
                     // OK: both its down and up are ours; the press (not a held repeat) switches.
@@ -466,30 +468,33 @@ internal fun ValueSlider(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        // Dark on the accent when focused.
+        val ink = if (focused) C.OnAccent else C.Text
+        val ink2 = if (focused) C.OnAccent.copy(alpha = 0.75f) else C.Text2
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(lowLabel, color = C.Text2, fontSize = 12.sp)
+            Text(lowLabel, color = ink2, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
             if (preview != null) {
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(if (editing) "◀  ${valueText(value)}  ▶" else valueText(value), color = if (editing) C.Accent else C.Text, fontSize = 13.sp)
+            Text(if (editing) "◀  ${valueText(value)}  ▶" else valueText(value), color = ink, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            Text(highLabel, color = C.Text2, fontSize = 12.sp)
+            Text(highLabel, color = ink2, fontSize = 12.sp)
         }
-        // A thin track; while changing it, it turns the accent and gets a knob to move with ◀ ▶.
+        // A thin track; while changing it, it gets a knob to move with ◀ ▶.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(16.dp), contentAlignment = Alignment.CenterStart) {
             val knobX = (maxWidth - 16.dp) * fraction
-            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(C.Bg))
-            Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(if (editing) C.Accent else C.Text))
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(if (focused) C.OnAccent.copy(alpha = 0.2f) else C.Bg))
+            Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(50)).background(ink))
             if (editing) {
                 Box(
                     Modifier
                         .offset(x = knobX)
                         .size(16.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(C.Accent)
-                        .border(3.dp, C.OnAccent.copy(alpha = 0.5f), RoundedCornerShape(50)),
+                        .background(C.OnAccent)
+                        .border(3.dp, C.Accent.copy(alpha = 0.6f), RoundedCornerShape(50)),
                 )
             }
         }
@@ -571,20 +576,18 @@ private fun ContinueWatchingChoice(app: HoltApp) {
 /** A section's title that opens its project on GitHub (About, Holt Drop). */
 @Composable
 internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit) {
-    FocusBox(
+    AccentBox(
         onClick = onClick,
         modifier = Modifier.offset(x = (-8).dp),
         shape = RoundedCornerShape(10.dp),
-        color = Color.Transparent,
-        focusedColor = C.Surface3,
-        grow = false,
-    ) {
+        focusScale = 1.03f,
+    ) { lit ->
         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = C.Text, fontSize = 28.sp)
+            Text(title, color = if (lit) C.OnAccent else C.Text, fontSize = 28.sp)
             Spacer(Modifier.width(12.dp))
-            Icon(HoltIcons.Link, description, tint = C.Accent, modifier = Modifier.size(18.dp))
+            Icon(HoltIcons.Link, description, tint = if (lit) C.OnAccent else C.Accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(5.dp))
-            Text("GitHub", color = C.Accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text("GitHub", color = if (lit) C.OnAccent else C.Accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }

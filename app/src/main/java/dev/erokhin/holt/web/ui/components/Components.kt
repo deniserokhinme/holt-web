@@ -90,9 +90,10 @@ fun FocusBox(
 }
 
 /**
- * An item in a side list (the sections in Settings, the menu, quick history): focused, or
- * [active], it is filled with the accent and lifted by a small shadow. [content] gets whether it
- * is lit, to use [C.OnAccent] for its text and icons then.
+ * An item or card in a list (the sections and choices in Settings, the menu, quick history), in
+ * the TV list-item way: [color] at rest (grey when [active], the open or chosen one); focused,
+ * filled with the accent and a little bigger; pressed (OK held), back to its size. [content] gets
+ * whether it is lit (focused), to use [C.OnAccent] for its text and icons then.
  */
 @Composable
 fun AccentBox(
@@ -102,22 +103,22 @@ fun AccentBox(
     color: Color = Color.Transparent,
     active: Boolean = false,
     enabled: Boolean = true,
+    focusScale: Float = 1.04f,
     content: @Composable (lit: Boolean) -> Unit,
 ) {
-    var focused by remember { mutableStateOf(false) }
-    val lit = focused || active
-    FocusBox(
+    FillBox(
         onClick = onClick,
-        modifier = modifier
-            .then(if (lit) Modifier.shadow(3.dp, shape) else Modifier)
-            .onFocusChanged { focused = it.isFocused },
+        modifier = modifier,
         shape = shape,
-        color = if (active) C.Accent else color,
+        color = if (active) ActiveColor else color,
         focusedColor = C.Accent,
         enabled = enabled,
-        grow = false,
-    ) { content(lit) }
+        focusScale = focusScale,
+    ) { focused -> content(focused) }
 }
+
+/** The open or chosen item at rest, without the focus: grey. */
+val ActiveColor: Color get() = C.Muted.copy(alpha = 0.4f)
 
 /**
  * Control the remote can select (the "fill" focus style): when focused it fills with the accent

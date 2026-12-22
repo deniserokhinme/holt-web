@@ -37,21 +37,20 @@ import org.mozilla.geckoview.WebExtension
 @Composable
 internal fun AddonsSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_addons_title), stringResource(R.string.settings_addons_subtitle))
-    FocusBox(
+    // A card like the others, not an accent one.
+    AccentBox(
         onClick = { app.addons.openStore() },
         modifier = Modifier.fillMaxWidth().height(64.dp),
         shape = RoundedCornerShape(12.dp),
-        // A card like the others, not an accent one.
         color = TileColor,
-        focusedColor = TileFocusedColor,
-        grow = false,
-    ) {
+        focusScale = 1.02f,
+    ) { lit ->
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(HoltIcons.Puzzle, null, tint = C.Text, modifier = Modifier.size(22.dp))
+            Icon(HoltIcons.Puzzle, null, tint = if (lit) C.OnAccent else C.Text, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.settings_addons_open_store), color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.settings_addons_open_store_note), color = C.Text2, fontSize = 12.sp)
+                Text(stringResource(R.string.settings_addons_open_store), color = if (lit) C.OnAccent else C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.settings_addons_open_store_note), color = if (lit) C.OnAccent.copy(alpha = 0.75f) else C.Text2, fontSize = 12.sp)
             }
         }
     }
