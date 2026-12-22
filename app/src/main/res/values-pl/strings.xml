@@ -189,7 +189,7 @@
     <string name="page_clipboard_empty">Schowek jest pusty – najpierw coś skopiuj</string>
     <string name="page_clipboard_empty_short">Schowek jest pusty</string>
     <string name="page_pick_field">Najpierw wybierz pole tekstowe</string>
-    <string name="page_zoom">Powiększenie %1$s%%</string>
+    <string name="page_zoom">Powiększenie %1$d%%</string>
     <string name="page_no_zoom">Tej strony nie da się powiększyć</string>
 
     <!-- player -->
@@ -302,7 +302,7 @@
     <string name="addons_error_cancelled">instalację anulowano</string>
     <string name="addons_error_incompatible">niezgodny z tą wersją</string>
     <string name="addons_error_blocked">zablokowany przez Mozillę</string>
-    <string name="addons_error_code">kod błędu %1$s</string>
+    <string name="addons_error_code">kod błędu %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Sprawdź aktualizacje</string>

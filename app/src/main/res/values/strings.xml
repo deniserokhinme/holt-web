@@ -194,7 +194,7 @@
     <string name="page_clipboard_empty">Clipboard is empty — copy something</string>
     <string name="page_clipboard_empty_short">Clipboard is empty</string>
     <string name="page_pick_field">Pick a text field first</string>
-    <string name="page_zoom">Zoom %1$s%%</string>
+    <string name="page_zoom">Zoom %1$d%%</string>
     <string name="page_no_zoom">This page can\'t be zoomed</string>
 
     <!-- player -->
@@ -305,7 +305,7 @@
     <string name="addons_error_cancelled">install was cancelled</string>
     <string name="addons_error_incompatible">not compatible with this version</string>
     <string name="addons_error_blocked">blocked by Mozilla</string>
-    <string name="addons_error_code">error code %1$s</string>
+    <string name="addons_error_code">error code %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Check for updates</string>

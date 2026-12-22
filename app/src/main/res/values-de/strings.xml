@@ -187,7 +187,7 @@
     <string name="page_clipboard_empty">Die Zwischenablage ist leer – kopiere erst etwas</string>
     <string name="page_clipboard_empty_short">Zwischenablage ist leer</string>
     <string name="page_pick_field">Wähle zuerst ein Textfeld</string>
-    <string name="page_zoom">Zoom %1$s %%</string>
+    <string name="page_zoom">Zoom %1$d %%</string>
     <string name="page_no_zoom">Diese Seite lässt sich nicht zoomen</string>
 
     <!-- player -->
@@ -298,7 +298,7 @@
     <string name="addons_error_cancelled">Installation abgebrochen</string>
     <string name="addons_error_incompatible">nicht mit dieser Version kompatibel</string>
     <string name="addons_error_blocked">von Mozilla gesperrt</string>
-    <string name="addons_error_code">Fehlercode %1$s</string>
+    <string name="addons_error_code">Fehlercode %1$d</string>
 
     <!-- updates -->
     <string name="updates_check">Nach Updates suchen</string>
