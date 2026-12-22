@@ -9,6 +9,9 @@ import java.io.File
 object GeckoRuntimes {
     private var shared: GeckoRuntime? = null
 
+    /** The page's own long press (ui.click_hold_context_menus.delay; Gecko's default is 500). */
+    const val GECKO_LONG_PRESS_MS = 400
+
     fun obtain(context: Context): GeckoRuntime =
         shared ?: GeckoRuntime.create(
             context.applicationContext,
@@ -27,11 +30,13 @@ object GeckoRuntimes {
     /**
      * Gecko prefs that have no setting of their own, in GeckoView's config file. OK on a page is a
      * tap: two or three quick ones zoomed the page in (double-tap zoom), so that's off; page zoom
-     * is our own (menu, remote buttons).
+     * is our own (menu, remote buttons). The page's long press comes a little before ours
+     * (CursorController.LONG_PRESS_MS, 450 ms), so a press long enough for our menu is never a
+     * click to the page, and its answer (a link, a field) is there by the time we decide.
      */
     private fun writeConfig(context: Context): String {
         val file = File(context.applicationContext.filesDir, "geckoview-config.yaml")
-        val text = "prefs:\n  apz.allow_double_tap_zooming: false\n"
+        val text = "prefs:\n  apz.allow_double_tap_zooming: false\n  ui.click_hold_context_menus.delay: $GECKO_LONG_PRESS_MS\n"
         runCatching { if (!file.exists() || file.readText() != text) file.writeText(text) }
         return file.absolutePath
     }

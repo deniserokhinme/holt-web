@@ -56,8 +56,20 @@ class PageTools(
     /** The open menu is the page's own, opened after the long press (nothing came from the page). */
     private var pageMenu = false
 
-    /** OK went down: an earlier long press is over. */
-    fun onPress() = longPress.press()
+    /** The menu was opened and not closed by [closeMenu] (something else may have replaced it). */
+    private var menuShown = false
+
+    /** A dialog that isn't a panel is up ("What is this device?", a QR code, …): no menu over it. */
+    var busy: () -> Boolean = { false }
+
+    /** OK went down: an earlier long press is over (and the menu isn't open: OK reached the page). */
+    fun onPress() {
+        menuShown = false
+        longPress.press()
+    }
+
+    /** OK went up. */
+    fun onRelease() = longPress.up()
 
     /** OK has been held on the page long enough to count as a long press. */
     fun onLongPress() = longPress.held()
@@ -69,7 +81,7 @@ class PageTools(
      */
     fun afterLongPress() {
         if (!longPress.released()) return
-        if (nav.overlay != Overlay.NONE || nav.barFocus) return
+        if (nav.overlay != Overlay.NONE || nav.barFocus || busy()) return
         contextElement = null
         selectedText = null
         canPaste = false
@@ -78,8 +90,9 @@ class PageTools(
 
     fun onContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
         if (element.linkUri.isNullOrBlank() && element.srcUri.isNullOrBlank()) return
-        // Only for a long press on the page: not a late one after its menu closed.
-        if (!longPress.recent || !canTakeOver()) return
+        // A long press (or a mouse's right click), not a late one after the menu closed.
+        noticeClosed()
+        if (!longPress.contextMenuWelcome || !canTakeOver()) return
         contextElement = element
         selectedText = null
         canPaste = false
@@ -89,7 +102,8 @@ class PageTools(
     fun onSelection(sel: GeckoSession.SelectionActionDelegate.Selection?) {
         // While a menu for something is open keep what we captured; the page's selection goes
         // away on blur. The page's own menu gives way: the field's answer came late.
-        if (sel == null || !longPress.recent || !canTakeOver()) return
+        noticeClosed()
+        if (sel == null || !longPress.forLongPress || !canTakeOver()) return
         val editable = sel.isActionAvailable(GeckoSession.SelectionActionDelegate.ACTION_PASTE) ||
             (sel.flags and GeckoSession.SelectionActionDelegate.FLAG_IS_EDITABLE) != 0
         // Plain text: the menu comes after the long press (afterLongPress); Select text is in it.
@@ -101,8 +115,13 @@ class PageTools(
         }
     }
 
+    /** The menu went away without [closeMenu] (another panel took its place): it's closed all the same. */
+    private fun noticeClosed() {
+        if (menuShown && nav.overlay != Overlay.CONTEXT) closeMenu()
+    }
+
     /** The page's answer may open the menu: nothing is over the page, or just the page's own menu. */
-    private fun canTakeOver(): Boolean = when (nav.overlay) {
+    private fun canTakeOver(): Boolean = !busy() && when (nav.overlay) {
         Overlay.NONE, Overlay.POPUP -> !nav.barFocus
         Overlay.CONTEXT -> pageMenu
         else -> false
@@ -113,6 +132,7 @@ class PageTools(
         selectedText = null
         canPaste = false
         pageMenu = false
+        menuShown = false
         longPress.closed()
         nav.close(Overlay.CONTEXT)
     }
@@ -121,6 +141,7 @@ class PageTools(
         if (!nav.browsing) return
         longPress.answered()
         pageMenu = page
+        menuShown = true
         if (nav.overlay == Overlay.POPUP) closePopup()
         nav.overlay = Overlay.CONTEXT
     }

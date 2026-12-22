@@ -127,6 +127,11 @@ class HoltApp(context: Context) {
         }
         cursor.popupArea = { if (addons.popup != null) addons.popupArea else null }
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
+        // No long-press menu over a dialog that isn't a panel.
+        page.busy = {
+            welcomeShown || controllers.asking != null || engine.stall != null || updates.dialog ||
+                nav.qr != null || nav.openLink != null || nav.showImagePicker
+        }
         cursor.kindOf = controllers::kindOrGuess
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
         controllers.canAsk = {
@@ -240,7 +245,12 @@ class HoltApp(context: Context) {
             RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.SCROLL)
             RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) {
                 // Full screen the button switches between the video and the cursor; on a page it's a mode.
-                if (browser.fullScreen) video.toggle() else modes.toggle(Mode.VIDEO)
+                if (browser.fullScreen) {
+                    modes.leaveAll(except = Mode.VIDEO)
+                    video.toggle()
+                } else {
+                    modes.toggle(Mode.VIDEO)
+                }
             }
             RemoteAction.PAGE_DOWN -> if (browsing) cursor.scrollPage(0.85f)
             RemoteAction.PAGE_UP -> if (browsing) cursor.scrollPage(-0.85f)
@@ -379,6 +389,8 @@ class HoltApp(context: Context) {
         private val pageRect get() = cursor.pageRect
 
         override fun onPress() = page.onPress()
+
+        override fun onRelease() = page.onRelease()
 
         override fun onLongPress() = page.onLongPress()
 

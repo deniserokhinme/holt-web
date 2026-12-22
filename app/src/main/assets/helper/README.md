@@ -18,7 +18,7 @@ open it on a phone.
 ## Copy
 On a page: put the cursor at the start of the text, hold OK → Mode → **Select text** → extend the
 selection with the cursor → OK → “Copy text”.
-With the phone's Google TV app in the swipe mode: a long press → Select text, swipe to extend, tap
+With the phone's Google TV app in the swipe mode: a long press → Mode → Select text, swipe to extend, tap
 to finish → “Copy text”.
 
 ## Paste

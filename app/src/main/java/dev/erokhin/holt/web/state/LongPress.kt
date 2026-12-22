@@ -1,44 +1,67 @@
 package dev.erokhin.holt.web.state
 
 /**
- * One long press on the page, from OK going down to its menu (see [PageTools]). It answers two
- * questions:
+ * One long press on the page, from OK going down to its menu (see [PageTools]). It answers:
  * - Once OK is let go, should the menu open for the page itself? Yes if the page hasn't opened
  *   it for a link, an image or a field, however long OK was held ([released]).
- * - Does a signal from the page (Gecko's context menu, an editable selection) belong to this
- *   long press? Yes until a little after OK is let go ([recent]); a slow TV may send it late.
- *   Not after the next press or once the menu closed: a click into a field then is just a click.
+ * - Does a field's answer (an editable selection) belong to a long press ([forLongPress])? While
+ *   OK is down (the page's own long press comes a little before ours) and until a little after
+ *   it's let go (a slow TV may answer late). Not after a short click: that's just a click.
+ * - Is the page's context menu (a link, an image) welcome ([contextMenuWelcome])? Almost always:
+ *   it also comes from a mouse's right click, which never goes through OK. Not right after our
+ *   menu closed: that's a late one for the menu just dismissed.
  */
 class LongPress(private val now: () -> Long) {
+    /** OK is down. */
+    private var down = false
+
     /** When it was held long enough, later when it was let go (0: no long press going). */
     private var at = 0L
 
     /** Held long enough, not let go yet, and nothing opened the menu. */
     private var waiting = false
 
+    /** The page opened the menu during this press: no menu of our own for it. */
+    private var answered = false
+
+    /** When the menu last closed (0: not lately). */
+    private var closedAt = 0L
+
     /** OK went down (on the page or not): whatever the last long press was, it's over. */
     fun press() {
+        down = true
         at = 0L
         waiting = false
+        answered = false
+        closedAt = 0L
+    }
+
+    /** OK went up (whether or not it was long). */
+    fun up() {
+        down = false
     }
 
     /** OK has been held on the page long enough. */
     fun held() {
         at = now()
-        waiting = true
+        waiting = !answered
     }
 
-    /** A signal from the page still belongs to the long press. */
-    val recent: Boolean get() = at != 0L && now() - at < WINDOW_MS
+    /** A field's answer belongs to the long press (see the class). */
+    val forLongPress: Boolean get() = down || (at != 0L && now() - at < WINDOW_MS)
+
+    /** The page's context menu may open ours (see the class). */
+    val contextMenuWelcome: Boolean get() = closedAt == 0L || now() - closedAt >= CLOSED_MS
 
     /** The page opened the menu for something under the cursor: nothing more to wait for. */
     fun answered() {
+        answered = true
         waiting = false
     }
 
     /**
      * OK was let go (a moment ago): returns true once if the menu for the page itself should
-     * open. The page's late signals still count for a while after this.
+     * open. The page's late answers still count for a while after this.
      */
     fun released(): Boolean {
         if (!waiting) return false
@@ -47,14 +70,18 @@ class LongPress(private val now: () -> Long) {
         return true
     }
 
-    /** The menu closed: later signals from the page aren't for it. */
+    /** The menu closed: the page's answers coming later aren't for it. */
     fun closed() {
         at = 0L
         waiting = false
+        closedAt = now().coerceAtLeast(1L)
     }
 
     companion object {
-        /** How long after a long press (or its release) the page's signals count. */
+        /** How long after a long press (or its release) a field's answer counts. */
         const val WINDOW_MS = 2500L
+
+        /** How long after the menu closed the page's context menu is taken for a late one. */
+        const val CLOSED_MS = 1500L
     }
 }

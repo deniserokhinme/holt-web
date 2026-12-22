@@ -47,6 +47,9 @@ class CursorController(
         /** OK went down (a new press: an earlier long press is over). */
         fun onPress() {}
 
+        /** OK went up (after [onPress]). */
+        fun onRelease() {}
+
         /** OK has been held on the page (not in an add-on's popup) long enough to count as a long press. */
         fun onLongPress() {}
 
@@ -249,6 +252,7 @@ class CursorController(
             return
         }
         pressed = false
+        callbacks.onRelease()
         if (!g.longTap) {
             pointer.up()
             return

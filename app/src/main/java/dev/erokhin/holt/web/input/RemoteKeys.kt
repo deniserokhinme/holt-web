@@ -25,6 +25,15 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             capture(event)
             return true
         }
+        // The rest of a press that was just assigned to holding (its repeats, its key-up) does
+        // nothing: it was the assigning. Cut off by the TV, it was the TV's button after all.
+        if (code == assignedHold) {
+            if (!down) {
+                assignedHold = -1
+                if (event.isCanceled) capture(event)
+            }
+            return true
+        }
 
         // "What is this device?": its buttons answer it. Checked before observing, so the key-up
         // that brings the question up still reaches the cursor (or it would keep moving).
@@ -141,20 +150,27 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return true
         }
         if (down) {
-            if (hold.down(code, event.repeatCount, event.eventTime)) map.actionFor(code, hold = true)?.let(app::perform)
+            if (event.repeatCount == 0) holdDone.remove(code)
+            if (hold.down(code, event.repeatCount, event.eventTime)) {
+                holdDone.add(code)
+                map.actionFor(code, hold = true)?.let(app::perform)
+            }
             return true
         }
         val heldMs = event.eventTime - event.downTime
         if (code != hold.code && hold.code != -1) {
             // Another button went down meanwhile and took the hold over (its press stays): this
-            // one's release is judged by its length alone. Held long, its hold may have happened
-            // already: nothing.
-            if (heldMs < KeyHold.HOLD_MS) when {
+            // one's release is judged by its length alone. Its hold, if it already happened,
+            // isn't repeated.
+            val done = holdDone.remove(code)
+            when {
+                heldMs >= KeyHold.HOLD_MS -> if (!done) map.actionFor(code, hold = true)?.let(app::perform)
                 short != null -> app.perform(short)
                 code == KeyEvent.KEYCODE_BACK -> back()
             }
             return true
         }
+        holdDone.remove(code)
         if (hold.up(code, heldMs)) map.actionFor(code, hold = true)?.let(app::perform)
         val wasHeld = hold.held && hold.code == code
         hold.clear()
@@ -166,9 +182,15 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         return true
     }
 
+    /** Buttons whose hold action already ran during their current press. */
+    private val holdDone = HashSet<Int>()
+
     // --- Settings → Remote buttons: the next press gets the action ---
 
     private val captureHold = KeyHold()
+
+    /** A button just assigned to holding while still down: the rest of its press is swallowed. */
+    private var assignedHold = -1
 
     /** The last button pressed for assigning, and when (see [onWindowFocus]). */
     private var captureCode = -1
@@ -191,7 +213,10 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         captureCode = code
         captureAt = SystemClock.uptimeMillis()
         if (event.action == KeyEvent.ACTION_DOWN) {
-            if (captureHold.down(code, event.repeatCount, event.eventTime)) app.keys.assign(code, hold = true)
+            if (captureHold.down(code, event.repeatCount, event.eventTime)) {
+                assignedHold = code
+                app.keys.assign(code, hold = true)
+            }
             return
         }
         if (code != captureHold.code || captureHold.held) return
