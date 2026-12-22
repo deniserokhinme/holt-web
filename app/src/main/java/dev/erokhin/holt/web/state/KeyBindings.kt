@@ -47,6 +47,11 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
         return map.keysFor(action)
     }
 
+    /** The last assignment, to undo if the TV turns out to use that button too ([takenBySystem]). */
+    private class Undo(val code: Int, val action: RemoteAction, val before: Map<KeyMap.Binding, RemoteAction>)
+
+    private var undo: Undo? = null
+
     fun assign(code: Int, hold: Boolean) {
         val action = capturing ?: return
         capturing = null
@@ -55,9 +60,25 @@ class KeyBindings(private val prefs: Prefs, private val toasts: Toaster) {
             toasts.show { getString(R.string.remote_reserved, binding.label(this)) }
             return
         }
+        undo = Undo(code, action, map.bindings)
         map.assign(binding, action)
         version++
         toasts.show { "${binding.label(this)} → ${getString(action.label)}" }
+    }
+
+    /**
+     * The TV opened something of its own right after [code] was pressed for assigning: it's the
+     * TV's button. A fresh assignment of it is undone, and the next press is awaited again.
+     */
+    fun takenBySystem(code: Int) {
+        val last = undo?.takeIf { it.code == code }
+        undo = null
+        if (last != null) {
+            map.restore(last.before)
+            version++
+            capturing = last.action
+        }
+        toasts.show { getString(R.string.remote_system_key, KeyMap.keyName(code, this)) }
     }
 
     fun clear(action: RemoteAction) {

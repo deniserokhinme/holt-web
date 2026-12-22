@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +35,7 @@ import dev.erokhin.holt.web.i18n.resources
 import dev.erokhin.holt.web.data.RemoteAction
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun RemoteSection(app: HoltApp) {
@@ -102,6 +105,12 @@ private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (Remote
 @Composable
 fun KeyCaptureOverlay(app: HoltApp) {
     val action = app.keys.capturing ?: return
+    // A while without any press: the button may be one the TV keeps for itself.
+    var waited by remember(action) { mutableStateOf(false) }
+    LaunchedEffect(action) {
+        delay(NOTHING_ARRIVED_MS)
+        waited = true
+    }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.75f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier
@@ -119,6 +128,15 @@ fun KeyCaptureOverlay(app: HoltApp) {
                 color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
+            if (waited) {
+                Text(
+                    stringResource(R.string.settings_remote_press_nothing),
+                    color = C.Accent, fontSize = 11.sp, lineHeight = 15.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
         }
     }
 }
+
+private const val NOTHING_ARRIVED_MS = 8_000L

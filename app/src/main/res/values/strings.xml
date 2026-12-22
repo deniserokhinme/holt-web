@@ -389,6 +389,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s is needed by the browser itself — try another button (or hold it)</string>
     <string name="remote_reset_done">Buttons reset to defaults</string>
+    <string name="remote_system_key">%1$s is used by the TV: it opened something of its own. Try another button.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Open the menu</string>
@@ -492,6 +493,7 @@
     <string name="settings_remote_nothing">Nothing</string>
     <string name="settings_remote_press_for">Press a button for</string>
     <string name="settings_remote_press_note">Short press, or hold it for half a second to use the button’s “hold”. A short Back cancels; holding Back can be assigned.</string>
+    <string name="settings_remote_press_nothing">Nothing arrived? Some buttons (Home, Input, the assistant, app buttons) are kept by the TV and never reach the browser. Try another one.</string>
 
     <string name="settings_addons_title">Add-ons</string>
     <string name="settings_addons_subtitle">Firefox add-ons from addons.mozilla.org. Open the store, pick an add-on and click “Add to Firefox”. Pinned add-ons appear in the top bar; click one to open its panel.</string>

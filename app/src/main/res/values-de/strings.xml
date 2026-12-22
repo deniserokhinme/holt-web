@@ -380,6 +380,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s braucht der Browser selbst – nimm eine andere Taste (oder halte sie)</string>
     <string name="remote_reset_done">Tasten auf Standard zurückgesetzt</string>
+    <string name="remote_system_key">%1$s nutzt der Fernseher selbst: Er hat etwas Eigenes geöffnet. Nimm eine andere Taste.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Menü öffnen</string>
@@ -482,6 +483,7 @@
     <string name="settings_remote_nothing">Nichts</string>
     <string name="settings_remote_press_for">Drück eine Taste für</string>
     <string name="settings_remote_press_note">Kurz drücken oder eine halbe Sekunde halten, um das „Halten“ der Taste zu belegen. Ein kurzes Zurück bricht ab; Zurück halten lässt sich belegen.</string>
+    <string name="settings_remote_press_nothing">Nichts angekommen? Manche Tasten (Home, Eingang, der Assistent, App-Tasten) behält der Fernseher und sie erreichen den Browser nie. Nimm eine andere.</string>
 
     <string name="settings_addons_title">Add-ons</string>
     <string name="settings_addons_subtitle">Firefox-Add-ons von addons.mozilla.org. Öffne den Store, wähle ein Add-on und klicke „Zu Firefox hinzufügen“. Angeheftete Add-ons erscheinen in der oberen Leiste; ein Klick öffnet ihr Panel.</string>

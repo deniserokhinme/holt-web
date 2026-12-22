@@ -60,6 +60,11 @@ Settings → Remote buttons: any button can be given an action, for a short pres
 Choose the action, then press the button. In the address bar, letters and digits stay letters and
 digits.
 
+Some buttons are the TV's. If the TV opens something of its own right after the press (Input, the
+assistant), the button isn't assigned (or the assignment is undone) and the next press is awaited.
+Buttons the TV keeps entirely never reach the browser: after a few seconds without a press, a hint
+says so.
+
 **Zoom**: Zoom in / Zoom out step the page by 10 % (hold to keep going).
 **Zoom mode** shows “− 90 % +” at the top: ◀ ▶ zoom, ▼ goes back to the default zoom, OK, Back or
 the same button leave. None of them has a button until you give it one.

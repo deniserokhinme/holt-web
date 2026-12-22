@@ -37,6 +37,11 @@ class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
         keys.dispatch(event) || super.dispatchKeyEvent(event)
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        keys.onWindowFocus(hasFocus)
+    }
+
     override fun onResume() {
         super.onResume()
         app.engine.onHostResume()

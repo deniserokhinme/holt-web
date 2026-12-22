@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.input
 
+import android.os.SystemClock
 import android.view.KeyEvent
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.state.Overlay
@@ -112,8 +113,21 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
 
     private val captureHold = KeyHold()
 
+    /** The last button pressed for assigning, and when (see [onWindowFocus]). */
+    private var captureCode = -1
+    private var captureAt = 0L
+
     private fun capture(event: KeyEvent) {
         val code = event.keyCode
+        captureCode = code
+        captureAt = SystemClock.uptimeMillis()
+        // The press was cut off: the TV took the focus away while it was held.
+        if (event.action == KeyEvent.ACTION_UP && event.isCanceled) {
+            captureHold.clear()
+            captureCode = -1
+            app.keys.takenBySystem(code)
+            return
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             if (captureHold.down(code, event.repeatCount, event.eventTime)) app.keys.assign(code, hold = true)
             return
@@ -125,6 +139,29 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return
         }
         captureHold.clear()
-        if (code == KeyEvent.KEYCODE_BACK) app.keys.capturing = null else app.keys.assign(code, hold = false)
+        if (code == KeyEvent.KEYCODE_BACK) {
+            captureCode = -1
+            app.keys.capturing = null
+        } else {
+            app.keys.assign(code, hold = false)
+        }
+    }
+
+    /**
+     * The window got or lost the focus. Lost right after a button was pressed for assigning: the
+     * TV opened something of its own for it (Input, the assistant, …), so it's no button for us.
+     */
+    fun onWindowFocus(hasFocus: Boolean) {
+        if (hasFocus || captureCode == -1) return
+        val code = captureCode
+        captureCode = -1
+        if (SystemClock.uptimeMillis() - captureAt > SYSTEM_WINDOW_MS) return
+        captureHold.clear()
+        app.keys.takenBySystem(code)
+    }
+
+    private companion object {
+        /** The TV's own window comes up within this long after its button. */
+        const val SYSTEM_WINDOW_MS = 800L
     }
 }

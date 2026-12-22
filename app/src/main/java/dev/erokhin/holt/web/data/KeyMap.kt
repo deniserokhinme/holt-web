@@ -70,6 +70,12 @@ class KeyMap(private val prefs: Prefs) {
         save()
     }
 
+    /** Puts back [saved] (an earlier [bindings]): undoes an assignment. */
+    fun restore(saved: Map<Binding, RemoteAction>) {
+        bindings = saved
+        save()
+    }
+
     private fun load(): Map<Binding, RemoteAction> {
         val raw = prefs.keyBindings ?: return DEFAULTS
         return raw.split(';').mapNotNull { part ->

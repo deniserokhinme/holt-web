@@ -384,6 +384,7 @@
     <!-- remote -->
     <string name="remote_reserved">%1$s jest potrzebny samej przeglądarce – wybierz inny przycisk (albo go przytrzymaj)</string>
     <string name="remote_reset_done">Przywrócono domyślne przyciski</string>
+    <string name="remote_system_key">%1$s używa telewizor: otworzył coś własnego. Wybierz inny przycisk.</string>
 
     <!-- remote actions -->
     <string name="remote_actions_menu_label">Otwórz menu</string>
@@ -486,6 +487,7 @@
     <string name="settings_remote_nothing">Nic</string>
     <string name="settings_remote_press_for">Naciśnij przycisk dla</string>
     <string name="settings_remote_press_note">Krótko naciśnij albo przytrzymaj pół sekundy, by użyć „przytrzymania” przycisku. Krótkie Wstecz anuluje; przytrzymanie Wstecz można przypisać.</string>
+    <string name="settings_remote_press_nothing">Nic nie dotarło? Niektóre przyciski (Home, Źródło, asystent, przyciski aplikacji) telewizor zatrzymuje dla siebie i nigdy nie trafiają do przeglądarki. Wybierz inny.</string>
 
     <string name="settings_addons_title">Dodatki</string>
     <string name="settings_addons_subtitle">Dodatki Firefoksa z addons.mozilla.org. Otwórz sklep, wybierz dodatek i kliknij „Dodaj do Firefoksa”. Przypięte dodatki są na górnym pasku; kliknięcie otwiera ich panel.</string>
