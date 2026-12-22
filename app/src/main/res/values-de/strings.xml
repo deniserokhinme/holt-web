@@ -89,7 +89,6 @@
     <string name="context_menu_image">Bild</string>
     <string name="context_menu_video">Video</string>
     <string name="context_menu_text_field">Textfeld</string>
-    <string name="context_menu_video_controls">Videosteuerung</string>
     <string name="context_menu_play_elsewhere">In einer anderen App abspielen</string>
     <string name="context_menu_paste">Einfügen</string>
     <string name="context_menu_copy_text">Text kopieren</string>
@@ -111,6 +110,12 @@
     <string name="context_menu_address_copied">Adresse kopiert</string>
     <string name="context_menu_download_link">Link herunterladen</string>
     <string name="context_menu_save_image">Bild speichern</string>
+    <string name="context_menu_page">Diese Seite</string>
+    <string name="context_menu_modes">Modus</string>
+    <string name="context_menu_mode_scroll">Scrollen</string>
+    <string name="context_menu_mode_select">Text markieren</string>
+    <string name="context_menu_mode_zoom">Zoom</string>
+    <string name="context_menu_mode_video">Videosteuerung</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Downloads</string>
@@ -461,21 +466,9 @@
     <string name="settings_cursor_small">Klein</string>
     <string name="settings_cursor_large">Groß</string>
     <string name="settings_cursor_keys_title">Fernbedienung auf einer Website</string>
-    <string name="settings_cursor_keys1">OK – klicken · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
+    <string name="settings_cursor_keys1">OK – klicken, halten – Menü · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
     <string name="settings_cursor_keys2">CH + / CH − – eine Seite hoch / runter · Menü – Browsermenü</string>
     <string name="settings_cursor_keys3">Cursor am unteren Rand scrollt die Seite · ▲ oben führt zur oberen Leiste</string>
-    <string name="settings_wheel_title">OK auf einer Seite halten</string>
-    <string name="settings_wheel_half">Modi nach 0,5 s</string>
-    <string name="settings_wheel_one">Modi nach 1 s</string>
-    <string name="settings_wheel_off">Rechtsklick</string>
-    <string name="settings_wheel_note">Ein Ring um den Cursor: ▲ scrollen, ▼ Text markieren, ◀ zoomen, ▶ Video. OK loslassen, dann schaltet ein Pfeil einen Modus ein. OK auf dem Ring ist ein Rechtsklick, Zurück schließt ihn.</string>
-    <string name="settings_wheel_off_note">OK halten ist sofort ein Rechtsklick, ohne Ring.</string>
-    <string name="wheel_scroll">Scrollen</string>
-    <string name="wheel_select">Text markieren</string>
-    <string name="wheel_zoom">Zoom</string>
-    <string name="wheel_video">Video</string>
-    <string name="wheel_release">Loslassen, dann mit einem Pfeil wählen</string>
-    <string name="wheel_right_click">OK: Rechtsklick · Zurück: schließen</string>
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 
@@ -599,7 +592,7 @@
     <string name="intro_controls_arrows">Pfeile</string>
     <string name="intro_controls_arrows_note">Cursor bewegen; halten für mehr Tempo</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">klicken · halten für Linkmenü, Text markieren, Einfügen</string>
+    <string name="intro_controls_ok_note">klicken · halten für ein Menü: Links, Kopieren, Einfügen, Modi</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">die Seite scrollen</string>
     <string name="intro_controls_top">▲ ganz oben</string>

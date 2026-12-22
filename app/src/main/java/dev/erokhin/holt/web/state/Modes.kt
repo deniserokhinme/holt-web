@@ -13,7 +13,7 @@ class Modes(private val parts: Map<Mode, Part>) {
     interface Part {
         val on: Boolean
 
-        /** Turns it on (it's off). Some can't be turned on from here (a selection starts with a long press). */
+        /** Turns it on (it's off). */
         fun start()
 
         /** Turns it off (it's on). */

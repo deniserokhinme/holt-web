@@ -261,23 +261,6 @@ private fun CursorSection(app: HoltApp) {
         stringResource(R.string.settings_cursor_small), stringResource(R.string.settings_cursor_large),
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
-    Label(stringResource(R.string.settings_wheel_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (ms in dev.erokhin.holt.web.input.ModeWheel.CHOICES) {
-            val title = when (ms) {
-                0L -> R.string.settings_wheel_off
-                500L -> R.string.settings_wheel_half
-                else -> R.string.settings_wheel_one
-            }
-            OptionRow(stringResource(title), null, app.settings.modeWheelMs == ms, Modifier.weight(1f)) {
-                app.settings.changeModeWheel(ms)
-            }
-        }
-    }
-    Text(
-        stringResource(if (app.settings.modeWheelMs > 0L) R.string.settings_wheel_note else R.string.settings_wheel_off_note),
-        color = C.Muted, fontSize = 10.sp,
-    )
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),

@@ -16,7 +16,7 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 |---|---|
 | Arrows | move the cursor: a short press moves a little, holding accelerates |
 | OK | click |
-| Hold OK | a ring of modes around the cursor (see below); let go without an arrow: link menu / text selection / paste into a field |
+| Hold OK | the menu (see below): link / image / page actions, paste into a field, modes |
 | Channel + / − | scroll the page |
 | ▲ at the top edge | top bar (◀ ▶ between buttons, ▼ back to the page) |
 | ◀ / ▶ at the side edges | nothing until chosen (see Screen edges) |
@@ -26,19 +26,17 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 At the top and bottom edges the cursor scrolls the page. After a few seconds without moving, the
 cursor hides; any arrow brings it back.
 
-**The ring of modes**: hold OK for a second and a ring comes up around the cursor. It
-stays up once OK is let go: most TV remotes send nothing for an arrow while OK is held. An
-arrow then turns a mode on: ▲ scroll, ▼ select text from the cursor, ◀ zoom, ▶ video controls
-(on a page with a video). OK on the ring is a right click (as holding OK always was), Back closes
-the ring and later leaves the mode. The chosen section grows and takes the accent colour for a
-moment before its mode goes on. Settings → Cursor: the ring after 0.5 s, after 1 s, or never
-(then holding OK is the right click straight away). (Code: [`ModeWheel`](ModeWheel.kt) is the
-state, [`RingKeys`](RingKeys.kt) turns the buttons into it, `ui/browser/ModeRing.kt` draws it,
-[`state/Modes`](../state/Modes.kt) turns the modes on.)
+**The long-press menu** (a right click): holding OK is a long press on the page, and once OK is
+let go a menu always opens. On top is what is under the cursor — a link, an image, a video, a
+field (paste) — or, on plain text and empty space, the page itself (copy its address). At the
+bottom is a Mode row: Scroll, Select text (from the cursor), Zoom, and Video controls on a page
+with a video. A long press on plain text no longer selects it; Mode → Select text does.
+(Code: [`state/PageTools`](../state/PageTools.kt) opens the menu, `ui/browser/ContextMenu.kt`
+draws it, [`state/Modes`](../state/Modes.kt) turns the modes on.)
 
 **A remote's echo**: a TCL remote sends a short OK of its own ~200 ms after a long one ends.
-[`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the ring or a
-link's menu.
+[`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the menu the
+long press just opened.
 
 ## Screen edges
 Out of the box the side edges do nothing. Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the

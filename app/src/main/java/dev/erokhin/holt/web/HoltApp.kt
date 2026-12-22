@@ -269,8 +269,6 @@ class HoltApp(context: Context) {
             nav.openLink != null -> nav.openLink = null
             // "Continue from …?" — no: the video goes on from where it is.
             nav.overlay == Overlay.NONE && watching.dismiss() -> Unit
-            // The ring of modes: closed, nothing chosen.
-            cursor.closeWheel() -> Unit
             cursor.selecting -> cursor.cancelSelection()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()
@@ -292,22 +290,19 @@ class HoltApp(context: Context) {
         return true
     }
 
-    /**
-     * A long press on the page just ended. If it selected plain text, the cursor starts selecting
-     * from there: moving extends the selection, OK finishes it. Returns true if it started.
-     */
-    /** Starts selecting text right where the cursor is (from the ring of modes, see ModeWheel). */
+    /** Starts selecting text right where the cursor is (the menu's Mode → Select text). */
     private fun selectAtCursor() {
         val rect = cursor.pageRect
         if (nav.overlay == Overlay.NONE && page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) cursor.beginSelection()
     }
 
-    fun startPendingSelection(): Boolean {
-        if (!page.takePendingSelection()) return false
-        val rect = cursor.pageRect
-        if (nav.overlay != Overlay.NONE || !page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) return false
-        cursor.beginSelection()
-        return true
+    /**
+     * A long press on the page just ended: the menu opens, for the page itself if the page
+     * didn't open it for a link, an image or a field. A moment later, as the page's own menu may
+     * come a little after on a slow TV.
+     */
+    fun afterLongPress() {
+        engine.view.postDelayed({ page.afterLongPress() }, 300L)
     }
 
     private inner class EngineEvents : BrowserEngine.Events {
@@ -382,13 +377,7 @@ class HoltApp(context: Context) {
 
         override fun onLongPress() = page.onLongPress()
 
-        override fun onLongPressReleased() = startPendingSelection()
-
-        override fun onWheelPick(mode: Mode) {
-            if (!onPage()) return
-            if (mode == Mode.VIDEO && !engine.current.hasVideo) return
-            modes.enter(mode)
-        }
+        override fun onLongPressReleased() = afterLongPress()
 
         override fun onRightEdgePush() = edge(keys.rightEdge)
 

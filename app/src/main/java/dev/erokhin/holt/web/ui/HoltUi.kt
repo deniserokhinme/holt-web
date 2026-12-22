@@ -120,9 +120,6 @@ private fun Panels(app: HoltApp) {
         LaunchedEffect(app.settings.cursorSpeed) {
             cursor.speedFactor = app.settings.cursorSpeed
         }
-        LaunchedEffect(app.settings.modeWheelMs) {
-            cursor.wheel.delayMs = app.settings.modeWheelMs
-        }
 
         if (nav.showImagePicker) ImagePicker(app)
         if (nav.qr != null) LinkQrPanel(app)

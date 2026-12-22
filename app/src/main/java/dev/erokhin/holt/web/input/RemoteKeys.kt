@@ -42,7 +42,7 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
         if (!down && cursor.pressing && isOkKey(code)) {
             cursor.onKey(event)
             // A phone's long press is still held for a moment: the cursor reports its end itself.
-            if (!cursor.pressing) app.startPendingSelection()
+            if (!cursor.pressing) app.afterLongPress()
             return true
         }
 

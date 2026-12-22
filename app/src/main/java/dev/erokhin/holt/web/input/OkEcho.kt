@@ -2,7 +2,7 @@ package dev.erokhin.holt.web.input
 
 /**
  * Some remotes (TCL's) send a short OK of their own 190–250 ms after OK was held and let go.
- * It would click on whatever the long press just brought up (the ring of modes, a link's menu),
+ * It would click on whatever the long press just brought up (the long-press menu),
  * so it's dropped, down and up, before anything sees it. A person hardly presses OK again that soon.
  *
  * Times are the key events' own (uptime, ms).

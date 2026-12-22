@@ -91,7 +91,6 @@
     <string name="context_menu_image">Obraz</string>
     <string name="context_menu_video">Wideo</string>
     <string name="context_menu_text_field">Pole tekstowe</string>
-    <string name="context_menu_video_controls">Sterowanie wideo</string>
     <string name="context_menu_play_elsewhere">Odtwórz w innej aplikacji</string>
     <string name="context_menu_paste">Wklej</string>
     <string name="context_menu_copy_text">Kopiuj tekst</string>
@@ -113,6 +112,12 @@
     <string name="context_menu_address_copied">Adres skopiowany</string>
     <string name="context_menu_download_link">Pobierz link</string>
     <string name="context_menu_save_image">Zapisz obraz</string>
+    <string name="context_menu_page">Ta strona</string>
+    <string name="context_menu_modes">Tryb</string>
+    <string name="context_menu_mode_scroll">Przewijanie</string>
+    <string name="context_menu_mode_select">Zaznacz tekst</string>
+    <string name="context_menu_mode_zoom">Powiększenie</string>
+    <string name="context_menu_mode_video">Sterowanie wideo</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Pobrane</string>
@@ -465,21 +470,9 @@
     <string name="settings_cursor_small">Mały</string>
     <string name="settings_cursor_large">Duży</string>
     <string name="settings_cursor_keys_title">Przyciski pilota na stronie</string>
-    <string name="settings_cursor_keys1">OK – klik · ▶❚❚ – kursor / tryb przewijania · Wstecz – poprzednia strona</string>
+    <string name="settings_cursor_keys1">OK – klik, przytrzymaj – menu · ▶❚❚ – kursor / tryb przewijania · Wstecz – poprzednia strona</string>
     <string name="settings_cursor_keys2">CH + / CH − – przewiń stronę w górę / w dół · Menu – menu przeglądarki</string>
     <string name="settings_cursor_keys3">Kursor przy dolnej krawędzi przewija stronę · ▲ na górze przechodzi do górnego paska</string>
-    <string name="settings_wheel_title">Przytrzymanie OK na stronie</string>
-    <string name="settings_wheel_half">Tryby po 0,5 s</string>
-    <string name="settings_wheel_one">Tryby po 1 s</string>
-    <string name="settings_wheel_off">Prawy klik</string>
-    <string name="settings_wheel_note">Koło wokół kursora: ▲ przewijanie, ▼ zaznaczanie tekstu, ◀ powiększenie, ▶ wideo. Puść OK, potem strzałka włącza tryb. OK na kole to prawy klik, Wstecz je zamyka.</string>
-    <string name="settings_wheel_off_note">Przytrzymanie OK od razu działa jak prawy klik, bez koła.</string>
-    <string name="wheel_scroll">Przewijanie</string>
-    <string name="wheel_select">Zaznacz tekst</string>
-    <string name="wheel_zoom">Powiększenie</string>
-    <string name="wheel_video">Wideo</string>
-    <string name="wheel_release">Puść, potem wybierz strzałką</string>
-    <string name="wheel_right_click">OK: prawy klik · Wstecz: zamknij</string>
     <string name="settings_cursor_nothing">nic</string>
     <string name="settings_cursor_edges">◀ przy lewej krawędzi – %1$s · ▶ przy prawej krawędzi – %2$s</string>
 
@@ -605,7 +598,7 @@
     <string name="intro_controls_arrows">Strzałki</string>
     <string name="intro_controls_arrows_note">ruszaj kursorem; przytrzymaj, by przyspieszyć</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">klik · przytrzymaj: menu linku, zaznaczanie, wklejanie</string>
+    <string name="intro_controls_ok_note">klik · przytrzymaj: menu – linki, kopiowanie, wklejanie, tryby</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">przewijanie strony</string>
     <string name="intro_controls_top">▲ na samej górze</string>

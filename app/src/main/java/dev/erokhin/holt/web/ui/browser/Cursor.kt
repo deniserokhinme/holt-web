@@ -68,17 +68,8 @@ fun CursorLayer(app: HoltApp) {
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val scale = app.settings.cursorSize
-        // The ring draws the cursor itself: in its middle, or not at all if it had to move.
-        if (cursor.wheel.shown) {
-            ModeRing(
-                cursor.x, cursor.y, cursor.pageRect.top, cursor.wheel.chosen, cursor.wheel.open,
-                video = app.engine.current.hasVideo,
-                cursorScale = scale, pressed = cursor.pressed,
-            )
-        } else {
-            Canvas(Modifier.fillMaxSize().alpha(alpha)) {
-                drawCursor(Offset(cursor.x, cursor.y), scale, cursor.pressed)
-            }
+        Canvas(Modifier.fillMaxSize().alpha(alpha)) {
+            drawCursor(Offset(cursor.x, cursor.y), scale, cursor.pressed)
         }
 
         // Settings → Remote buttons → Screen edges: near an edge that does something, a handle
@@ -150,7 +141,7 @@ fun CursorLayer(app: HoltApp) {
 }
 
 /** The cursor at [c], [scale] times its normal size (Settings → Cursor → Size). */
-internal fun DrawScope.drawCursor(c: Offset, scale: Float, pressed: Boolean) {
+private fun DrawScope.drawCursor(c: Offset, scale: Float, pressed: Boolean) {
     val radius = (if (pressed) 13.dp else 10.dp).toPx() * scale
     val ringColor = if (pressed) C.Accent else Color.White
     drawCircle(Color.Black.copy(alpha = 0.55f), radius + 2.5f * scale, c, style = Stroke(width = 3f * scale))

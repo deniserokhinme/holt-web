@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Rect
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.state.Controllers
-import dev.erokhin.holt.web.state.Mode
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -28,9 +27,8 @@ import kotlin.math.sign
  *   a hold) take bigger and bigger steps, and the cursor glides between them. A real remote's
  *   quick presses stay small steps: that's aiming, holding is for speed.
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
- * - OK is a finger tap. Holding OK brings up a ring of modes around the cursor ([RingKeys]);
- *   OK on it is a long press (Gecko's context menu, text selection). With the ring off,
- *   holding OK is that long press right away.
+ * - OK is a finger tap; holding OK is a long press, after which the app's menu opens (links,
+ *   copy, paste, modes; see state/PageTools).
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
  *
  * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
@@ -49,11 +47,8 @@ class CursorController(
         /** OK has been held on the page long enough to count as a long press. */
         fun onLongPress() {}
 
-        /**
-         * A phone's long press (see [onKey]) was let go a moment after its key-up. Returns true if
-         * that started selecting text.
-         */
-        fun onLongPressReleased(): Boolean = false
+        /** A phone's long press (see [onKey]) was let go a moment after its key-up. */
+        fun onLongPressReleased() {}
 
         /** The cursor is at the right edge and ▶ was pressed again. Returns true if that did something. */
         fun onRightEdgePush(): Boolean = false
@@ -72,36 +67,7 @@ class CursorController(
 
         /** Text selection cancelled (Back). */
         fun onSelectionCancel() {}
-
-        /** A mode was picked on the ring that holding OK brings up. */
-        fun onWheelPick(mode: Mode) {}
     }
-
-    /** The ring of modes that holding OK brings up (its delay: Settings → Cursor). */
-    val wheel = ModeWheel()
-
-    private val ring = RingKeys(engine.view, wheel, object : RingKeys.Host {
-        override fun canStart() = !scrollMode && !selecting
-
-        override fun press(down: Boolean) {
-            pressed = down
-            if (down) pointer.up() // a phone long press still being held
-        }
-
-        override fun click() {
-            pointer.down(LONG_PRESS_MS) {}
-            pointer.up()
-        }
-
-        override fun rightClick() {
-            pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
-            holdFinger()
-        }
-
-        override fun pick(mode: Mode) = callbacks.onWheelPick(mode)
-
-        override fun touch() = this@CursorController.touch()
-    })
 
     var x by mutableFloatStateOf(0f)
         private set
@@ -175,7 +141,6 @@ class CursorController(
             }
             barHold = false
         }
-        if (ring.onGesture(g)) return
         when (g) {
             is Gesture.Arrow -> onArrow(g)
             is Gesture.Ok -> onOk(g)
@@ -268,7 +233,7 @@ class CursorController(
             return
         }
         // OK goes down → finger down on the page; up → finger up. Holding OK is a
-        // long press, which Gecko turns into a context menu (like a right click).
+        // long press; once it's let go, the menu opens (like a right click, see state/PageTools).
         if (g.down) {
             if (g.repeat == 0) {
                 pressed = true
@@ -285,23 +250,17 @@ class CursorController(
         holdFinger()
     }
 
-    /** Closes the ring of modes if it's up (Back). Returns false if it wasn't. */
-    fun closeWheel(): Boolean = ring.close()
-
     /**
      * OK was let go, but it's a long press (a phone app's two taps a second apart, see
-     * PhoneGestures, or OK let go with the ring up): the finger on the page stays down long
-     * enough to be a long press, then lets go.
+     * PhoneGestures): the finger on the page stays down long enough to be a long press, then
+     * lets go.
      */
     private fun holdFinger() {
         val press = pointer.currentPress
         engine.view.postDelayed({
             if (pointer.currentPress !== press) return@postDelayed
             pointer.up()
-            // The page's selection may come a little later on a slow TV.
-            if (!callbacks.onLongPressReleased()) {
-                engine.view.postDelayed({ if (!pointer.pressing) callbacks.onLongPressReleased() }, 400)
-            }
+            callbacks.onLongPressReleased()
         }, LONG_PRESS_MS + 250)
     }
 
@@ -327,7 +286,6 @@ class CursorController(
     /** Down from the top bar: the cursor appears just under the button that had the focus. */
     fun placeBelowBar(barX: Float) {
         barHold = false
-        closeWheel()
         axisX.stop()
         axisY.stop()
         stopSticks()
@@ -480,7 +438,6 @@ class CursorController(
         dirY = 0
         // A stick pushed up goes on in the top bar as an arrow (Android makes it one there).
         stopSticks()
-        closeWheel()
         axisX.stop()
         axisY.stop()
         topTap = 0L
@@ -527,7 +484,7 @@ class CursorController(
         }
 
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
-    val pressing: Boolean get() = pointer.pressing || wheel.holding
+    val pressing: Boolean get() = pointer.pressing
 
     private fun wheel(dx: Float, dy: Float) = pointer.wheel(dx, dy)
 
@@ -540,7 +497,7 @@ class CursorController(
         wheel(0f, pageRect.height * fraction)
     }
 
-    /** Starts selecting text from the word that the long press selected: move to extend, OK to finish. */
+    /** Starts selecting text at the cursor (Mode → Select text): move to extend, OK to finish. */
     fun beginSelection() {
         if (selecting) return
         selecting = true
@@ -560,7 +517,7 @@ class CursorController(
     }
 
     /** No arrow or OK for a while: the cursor hides (and a full-screen video gets the buttons back). */
-    fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = !wheel.shown && now - lastActivity > IDLE_MS
+    fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = now - lastActivity > IDLE_MS
 
     private companion object {
         const val LONG_PRESS_MS = 450L

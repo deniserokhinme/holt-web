@@ -3,7 +3,6 @@ package dev.erokhin.holt.web.state
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -128,15 +127,6 @@ class SettingsController(
         val v = (Math.round(size * 10f) / 10f).coerceIn(CURSOR_SIZE_MIN, CURSOR_SIZE_MAX)
         prefs.cursorSize = v
         cursorSize = v
-    }
-
-    /** Holding OK on a site: the ring of modes comes up after this long; 0: never. */
-    var modeWheelMs by mutableLongStateOf(prefs.modeWheelMs)
-        private set
-
-    fun changeModeWheel(ms: Long) {
-        prefs.modeWheelMs = ms
-        modeWheelMs = ms
     }
 
     // --- Appearance ---

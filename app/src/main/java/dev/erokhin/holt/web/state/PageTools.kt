@@ -51,25 +51,29 @@ class PageTools(
     var canPaste by mutableStateOf(false)
         private set
 
-    /** A long press landed on plain text: once OK is released, the cursor starts selecting. */
-    private var pendingTextSelection = false
-
     private var longPressAt = 0L
+
+    /** A long press on the page that hasn't opened the menu yet. */
+    private var longPressWaiting = false
 
     /** OK has been held on the page long enough to count as a long press. */
     fun onLongPress() {
         longPressAt = SystemClock.uptimeMillis()
-        pendingTextSelection = false
+        longPressWaiting = true
     }
 
     /**
-     * The long press that just ended selected plain text: true once, then it's used up (a later
-     * tap mustn't start selecting from an old long press).
+     * The long press ended. If the page didn't open the menu for a link, an image or a field,
+     * it opens anyway: for the page itself, with its modes.
      */
-    fun takePendingSelection(): Boolean {
-        val pending = pendingTextSelection && recentLongPress()
-        pendingTextSelection = false
-        return pending
+    fun afterLongPress() {
+        if (!longPressWaiting || !recentLongPress()) return
+        longPressWaiting = false
+        if (nav.overlay == Overlay.CONTEXT) return
+        contextElement = null
+        selectedText = null
+        canPaste = false
+        openMenu()
     }
 
     private fun recentLongPress() = SystemClock.uptimeMillis() - longPressAt < 2500
@@ -85,12 +89,11 @@ class PageTools(
         if (sel == null || nav.overlay == Overlay.CONTEXT || !recentLongPress()) return
         val editable = sel.isActionAvailable(GeckoSession.SelectionActionDelegate.ACTION_PASTE) ||
             (sel.flags and GeckoSession.SelectionActionDelegate.FLAG_IS_EDITABLE) != 0
+        // Plain text: the menu comes after the long press (afterLongPress); Select text is in it.
         if (editable) {
             selectedText = sel.text.takeIf { it.isNotBlank() }
             canPaste = true
             openMenu()
-        } else {
-            pendingTextSelection = true
         }
     }
 
@@ -103,6 +106,7 @@ class PageTools(
 
     private fun openMenu() {
         if (!nav.browsing) return
+        longPressWaiting = false
         if (nav.overlay == Overlay.POPUP) closePopup()
         nav.overlay = Overlay.CONTEXT
     }

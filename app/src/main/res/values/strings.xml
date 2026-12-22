@@ -96,7 +96,6 @@
     <string name="context_menu_image">Image</string>
     <string name="context_menu_video">Video</string>
     <string name="context_menu_text_field">Text field</string>
-    <string name="context_menu_video_controls">Video controls</string>
     <string name="context_menu_play_elsewhere">Play in another app</string>
     <string name="context_menu_paste">Paste</string>
     <string name="context_menu_copy_text">Copy text</string>
@@ -118,6 +117,12 @@
     <string name="context_menu_address_copied">Address copied</string>
     <string name="context_menu_download_link">Download link</string>
     <string name="context_menu_save_image">Save image</string>
+    <string name="context_menu_page">This page</string>
+    <string name="context_menu_modes">Mode</string>
+    <string name="context_menu_mode_scroll">Scroll</string>
+    <string name="context_menu_mode_select">Select text</string>
+    <string name="context_menu_mode_zoom">Zoom</string>
+    <string name="context_menu_mode_video">Video controls</string>
 
     <!-- downloads -->
     <string name="menu_downloads">Downloads</string>
@@ -471,21 +476,9 @@
     <string name="settings_cursor_small">Small</string>
     <string name="settings_cursor_large">Large</string>
     <string name="settings_cursor_keys_title">Remote buttons on a website</string>
-    <string name="settings_cursor_keys1">OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
+    <string name="settings_cursor_keys1">OK — click, hold — menu · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
     <string name="settings_cursor_keys2">CH + / CH − — scroll a page up / down · Menu — browser menu</string>
     <string name="settings_cursor_keys3">Cursor at the bottom edge scrolls the page · ▲ at the top goes to the top bar</string>
-    <string name="settings_wheel_title">Holding OK on a site</string>
-    <string name="settings_wheel_half">Modes after 0.5 s</string>
-    <string name="settings_wheel_one">Modes after 1 s</string>
-    <string name="settings_wheel_off">Right click</string>
-    <string name="settings_wheel_note">A ring around the cursor: ▲ scroll, ▼ select text, ◀ zoom, ▶ video. Let go of OK, then an arrow turns one on. OK on the ring is a right click, Back closes it.</string>
-    <string name="settings_wheel_off_note">Holding OK is a right click right away, with no ring.</string>
-    <string name="wheel_scroll">Scroll</string>
-    <string name="wheel_select">Select text</string>
-    <string name="wheel_zoom">Zoom</string>
-    <string name="wheel_video">Video</string>
-    <string name="wheel_release">Let go, then pick with an arrow</string>
-    <string name="wheel_right_click">OK: right click · Back: close</string>
     <string name="settings_cursor_nothing">nothing</string>
     <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
 
@@ -609,7 +602,7 @@
     <string name="intro_controls_arrows">Arrows</string>
     <string name="intro_controls_arrows_note">move the cursor; hold to go faster</string>
     <string name="intro_controls_ok">OK</string>
-    <string name="intro_controls_ok_note">click · hold for the link menu, text selection, paste</string>
+    <string name="intro_controls_ok_note">click · hold for a menu: links, copy, paste, modes</string>
     <string name="intro_controls_channel">CH + / CH −</string>
     <string name="intro_controls_channel_note">scroll the page</string>
     <string name="intro_controls_top">▲ at the top</string>
