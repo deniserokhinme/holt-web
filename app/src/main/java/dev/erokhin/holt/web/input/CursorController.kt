@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.engine.BrowserEngine
+import dev.erokhin.holt.web.engine.GeckoRuntimes
 import dev.erokhin.holt.web.state.Controllers
 import kotlin.math.abs
 import kotlin.math.max
@@ -229,6 +230,12 @@ class CursorController(
 
     private fun onOk(g: Gesture.Ok) {
         touch()
+        // The finger on the page is let go first, whatever came up meanwhile (scroll mode
+        // turned on by another button while OK was held): it mustn't stay down.
+        if (!g.down && pressed) {
+            release(g)
+            return
+        }
         if (scrollMode) {
             // In scroll mode OK brings the cursor back.
             if (!g.down) scrollMode = false
@@ -249,12 +256,15 @@ class CursorController(
                 val onPage = !inPopup
                 pointer.down(LONG_PRESS_MS) { if (onPage) callbacks.onLongPress() }
             }
-            return
         }
+    }
+
+    /** OK went up after going down on the page: the finger lets go (a phone's long press later). */
+    private fun release(g: Gesture.Ok) {
         pressed = false
-        callbacks.onRelease()
         if (!g.longTap) {
             pointer.up()
+            callbacks.onRelease()
             return
         }
         holdFinger()
@@ -270,6 +280,8 @@ class CursorController(
         engine.view.postDelayed({
             if (pointer.currentPress !== press) return@postDelayed
             pointer.up()
+            // Only now is it let go: the page's answer meanwhile belongs to the long press.
+            callbacks.onRelease()
             callbacks.onLongPressReleased()
         }, LONG_PRESS_MS + 250)
     }
@@ -529,8 +541,13 @@ class CursorController(
     /** No arrow or OK for a while: the cursor hides (and a full-screen video gets the buttons back). */
     fun idle(now: Long = SystemClock.uptimeMillis()): Boolean = now - lastActivity > IDLE_MS
 
-    private companion object {
-        const val LONG_PRESS_MS = 450L
+    companion object {
+        /**
+         * OK held this long is a long press: the same as the page's own (Gecko's), so a press is
+         * a long one for both or for neither (no click on a link that also opens a menu, no long
+         * press of the page's without ours).
+         */
+        const val LONG_PRESS_MS = GeckoRuntimes.LONG_PRESS_MS
 
         const val IDLE_MS = 4000L
 

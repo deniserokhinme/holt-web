@@ -26,15 +26,18 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 At the top and bottom edges the cursor scrolls the page. After a few seconds without moving, the
 cursor hides; any arrow brings it back.
 
-**The long-press menu** (a right click): holding OK is a long press on the page, and once OK is
-let go a menu always opens. On top is what is under the cursor — a link, an image, a video, a
+**The long-press menu** (a right click): OK held for 0.4 s on the page is a long press, and once
+OK is let go a menu opens. On top is what is under the cursor — a link, an image, a video, a
 field (paste) — or, on plain text and empty space, the page itself (copy its address). At the
 bottom is a Mode row: Scroll, Select text (from the cursor), Zoom, and Video controls on a page
-with a video. A long press on plain text no longer selects it; Mode → Select text does. A mouse's
-right click on a link or an image opens the same menu. The page's own long press is set a little
-shorter (400 ms) than ours (450 ms), so a press long enough for the menu never clicks the link too.
-(Code: [`state/LongPress`](../state/LongPress.kt) decides what belongs to a long press, [`state/PageTools`](../state/PageTools.kt) opens the menu, `ui/browser/ContextMenu.kt`
-draws it, [`state/Modes`](../state/Modes.kt) turns the modes on.)
+with a video. Not over the top bar, another panel or a dialog, and not in an add-on's popup (a
+long press there is the popup's own). On plain text the page may still mark the word under the
+cursor, but nothing more: Mode → Select text starts selecting, from that word. A mouse's right
+click on a link or an image opens the same menu. The page's own long press is set to the same
+0.4 s, so a press is long for both or for neither: never a click on a link plus a menu.
+(Code: [`state/LongPress`](../state/LongPress.kt) decides what belongs to a long press,
+[`state/PageTools`](../state/PageTools.kt) opens the menu, `ui/browser/ContextMenu.kt` draws it,
+[`state/Modes`](../state/Modes.kt) turns the modes on.)
 
 **A remote's echo**: a TCL remote sends a short OK of its own ~200 ms after a long one ends.
 [`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the menu the

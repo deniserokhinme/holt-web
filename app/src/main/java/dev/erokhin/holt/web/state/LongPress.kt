@@ -70,6 +70,15 @@ class LongPress(private val now: () -> Long) {
         return true
     }
 
+    /**
+     * The menu went away some time ago without being closed (another panel took its place):
+     * the long press is over, but that's no news to a mouse's right click now.
+     */
+    fun forget() {
+        at = 0L
+        waiting = false
+    }
+
     /** The menu closed: the page's answers coming later aren't for it. */
     fun closed() {
         at = 0L

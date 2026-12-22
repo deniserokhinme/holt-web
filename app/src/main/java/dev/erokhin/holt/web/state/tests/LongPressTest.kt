@@ -9,10 +9,10 @@ class LongPressTest {
     private var now = 10_000L
     private val press = LongPress { now }
 
-    /** OK down at [now], held long enough 450 ms later (still down). */
+    /** OK down at [now], held long enough 400 ms later (still down). */
     private fun hold() {
         press.press()
-        now += 450
+        now += 400
         press.held()
     }
 
@@ -127,6 +127,34 @@ class LongPressTest {
         assertFalse(press.contextMenuWelcome)
         now += 1
         assertTrue(press.contextMenuWelcome)
+    }
+
+    @Test
+    fun aMenuReplacedByAnotherPanelDoesntDropARightClick() {
+        hold()
+        letGo()
+        press.released()
+        // Another panel took the menu's place; a minute later its absence is noticed.
+        now += 60_000
+        press.forget()
+        assertTrue(press.contextMenuWelcome)
+        assertFalse(press.forLongPress)
+        assertFalse(press.released())
+    }
+
+    @Test
+    fun aPhonesLongPressTakesTheFieldsAnswerWhileTheFingerStaysDown() {
+        // A phone's second tap: its key-up is instant, but the finger stays on the page and is
+        // let go (up) only after the long press.
+        press.press()
+        now += 380
+        assertTrue(press.forLongPress)
+        press.answered()
+        now += 20
+        press.held()
+        now += 250
+        press.up()
+        assertFalse(press.released())
     }
 
     @Test

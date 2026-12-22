@@ -31,8 +31,8 @@ class OkEcho {
     }
 
     companion object {
-        /** An OK held this long is a long one. */
-        const val LONG_MS = 450L
+        /** An OK held this long is a long one (a long press, see CursorController). */
+        const val LONG_MS = CursorController.LONG_PRESS_MS
 
         /** An OK this soon after a long one ends is its echo. */
         const val ECHO_MS = 320L

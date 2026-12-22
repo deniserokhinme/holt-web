@@ -115,9 +115,18 @@ class PageTools(
         }
     }
 
-    /** The menu went away without [closeMenu] (another panel took its place): it's closed all the same. */
+    /**
+     * The menu went away without [closeMenu] (another panel took its place, maybe long ago): its
+     * long press is over. Not "just closed": a mouse's right click now is welcome.
+     */
     private fun noticeClosed() {
-        if (menuShown && nav.overlay != Overlay.CONTEXT) closeMenu()
+        if (!menuShown || nav.overlay == Overlay.CONTEXT) return
+        menuShown = false
+        pageMenu = false
+        contextElement = null
+        selectedText = null
+        canPaste = false
+        longPress.forget()
     }
 
     /** The page's answer may open the menu: nothing is over the page, or just the page's own menu. */
