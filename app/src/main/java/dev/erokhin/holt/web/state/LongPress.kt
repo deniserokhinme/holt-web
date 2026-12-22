@@ -2,7 +2,7 @@ package dev.erokhin.holt.web.state
 
 /**
  * One long press on the page, from OK going down to its menu (see [PageTools]). It answers:
- * - A moment after the long press (OK still held, or let go), should the menu open for the page
+ * - A moment after the long press (OK usually still held), should the menu open for the page
  *   itself? Yes if the page hasn't opened it for a link, an image or a field ([released]).
  * - Does a field's answer (an editable selection) belong to a long press ([forLongPress])? While
  *   OK is down (the page's own long press is as long as ours and may come first) and until after
@@ -15,10 +15,13 @@ class LongPress(private val now: () -> Long) {
     /** OK is down. */
     private var down = false
 
-    /** When it was held long enough, later when it was let go (0: no long press going). */
+    /**
+     * When it was held long enough, later when the menu for the page opened and when OK was let go:
+     * the last of these (0: no long press going).
+     */
     private var at = 0L
 
-    /** Held long enough, not let go yet, and nothing opened the menu. */
+    /** Held long enough, and no menu opened for it yet (neither the page's answer nor [released]). */
     private var waiting = false
 
     /** The page opened the menu during this press: no menu of our own for it. */
@@ -36,9 +39,10 @@ class LongPress(private val now: () -> Long) {
         closedAt = 0L
     }
 
-    /** OK went up (whether or not it was long). */
+    /** OK went up (whether or not it was long). After a long press, late answers count from now. */
     fun up() {
         down = false
+        if (at != 0L) at = now()
     }
 
     /** OK has been held on the page long enough. */
@@ -60,7 +64,7 @@ class LongPress(private val now: () -> Long) {
     }
 
     /**
-     * The long press went on a moment (OK still held) or ended: returns true once if the menu for
+     * The long press went on a moment (OK usually still held): returns true once if the menu for
      * the page itself should open. The page's late answers still count for a while after this.
      */
     fun released(): Boolean {
@@ -87,7 +91,7 @@ class LongPress(private val now: () -> Long) {
     }
 
     companion object {
-        /** How long after a long press (or its release) a field's answer counts. */
+        /** How long after a long press, its menu or its release (the last of them) a field's answer counts. */
         const val WINDOW_MS = 2500L
 
         /** How long after the menu closed the page's context menu is taken for a late one. */

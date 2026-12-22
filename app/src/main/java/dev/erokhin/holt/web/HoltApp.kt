@@ -309,15 +309,6 @@ class HoltApp(context: Context) {
         if (nav.overlay == Overlay.NONE && page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) cursor.beginSelection()
     }
 
-    /**
-     * A long press on the page just ended: the menu opens, for the page itself if the page
-     * didn't open it for a link, an image or a field. A moment later, as the page's own menu may
-     * come a little after on a slow TV.
-     */
-    fun afterLongPress() {
-        engine.view.postDelayed({ page.afterLongPress() }, 300L)
-    }
-
     private inner class EngineEvents : BrowserEngine.Events {
         override fun onVisit(tab: Tab, url: String) {
             if (tab === engine.current) {
@@ -393,8 +384,6 @@ class HoltApp(context: Context) {
         override fun onRelease() = page.onRelease()
 
         override fun onLongPress() = page.onLongPress()
-
-        override fun onLongPressReleased() = afterLongPress()
 
         override fun onRightEdgePush() = edge(keys.rightEdge)
 

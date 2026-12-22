@@ -28,8 +28,8 @@ import kotlin.math.sign
  *   a hold) take bigger and bigger steps, and the cursor glides between them. A real remote's
  *   quick presses stay small steps: that's aiming, holding is for speed.
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
- * - OK is a finger tap; holding OK is a long press, after which the app's menu opens (links,
- *   copy, paste, modes; see state/PageTools).
+ * - OK is a finger tap; holding OK is a long press, and a moment later, OK still held, the app's
+ *   menu opens (links, copy, paste, modes; see state/PageTools).
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
  *
  * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
@@ -53,9 +53,6 @@ class CursorController(
 
         /** OK has been held on the page (not in an add-on's popup) long enough to count as a long press. */
         fun onLongPress() {}
-
-        /** A phone's long press (see [onKey]) was let go a moment after its key-up. */
-        fun onLongPressReleased() {}
 
         /** The cursor is at the right edge and ▶ was pressed again. Returns true if that did something. */
         fun onRightEdgePush(): Boolean = false
@@ -246,7 +243,7 @@ class CursorController(
             return
         }
         // OK goes down → finger down on the page; up → finger up. Holding OK is a
-        // long press; once it's let go, the menu opens (like a right click, see state/PageTools).
+        // long press; the menu opens while it's held (like a right click, see state/PageTools).
         if (g.down) {
             if (g.repeat == 0) {
                 pressed = true
@@ -282,7 +279,6 @@ class CursorController(
             pointer.up()
             // Only now is it let go: the page's answer meanwhile belongs to the long press.
             callbacks.onRelease()
-            callbacks.onLongPressReleased()
         }, LONG_PRESS_MS + 250)
     }
 

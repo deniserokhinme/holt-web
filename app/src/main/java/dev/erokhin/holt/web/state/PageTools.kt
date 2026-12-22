@@ -65,6 +65,7 @@ class PageTools(
     /** OK went down: an earlier long press is over (and the menu isn't open: OK reached the page). */
     fun onPress() {
         menuShown = false
+        handler.removeCallbacks(menuSoon)
         longPress.press()
     }
 
@@ -78,15 +79,18 @@ class PageTools(
      */
     fun onLongPress() {
         longPress.held()
-        handler.postDelayed(::afterLongPress, MENU_AFTER_MS)
+        handler.removeCallbacks(menuSoon)
+        handler.postDelayed(menuSoon, MENU_AFTER_MS)
     }
 
+    private val menuSoon = Runnable { afterLongPress() }
+
     /**
-     * The long press went on a moment (or ended). If the page didn't open the menu for a link, an
-     * image or a field, it opens anyway: for the page itself, with its modes. Not over something
-     * else that came up meanwhile (the top bar, a panel). Once only per long press.
+     * The long press went on a moment. If the page didn't open the menu for a link, an image or a
+     * field, it opens anyway: for the page itself, with its modes. Not over something else that
+     * came up meanwhile (the top bar, a panel). Once only per long press.
      */
-    fun afterLongPress() {
+    private fun afterLongPress() {
         if (!longPress.released()) return
         if (nav.overlay != Overlay.NONE || nav.barFocus || busy()) return
         contextElement = null
@@ -273,6 +277,11 @@ class PageTools(
 
     /** Another tab or site is on screen. */
     fun onPageChanged(url: String) {
+        // A long press whose menu hasn't opened yet was for the old page (Back while OK held).
+        if (!menuShown) {
+            handler.removeCallbacks(menuSoon)
+            longPress.forget()
+        }
         pageZoom = zoomOf(hostOf(url), engine.current.incognito)
         stopZoomMode()
     }

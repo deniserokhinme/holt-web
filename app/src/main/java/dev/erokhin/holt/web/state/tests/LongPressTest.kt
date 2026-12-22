@@ -40,6 +40,38 @@ class LongPressTest {
     }
 
     @Test
+    fun theMenuOpensWhileOkIsHeldAndLettingGoDoesNothingMore() {
+        hold()
+        now += 200
+        assertTrue(press.released())
+        assertTrue(press.forLongPress)
+        letGo()
+        assertFalse(press.released())
+    }
+
+    @Test
+    fun aFieldsAnswerCountsDuringALongHoldAndForAWhileAfterLettingGo() {
+        hold()
+        now += 200
+        press.released()
+        now += 4_000
+        assertTrue(press.forLongPress)
+        letGo(LongPress.WINDOW_MS - 1)
+        assertTrue(press.forLongPress)
+        now += 1
+        assertFalse(press.forLongPress)
+    }
+
+    @Test
+    fun forgottenBeforeTheMenuOpenedNothingOpens() {
+        // Back while OK is held: another page, the long press was for the old one.
+        hold()
+        press.forget()
+        now += 200
+        assertFalse(press.released())
+    }
+
+    @Test
     fun heldForLongTheMenuStillOpens() {
         hold()
         now += 5_000
