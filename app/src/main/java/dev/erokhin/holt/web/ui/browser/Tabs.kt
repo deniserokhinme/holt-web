@@ -97,22 +97,21 @@ fun TabsOverlay(app: HoltApp) {
 
 @Composable
 private fun NewTabCard(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aspect: Float, onClick: () -> Unit) {
-    FocusBox(
+    AccentBox(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().aspectRatio(aspect),
         shape = RoundedCornerShape(12.dp),
         color = C.Card.copy(alpha = 0.5f),
-        focusedColor = C.Card,
         focusScale = 1.08f,
-    ) {
+    ) { lit ->
         Column(
             Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = C.Text, modifier = Modifier.size(26.dp))
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text, modifier = Modifier.size(26.dp))
             Spacer(Modifier.height(6.dp))
-            Text(label, color = C.Text, fontSize = 16.sp)
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 16.sp)
         }
     }
 }
@@ -166,7 +165,7 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
                 Text(
                     hostOf(tab.url).removePrefix("www."),
                     color = Color(0xFFEFF1F6).copy(alpha = 0.6f),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -184,7 +183,7 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
                 ) {
                     Icon(HoltIcons.Incognito, null, tint = Color.White, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.tabs_incognito), color = Color.White, fontSize = 10.sp)
+                    Text(stringResource(R.string.tabs_incognito), color = Color.White, fontSize = 12.sp)
                 }
             }
         }
@@ -192,7 +191,7 @@ private fun TabCard(tab: Tab, current: Boolean, aspect: Float, modifier: Modifie
             Text(
                 stringResource(R.string.tabs_current),
                 color = C.OnAccent,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 modifier = Modifier
                     .padding(8.dp)
                     .clip(RoundedCornerShape(50))

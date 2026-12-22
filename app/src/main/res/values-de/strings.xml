@@ -83,6 +83,7 @@
     <string name="menu_addons">Add-ons</string>
     <string name="menu_get_addons">Add-ons holen (addons.mozilla.org)</string>
     <string name="menu_settings">Einstellungen</string>
+    <string name="menu_exit">Holt Web beenden</string>
     <string name="menu_closes">Zurück oder ▶ schließt das Menü</string>
 
     <!-- context menu -->
@@ -418,7 +419,7 @@
     <string name="settings_sections_appearance">Aussehen</string>
     <string name="settings_sections_language">Sprache</string>
     <string name="settings_sections_cursor">Cursor</string>
-    <string name="settings_sections_remote">Fernbedienungstasten</string>
+    <string name="settings_sections_remote">Fernbedienung</string>
     <string name="settings_sections_addons">Add-ons</string>
     <string name="settings_sections_sites">Websites &amp; Daten</string>
     <string name="settings_sections_about">Über</string>
@@ -435,11 +436,10 @@
     <string name="settings_search_use">Verwenden</string>
 
     <string name="settings_appearance_title">Aussehen</string>
-    <string name="settings_appearance_subtitle">Das Holt-Design oder eine der Catppuccin-Varianten, Akzentfarbe und Schrift der Oberfläche.</string>
-    <string name="settings_appearance_theme">Design</string>
+    <string name="settings_appearance_theme">Designs</string>
     <string name="settings_appearance_light">hell</string>
     <string name="settings_appearance_dark">dunkel</string>
-    <string name="settings_appearance_font">Schrift</string>
+    <string name="settings_appearance_font">Schriften</string>
     <string name="settings_appearance_font_system">System</string>
     <string name="settings_appearance_background">Starthintergrund</string>
     <string name="settings_appearance_wallpaper_none">Keiner</string>
@@ -447,10 +447,9 @@
     <string name="settings_appearance_wallpaper_sunset">Sonnenuntergang</string>
     <string name="settings_appearance_wallpaper_ocean">Ozean</string>
     <string name="settings_appearance_wallpaper_bing">Bing-Foto des Tages</string>
-    <string name="settings_appearance_wallpaper_url">Bild von einem Link</string>
+    <string name="settings_appearance_wallpaper_url">Bild von einer Website</string>
     <string name="settings_appearance_wallpaper_gallery">Von diesem Fernseher</string>
     <string name="settings_appearance_christmas">Weihnachtsstimmung</string>
-    <string name="settings_appearance_christmas_note">Schnee auf dem Startbildschirm, der sich auf die Karten legt (sie schütteln ihn ab, wenn du sie auswählst), und eine Mütze auf dem Logo.</string>
     <string name="settings_appearance_accent">Akzentfarbe</string>
     <string name="settings_appearance_background_set">Starthintergrund gesetzt</string>
     <string name="settings_appearance_background_updated">Starthintergrund aktualisiert</string>
@@ -472,8 +471,6 @@
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 
-    <string name="settings_slider_focused">◀ ▶ zum Einstellen · ▲ ▼ zum Verlassen</string>
-    <string name="settings_slider_idle">Auswählen zum Einstellen</string>
 
     <string name="settings_remote_title">Fernbedienungstasten</string>
     <string name="settings_remote_subtitle">Lege fest, welche Taste was macht. „Halten“ heißt: eine halbe Sekunde gedrückt halten.</string>
@@ -549,6 +546,14 @@
     <string name="settings_about_local">Verlauf und Favoriten werden nur auf diesem Fernseher gespeichert.</string>
     <string name="settings_about_licenses">Open-Source-Lizenzen</string>
     <string name="settings_about_licenses_note">Holt Web selbst und woraus es gebaut ist. Öffne eine Karte, um die Lizenz zu lesen.</string>
+    <string name="license_what_holt">Dieser Browser</string>
+    <string name="license_what_geckoview">Die Browser-Engine, aus Firefox</string>
+    <string name="license_what_androidx">Die Oberfläche: Compose, Material 3, Material Icons</string>
+    <string name="license_what_kotlin">Standardbibliothek und Coroutinen der Sprache</string>
+    <string name="license_what_zxing">QR-Codes, um eine Seite am Handy zu öffnen</string>
+    <string name="license_what_catppuccin">Farbdesigns</string>
+    <string name="license_what_geist">Schriften, von Vercel</string>
+    <string name="license_what_instrument">Schrift, von Instrument</string>
     <string name="settings_about_source_code">Quellcode: %1$s</string>
     <string name="settings_about_engine_components">Engine-Komponenten (about:license)</string>
     <string name="settings_about_license_hint">▲ ▼ scrollen · Zurück schließt</string>
@@ -612,9 +617,10 @@
     <string name="remote_actions_zoom_in_label">Vergrößern</string>
     <string name="remote_actions_zoom_out_label">Verkleinern</string>
     <string name="zoom_mode_hint">▲ ▶ größer  ·  ▼ ◀ kleiner  ·  OK oder Zurück: fertig</string>
-    <string name="settings_appearance_text_size">Textgröße auf Websites</string>
-    <string name="settings_appearance_page_zoom">Seitenzoom</string>
-    <string name="settings_appearance_page_zoom_note">Für alle Websites, die du nicht selbst gezoomt hast. Gezoomte Websites behalten ihren eigenen.</string>
+    <string name="settings_appearance_text_size">Standard-Textgröße</string>
+    <string name="settings_appearance_page_zoom">Standard-Seitenzoom</string>
+    <string name="settings_appearance_page_zoom_note">Websites, die du selbst gezoomt hast, behalten ihren Zoom.</string>
+    <string name="settings_slider_ok">%1$s  ·  OK zum Ändern</string>
     <string name="settings_appearance_smaller">Kleiner</string>
     <string name="settings_appearance_bigger">Größer</string>
 </resources>

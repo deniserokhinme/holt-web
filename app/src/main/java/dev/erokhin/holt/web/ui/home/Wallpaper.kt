@@ -30,14 +30,16 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 object Wallpapers {
-    /** Each id with its name (a string resource). */
+    /**
+     * Each id with its name (a string resource). Not "url": an image from a site is set from the
+     * page's own menu (right click → use as home background), not by typing its address.
+     */
     fun options(): List<Pair<String, Int>> = listOf(
         "none" to R.string.settings_appearance_wallpaper_none,
         "aurora" to R.string.settings_appearance_wallpaper_aurora,
         "sunset" to R.string.settings_appearance_wallpaper_sunset,
         "ocean" to R.string.settings_appearance_wallpaper_ocean,
         "bing" to R.string.settings_appearance_wallpaper_bing,
-        "url" to R.string.settings_appearance_wallpaper_url,
         "gallery" to R.string.settings_appearance_wallpaper_gallery,
     )
 

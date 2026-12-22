@@ -85,6 +85,7 @@
     <string name="menu_addons">Dodatki</string>
     <string name="menu_get_addons">Pobierz dodatki (addons.mozilla.org)</string>
     <string name="menu_settings">Ustawienia</string>
+    <string name="menu_exit">Zamknij Holt Web</string>
     <string name="menu_closes">Wstecz lub ▶ zamyka menu</string>
 
     <!-- context menu -->
@@ -244,7 +245,7 @@
     <string name="history_nothing_found">Nic nie znaleziono</string>
     <string name="history_nothing_yet">Na razie nic tu nie ma</string>
     <string name="history_clear_cookies">Wyczyść ciasteczka…</string>
-    <string name="history_confirm_cookies">Naciśnij ponownie: wyloguj ze wszystkich stron</string>
+    <string name="history_confirm_cookies">Jeszcze raz: wyloguj wszędzie</string>
     <string name="history_clear_site_cookies">Wyczyść ciasteczka tej strony</string>
     <string name="history_remove_visit">Usuń z historii</string>
     <string name="history_cookies_cleared">Wyczyszczono ciasteczka %1$s</string>
@@ -439,11 +440,10 @@
     <string name="settings_search_use">Użyj</string>
 
     <string name="settings_appearance_title">Wygląd</string>
-    <string name="settings_appearance_subtitle">Motyw Holt lub jeden z wariantów Catppuccin, kolor akcentu i czcionka interfejsu.</string>
-    <string name="settings_appearance_theme">Motyw</string>
+    <string name="settings_appearance_theme">Motywy</string>
     <string name="settings_appearance_light">jasny</string>
     <string name="settings_appearance_dark">ciemny</string>
-    <string name="settings_appearance_font">Czcionka</string>
+    <string name="settings_appearance_font">Czcionki</string>
     <string name="settings_appearance_font_system">Systemowa</string>
     <string name="settings_appearance_background">Tło startowe</string>
     <string name="settings_appearance_wallpaper_none">Brak</string>
@@ -451,10 +451,9 @@
     <string name="settings_appearance_wallpaper_sunset">Zachód słońca</string>
     <string name="settings_appearance_wallpaper_ocean">Ocean</string>
     <string name="settings_appearance_wallpaper_bing">Zdjęcie dnia Bing</string>
-    <string name="settings_appearance_wallpaper_url">Obraz z linku</string>
+    <string name="settings_appearance_wallpaper_url">Obraz ze strony</string>
     <string name="settings_appearance_wallpaper_gallery">Z tego telewizora</string>
     <string name="settings_appearance_christmas">Świąteczny klimat</string>
-    <string name="settings_appearance_christmas_note">Śnieg na ekranie startowym, który osiada na kartach (strząsają go, gdy je wybierasz), i czapka na logo.</string>
     <string name="settings_appearance_accent">Kolor akcentu</string>
     <string name="settings_appearance_background_set">Ustawiono tło startowe</string>
     <string name="settings_appearance_background_updated">Zaktualizowano tło startowe</string>
@@ -476,8 +475,6 @@
     <string name="settings_cursor_nothing">nic</string>
     <string name="settings_cursor_edges">◀ przy lewej krawędzi – %1$s · ▶ przy prawej krawędzi – %2$s</string>
 
-    <string name="settings_slider_focused">◀ ▶ by zmienić · ▲ ▼ by wyjść</string>
-    <string name="settings_slider_idle">Wybierz, by zmienić</string>
 
     <string name="settings_remote_title">Przyciski pilota</string>
     <string name="settings_remote_subtitle">Wybierz, który przycisk co robi. „Przytrzymaj” to naciśnięcie na pół sekundy.</string>
@@ -555,6 +552,14 @@
     <string name="settings_about_local">Historia i polubione są przechowywane tylko na tym telewizorze.</string>
     <string name="settings_about_licenses">Licencje open source</string>
     <string name="settings_about_licenses_note">Sam Holt Web i to, z czego jest zbudowany. Otwórz kartę, by przeczytać licencję.</string>
+    <string name="license_what_holt">Ta przeglądarka</string>
+    <string name="license_what_geckoview">Silnik przeglądarki, z Firefoksa</string>
+    <string name="license_what_androidx">Interfejs: Compose, Material 3, ikony Material</string>
+    <string name="license_what_kotlin">Biblioteka standardowa języka i korutyny</string>
+    <string name="license_what_zxing">Kody QR do otwierania strony na telefonie</string>
+    <string name="license_what_catppuccin">Motywy kolorów</string>
+    <string name="license_what_geist">Czcionki od Vercel</string>
+    <string name="license_what_instrument">Czcionka od Instrument</string>
     <string name="settings_about_source_code">Kod źródłowy: %1$s</string>
     <string name="settings_about_engine_components">Komponenty silnika (about:license)</string>
     <string name="settings_about_license_hint">▲ ▼ przewijanie · Wstecz zamyka</string>
@@ -618,9 +623,10 @@
     <string name="remote_actions_zoom_in_label">Powiększ</string>
     <string name="remote_actions_zoom_out_label">Pomniejsz</string>
     <string name="zoom_mode_hint">▲ ▶ więcej  ·  ▼ ◀ mniej  ·  OK lub Wstecz: gotowe</string>
-    <string name="settings_appearance_text_size">Rozmiar tekstu na stronach</string>
-    <string name="settings_appearance_page_zoom">Powiększenie stron</string>
-    <string name="settings_appearance_page_zoom_note">Dla każdej strony, której nie powiększyłeś sam. Powiększone strony zachowują własne.</string>
+    <string name="settings_appearance_text_size">Domyślny rozmiar tekstu</string>
+    <string name="settings_appearance_page_zoom">Domyślne powiększenie stron</string>
+    <string name="settings_appearance_page_zoom_note">Strony powiększone przez ciebie zachowują własne powiększenie.</string>
+    <string name="settings_slider_ok">%1$s  ·  OK, aby zmienić</string>
     <string name="settings_appearance_smaller">Mniejszy</string>
     <string name="settings_appearance_bigger">Większy</string>
 </resources>

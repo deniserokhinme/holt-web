@@ -46,8 +46,9 @@ internal fun CheckForUpdatesButton(app: HoltApp) {
     val state = app.updates.state
     PillButton(
         stringResource(if (state is State.Checking) R.string.updates_checking else R.string.updates_check),
-        onClick = { app.updates.check(manual = true) },
-        enabled = state !is State.Checking,
+        // Stays focusable while checking (OK does nothing then), so the focus isn't lost.
+        onClick = { if (state !is State.Checking) app.updates.check(manual = true) },
+        large = true,
     )
 }
 
@@ -58,7 +59,7 @@ internal fun UpdateStatus(app: HoltApp) {
     val state = updates.state
     val release = updates.release
     if (release != null && state !is State.Failed) {
-        PillButton(stringResource(R.string.updates_is_out, release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
+        PillButton(stringResource(R.string.updates_is_out, release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
     } else {
         Text(
             when (state) {
@@ -67,7 +68,7 @@ internal fun UpdateStatus(app: HoltApp) {
                 else -> ""
             },
             color = C.Text2,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             maxLines = 2,
         )
     }
@@ -112,7 +113,7 @@ fun UpdateDialog(app: HoltApp) {
         ) {
             Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
-            Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Text2, fontSize = 13.sp)
             if (release.notes.isNotBlank()) {
                 Text(
                     release.notes,
@@ -123,12 +124,12 @@ fun UpdateDialog(app: HoltApp) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(stringResource(R.string.updates_data_stays), color = C.Muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.updates_data_stays), color = C.Text2, fontSize = 12.sp)
 
             when (state) {
                 is State.Downloading -> Progress(stringResource(R.string.updates_downloading, (state.progress * 100).toInt()), state.progress)
                 is State.Installing -> Progress(stringResource(R.string.updates_installing), null)
-                is State.Failed -> Text(state.message, color = C.Text, fontSize = 11.sp)
+                is State.Failed -> Text(state.message, color = C.Text, fontSize = 13.sp)
                 else -> Unit
             }
 
@@ -160,7 +161,7 @@ fun UpdateDialog(app: HoltApp) {
 @Composable
 private fun Progress(label: String, fraction: Float?) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = C.Text, fontSize = 11.sp)
+        Text(label, color = C.Text, fontSize = 13.sp)
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
             Box(
                 Modifier

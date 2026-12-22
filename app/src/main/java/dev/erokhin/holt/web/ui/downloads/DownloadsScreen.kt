@@ -72,13 +72,14 @@ fun DownloadsScreen(app: HoltApp) {
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.downloads_title), color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Text(stringResource(R.string.downloads_note), color = C.Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.downloads_note), color = C.Muted, fontSize = 13.sp)
 
         if (empty) {
             Text(stringResource(R.string.downloads_empty), color = C.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 20.dp))
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+        // Room around the rows for a focused (grown) one.
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 6.dp)) {
             items(active, key = { "a:" + it.id }) { item ->
                 ActiveRow(app, item, if (item === active.first()) Modifier.focusRequester(first) else Modifier)
             }
@@ -104,20 +105,21 @@ private fun ActiveRow(app: HoltApp, item: Downloads.Item, modifier: Modifier) {
         Downloads.Status.FAILED -> stringResource(R.string.downloads_status_failed)
         Downloads.Status.CANCELLED -> stringResource(R.string.downloads_status_cancelled)
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // Nothing to open yet: OK does nothing while it runs (cancelling is the ✕ next to it);
         // a failed or cancelled one OK takes off the list.
-        FocusBox(
+        AccentBox(
             onClick = { if (item.status != Downloads.Status.RUNNING) app.downloads.cancel(item) },
-            modifier = modifier.weight(1f).height(46.dp),
-            shape = RoundedCornerShape(9.dp),
-            grow = false,
-        ) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
-                RowText(item.name, status, item.status == Downloads.Status.FAILED)
+            modifier = modifier.weight(1f).height(56.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = C.Surface,
+            focusScale = 1.02f,
+        ) { lit ->
+            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalArrangement = Arrangement.Center) {
+                RowText(item.name, status, item.status == Downloads.Status.FAILED, lit)
                 if (item.status == Downloads.Status.RUNNING) {
                     Spacer(Modifier.height(4.dp))
-                    ProgressLine(item.progress)
+                    ProgressLine(item.progress, lit = lit)
                 }
             }
         }
@@ -125,7 +127,7 @@ private fun ActiveRow(app: HoltApp, item: Downloads.Item, modifier: Modifier) {
             Icons.Filled.Close,
             stringResource(if (item.status == Downloads.Status.RUNNING) R.string.common_cancel else R.string.downloads_remove),
             onClick = { app.downloads.cancel(item) },
-            size = 32.dp,
+            size = 38.dp,
         )
     }
 }
@@ -136,37 +138,41 @@ private fun FileRow(app: HoltApp, file: SavedFile, modifier: Modifier) {
     val context = LocalContext.current
     val res = resources()
     val meta = Formatter.formatShortFileSize(context, file.size) + " · " + timeLabel(file.time, res)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        FocusBox(
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AccentBox(
             onClick = { app.downloads.open(file) },
-            modifier = modifier.weight(1f).height(46.dp),
-            shape = RoundedCornerShape(9.dp),
-            grow = false,
-        ) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            modifier = modifier.weight(1f).height(56.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = C.Surface,
+            focusScale = 1.02f,
+        ) { lit ->
+            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     if (DownloadNames.isApk(file.name, file.mime)) HoltIcons.Download else HoltIcons.Lines,
-                    null, tint = C.Text2, modifier = Modifier.size(14.dp),
+                    null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) { RowText(file.name, meta, false) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) { RowText(file.name, meta, false, lit) }
             }
         }
-        IconCircle(Icons.Filled.Delete, stringResource(R.string.downloads_delete), onClick = { app.downloads.delete(file) }, size = 32.dp)
+        IconCircle(Icons.Filled.Delete, stringResource(R.string.downloads_delete), onClick = { app.downloads.delete(file) }, size = 38.dp)
     }
 }
 
 @Composable
-private fun RowText(name: String, sub: String, warn: Boolean) {
-    Text(name, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Text(sub, color = if (warn) C.Accent else C.Muted, fontSize = 10.sp, maxLines = 1)
+private fun RowText(name: String, sub: String, warn: Boolean, lit: Boolean) {
+    Text(name, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(sub, color = if (lit) C.OnAccent else if (warn) C.Accent else C.Muted, fontSize = 12.sp, maxLines = 1)
 }
 
-/** A thin bar; with no size known, a short piece (it still says something is coming). */
+/**
+ * A thin bar; with no size known, a short piece (it still says something is coming). [lit]: on
+ * the accent (a focused row), so in its dark ink.
+ */
 @Composable
-fun ProgressLine(progress: Float?, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
-        Box(Modifier.fillMaxWidth(progress ?: 0.15f).height(3.dp).clip(RoundedCornerShape(50)).background(C.Accent))
+fun ProgressLine(progress: Float?, modifier: Modifier = Modifier, lit: Boolean = false) {
+    Box(modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(if (lit) C.OnAccent.copy(alpha = 0.25f) else C.Surface3)) {
+        Box(Modifier.fillMaxWidth(progress ?: 0.15f).height(3.dp).clip(RoundedCornerShape(50)).background(if (lit) C.OnAccent else C.Accent))
     }
 }
 
@@ -185,14 +191,14 @@ fun DownloadPill(app: HoltApp) {
                 .padding(horizontal = 12.dp, vertical = 9.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(HoltIcons.Download, null, tint = C.Text2, modifier = Modifier.size(12.dp))
+                Icon(HoltIcons.Download, null, tint = C.Text2, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(7.dp))
-                Text(item.name, color = C.Text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(item.name, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 val p = item.progress
                 val label = listOfNotNull(p?.let { "${(it * 100).toInt()}%" }, if (count > 1) "+${count - 1}" else null).joinToString(" ")
                 if (label.isNotEmpty()) {
                     Spacer(Modifier.width(6.dp))
-                    Text(label, color = C.Muted, fontSize = 10.sp)
+                    Text(label, color = C.Muted, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(6.dp))

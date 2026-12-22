@@ -100,8 +100,8 @@ fun ContextMenu(app: HoltApp) {
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Text(heading, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, color = C.Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(heading, color = C.Text, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, color = C.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
 
             val rows = buildList<Triple<String, ImageVector, () -> Unit>> {
@@ -144,7 +144,7 @@ fun ContextMenu(app: HoltApp) {
                 if (app.engine.current.hasVideo) add(Triple(Mode.VIDEO, t(R.string.context_menu_mode_video), Icons.Filled.PlayArrow))
             }
             Spacer(Modifier.height(6.dp))
-            Text(t(R.string.context_menu_modes), color = C.Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            Text(t(R.string.context_menu_modes), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 modes.forEachIndexed { i, (mode, label, icon) ->
                     val wrap = Modifier.onArrow(Key.DirectionDown, first)
@@ -155,7 +155,7 @@ fun ContextMenu(app: HoltApp) {
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 9.sp)
+            Text(stringResource(R.string.common_back_closes), color = C.Muted, fontSize = 12.sp)
         }
     }
     // Again when what's in it changes (the page's answer came after its own menu opened), so
@@ -173,26 +173,31 @@ private fun Modifier.onArrow(arrow: Key, to: FocusRequester): Modifier = onPrevi
 /** A mode at the bottom of the menu: its icon over its name. */
 @Composable
 private fun ModeChip(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(9.dp), color = C.Surface, focusedColor = C.Surface2, grow = false) {
+    AccentBox(onClick = onClick, modifier = modifier.height(60.dp), shape = RoundedCornerShape(9.dp), color = C.Surface) { lit ->
         Column(
             Modifier.fillMaxSize().padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.height(3.dp))
-            Text(label, color = C.Text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.height(4.dp))
+            // A long name (Video controls, Sterowanie wideo) takes a second line.
+            Text(
+                label, color = if (lit) C.OnAccent else C.Text, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
         }
     }
 }
 
 @Composable
 private fun ContextRow(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), color = Color.Transparent, focusedColor = C.Surface2, grow = false) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    // A wide row grows less.
+    AccentBox(onClick = onClick, modifier = modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(9.dp), focusScale = 1.02f) { lit ->
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -49,7 +49,7 @@ import dev.erokhin.holt.web.ui.theme.C
 
 /** Opens [ClearHistoryDialog]; focus comes back here when it closes. */
 @Composable
-fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
+fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false, large: Boolean = false) {
     val self = remember { FocusRequester() }
     var opened by remember { mutableStateOf(false) }
     LaunchedEffect(app.nav.clearHistory) {
@@ -63,6 +63,7 @@ fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
         onClick = { opened = true; app.nav.clearHistory = true },
         modifier = Modifier.focusRequester(self),
         icon = if (icon) Icons.Filled.Delete else null,
+        large = large,
     )
 }
 
@@ -71,7 +72,7 @@ fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false) {
  * row. Picking an age rule deletes what's already older at once.
  */
 @Composable
-fun AutoClearChoice(app: HoltApp) {
+fun AutoClearChoice(app: HoltApp, gap: androidx.compose.ui.unit.Dp = 8.dp) {
     fun pick(rule: AutoClear) {
         if (rule == app.settings.autoClear) return
         app.settings.changeAutoClear(rule)
@@ -89,9 +90,10 @@ fun AutoClearChoice(app: HoltApp) {
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (gap > 8.dp) gap else 4.dp)) {
         AutoClear.entries.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // As tall as each other (one has a note under its title).
+            dev.erokhin.holt.web.ui.settings.OptionPair(gap) {
                 pair.forEach { rule ->
                     OptionRow(
                         stringResource(rule.label),
@@ -149,7 +151,7 @@ fun ClearHistoryDialog(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(stringResource(R.string.history_clear_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.history_clear_subtitle), color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.history_clear_subtitle), color = C.Muted, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             HistorySpan.entries.forEach { s ->
                 val n = counts.getValue(s)

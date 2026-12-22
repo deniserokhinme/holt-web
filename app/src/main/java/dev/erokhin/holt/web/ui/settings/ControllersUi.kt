@@ -67,7 +67,7 @@ fun ControllerQuestion(app: HoltApp) {
             Text(stringResource(R.string.controllers_new_title), color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 stringResource(R.string.controllers_new_text, q.name),
-                color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
+                color = C.Text2, fontSize = 13.sp, lineHeight = 18.sp,
             )
             Spacer(Modifier.height(8.dp))
             ControllerKind.entries.forEach { kind ->
@@ -79,7 +79,7 @@ fun ControllerQuestion(app: HoltApp) {
                 ) { app.controllers.answer(kind) }
             }
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.controllers_new_hint), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.controllers_new_hint), color = C.Text2, fontSize = 12.sp)
         }
     }
     FocusSoon(guessRow)
@@ -91,16 +91,16 @@ internal fun ControllersList(app: HoltApp) {
     Heading(stringResource(R.string.controllers_list_title), stringResource(R.string.controllers_list_subtitle))
     val known = app.controllers.known
     if (known.isEmpty()) {
-        Text(stringResource(R.string.controllers_none), color = C.Muted, fontSize = 11.sp)
+        Note(stringResource(R.string.controllers_none))
         return
     }
     known.forEach { c ->
         Label(c.name)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             ControllerKind.entries.forEach { kind ->
                 OptionRow(stringResource(kind.label), null, c.kind == kind, Modifier.weight(1f)) { app.controllers.set(c.key, c.name, kind) }
             }
-            PillButton(stringResource(R.string.controllers_forget), onClick = { app.controllers.forget(c.key) })
+            PillButton(stringResource(R.string.controllers_forget), onClick = { app.controllers.forget(c.key) }, large = true)
         }
     }
 }

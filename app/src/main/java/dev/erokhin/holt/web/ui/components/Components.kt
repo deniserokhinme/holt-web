@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,6 +90,37 @@ fun FocusBox(
 }
 
 /**
+ * An item or card in a list (the sections and choices in Settings, the menu, quick history), in
+ * the TV list-item way: [color] at rest (grey when [active], the open or chosen one); focused,
+ * filled with the accent and a little bigger; pressed (OK held), back to its size. [content] gets
+ * whether it is lit (focused), to use [C.OnAccent] for its text and icons then.
+ */
+@Composable
+fun AccentBox(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(13.dp),
+    color: Color = Color.Transparent,
+    active: Boolean = false,
+    enabled: Boolean = true,
+    focusScale: Float = 1.04f,
+    content: @Composable (lit: Boolean) -> Unit,
+) {
+    FillBox(
+        onClick = onClick,
+        modifier = modifier,
+        shape = shape,
+        color = if (active) ActiveColor else color,
+        focusedColor = C.Accent,
+        enabled = enabled,
+        focusScale = focusScale,
+    ) { focused -> content(focused) }
+}
+
+/** The open or chosen item at rest, without the focus: grey. */
+val ActiveColor: Color get() = C.Muted.copy(alpha = 0.4f)
+
+/**
  * Control the remote can select (the "fill" focus style): when focused it fills with the accent
  * and grows by [focusScale]; while OK is held it shrinks back to its normal size.
  * Use [C.content] for text and icons inside.
@@ -130,7 +162,11 @@ fun FillBox(
     }
 }
 
-/** Pill-shaped button with an icon and a label. [large] is the home screen size (40dp high). */
+/**
+ * Pill-shaped button with an icon and a label. [large] is the home screen size (40dp high).
+ * [primary]: accent text at rest; the accent fill is kept for the focus alone, so a primary
+ * button never looks focused when it isn't.
+ */
 @Composable
 fun PillButton(
     text: String,
@@ -144,9 +180,8 @@ fun PillButton(
     FillBox(
         onClick = onClick,
         modifier = modifier.then(if (large) Modifier.height(40.dp) else Modifier),
-        color = if (primary) C.Accent else C.Control,
-        // A primary button is already accent-colored, so focus inverts it instead.
-        focusedColor = if (primary) C.Text else C.Accent,
+        color = C.Control,
+        focusedColor = C.Accent,
         enabled = enabled,
         focusScale = if (large) 1.06f else 1.04f,
     ) { focused ->
@@ -157,7 +192,7 @@ fun PillButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val tint = when {
-                primary && enabled -> if (focused) C.Bg else C.OnAccent
+                primary && enabled && !focused -> C.Accent
                 else -> C.content(focused, enabled)
             }
             if (icon != null) {
@@ -167,7 +202,7 @@ fun PillButton(
             Text(
                 text,
                 color = tint,
-                fontSize = if (large) 14.sp else 11.sp,
+                fontSize = if (large) 14.sp else 12.sp,
                 fontWeight = if (large) FontWeight.Medium else FontWeight.SemiBold,
             )
         }
@@ -252,6 +287,14 @@ fun TvTextField(
     imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Go,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    color: Color = C.Field,
+    /** A thin border when not focused (an outlined field). */
+    outline: Color = Color.Transparent,
+    /**
+     * Focused but not typing: filled with the accent and a little bigger, like the list items
+     * around it (Settings, History); the accent border then only while typing.
+     */
+    fillFocus: Boolean = false,
 ) {
     var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var returnFocus by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -264,6 +307,7 @@ fun TvTextField(
     val interaction = remember { MutableInteractionSource() }
     val displayFocused by interaction.collectIsFocusedAsState()
     val highlighted = editing || displayFocused
+    val lit = fillFocus && displayFocused && !editing
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -284,9 +328,18 @@ fun TvTextField(
     Row(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                val s = if (lit) 1.02f else 1f
+                scaleX = s
+                scaleY = s
+            }
             .clip(shape)
-            .background(C.Field)
-            .border(2.dp, if (highlighted) C.Accent else Color.Transparent, shape)
+            .background(if (lit) C.Accent else color)
+            .border(
+                if (lit) 0.dp else if (highlighted) 2.dp else 1.dp,
+                if (lit) Color.Transparent else if (highlighted) C.Accent else outline,
+                shape,
+            )
             .padding(start = 14.dp, end = if (trailing != null) 6.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -300,7 +353,8 @@ fun TvTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
-                    textStyle = TextStyle(color = C.Text, fontSize = fontSize, fontFamily = C.Font),
+                    // The weight around it (medium in Settings), like the placeholder's.
+                    textStyle = TextStyle(color = C.Text, fontSize = fontSize, fontFamily = C.Font, fontWeight = androidx.compose.material3.LocalTextStyle.current.fontWeight),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(C.Accent),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
@@ -354,7 +408,11 @@ fun TvTextField(
                 ) {
                     Text(
                         value.ifEmpty { placeholder },
-                        color = if (value.isEmpty()) C.Muted else C.Text,
+                        color = when {
+                            lit -> if (value.isEmpty()) C.OnAccent.copy(alpha = 0.7f) else C.OnAccent
+                            value.isEmpty() -> C.Muted
+                            else -> C.Text
+                        },
                         fontSize = fontSize,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -384,7 +442,7 @@ fun TvTextField(
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     runCatching { menuFocus.requestFocus() }
                 }
-                FocusBox(
+                AccentBox(
                     onClick = {
                         menu = false
                         if (text != null) paste(text)
@@ -392,15 +450,13 @@ fun TvTextField(
                     modifier = Modifier.padding(top = 36.dp).focusRequester(menuFocus),
                     shape = RoundedCornerShape(10.dp),
                     color = C.Panel,
-                    focusedColor = C.Surface2,
-                    grow = false,
-                ) {
+                ) { lit ->
                     Text(
                         androidx.compose.ui.res.stringResource(
                             if (text != null) dev.erokhin.holt.web.R.string.context_menu_paste else dev.erokhin.holt.web.R.string.page_clipboard_empty_short,
                         ),
-                        color = if (text != null) C.Text else C.Muted,
-                        fontSize = 12.sp,
+                        color = if (lit) C.OnAccent else if (text != null) C.Text else C.Muted,
+                        fontSize = 14.sp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }

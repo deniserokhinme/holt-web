@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -88,26 +91,38 @@ fun HistoryScreen(app: HoltApp) {
             HistorySearch(query) { query = it }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // The ranges take what the buttons on the right leave, and scroll sideways when that's
+            // not enough (long German or Polish names, the longer "press again" button).
+            Row(
+                Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState())
+                    // Room for a focused (grown) one.
+                    .padding(vertical = 4.dp, horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            // Like the sections in Settings: the others plain, the chosen one grey, the focused one
+            // in the accent.
             Range.entries.forEach { r ->
                 val active = r == range
-                FocusBox(
+                AccentBox(
                     onClick = { range = r },
                     shape = RoundedCornerShape(50),
-                    color = if (active) C.Text else C.Surface2,
-                    focusedColor = if (active) C.Text else C.Surface3,
-                    grow = false,
-                ) {
+                    active = active,
+                ) { lit ->
                     Text(
                         stringResource(r.label),
-                        color = if (active) C.Bg else C.Text,
-                        fontSize = 10.sp,
+                        color = if (lit) C.OnAccent else C.Text,
+                        fontSize = 14.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
+            }
+            Spacer(Modifier.width(16.dp))
             PillButton(
                 stringResource(if (confirmCookies) R.string.history_confirm_cookies else R.string.history_clear_cookies),
                 onClick = {
@@ -132,8 +147,9 @@ fun HistoryScreen(app: HoltApp) {
         }
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-            contentPadding = PaddingValues(vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // Room for a focused (grown) row.
+            contentPadding = PaddingValues(vertical = 6.dp, horizontal = 6.dp),
         ) {
             items(items, key = { item ->
                 when (item) {
@@ -143,7 +159,7 @@ fun HistoryScreen(app: HoltApp) {
             }) { item ->
                 when (item) {
                     is HistoryItem.Header -> Text(
-                        item.label, color = C.Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        item.label, color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
                     )
                     is HistoryItem.Row -> {
@@ -161,27 +177,30 @@ fun HistoryScreen(app: HoltApp) {
 @Composable
 private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode: Boolean, modifier: Modifier) {
     val res = resources()
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        FocusBox(
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AccentBox(
             onClick = { app.browser.open(entry.url) },
-            modifier = modifier.weight(1f).height(38.dp),
-            shape = RoundedCornerShape(9.dp),
-            grow = false,
-        ) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            modifier = modifier.weight(1f).height(46.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = C.Surface,
+            // A wide row grows less.
+            focusScale = 1.02f,
+        ) { lit ->
+            val muted = if (lit) C.OnAccent else C.Muted
+            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (likesMode) timeLabel(entry.time, res) else SimpleDateFormat("HH:mm", Locale.ENGLISH).format(Date(entry.time)),
-                    color = C.Muted, fontSize = 10.sp, modifier = Modifier.width(38.dp),
+                    color = muted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.width(if (likesMode) 72.dp else 44.dp),
                 )
-                Spacer(Modifier.width(6.dp))
-                Monogram(entry.url, 22.dp)
-                Spacer(Modifier.width(11.dp))
-                Text(entry.title, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Spacer(Modifier.width(7.dp))
-                Text(hostOf(entry.url).removePrefix("www."), color = C.Muted, fontSize = 10.sp, maxLines = 1)
+                Spacer(Modifier.width(8.dp))
+                Monogram(entry.url, 24.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(8.dp))
+                Text(hostOf(entry.url).removePrefix("www."), color = muted, fontSize = 12.sp, maxLines = 1)
                 if (liked && !likesMode) {
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Filled.Favorite, stringResource(R.string.menu_liked), tint = C.Accent, modifier = Modifier.size(11.dp))
+                    Icon(Icons.Filled.Favorite, stringResource(R.string.menu_liked), tint = if (lit) C.OnAccent else C.Accent, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -191,11 +210,11 @@ private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode
             stringResource(if (liked) R.string.bar_unlike else R.string.bar_like),
             onClick = { app.library.setLiked(entry.url, entry.title, !liked) },
             tint = if (liked) C.Accent else C.Text,
-            size = 32.dp,
+            size = 38.dp,
         )
-        IconCircle(HoltIcons.Cookie, stringResource(R.string.history_clear_site_cookies), onClick = { app.browser.clearSiteCookies(hostOf(entry.url)) }, size = 32.dp)
+        IconCircle(HoltIcons.Cookie, stringResource(R.string.history_clear_site_cookies), onClick = { app.browser.clearSiteCookies(hostOf(entry.url)) }, size = 38.dp)
         if (!likesMode) {
-            IconCircle(Icons.Filled.Close, stringResource(R.string.history_remove_visit), onClick = { app.library.deleteVisit(entry) }, size = 32.dp)
+            IconCircle(Icons.Filled.Close, stringResource(R.string.history_remove_visit), onClick = { app.library.deleteVisit(entry) }, size = 38.dp)
         }
     }
 }
@@ -207,10 +226,12 @@ private fun HistorySearch(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         placeholder = stringResource(R.string.history_search),
         onSubmit = { },
-        modifier = Modifier.width(310.dp).height(32.dp),
+        modifier = Modifier.width(310.dp).height(40.dp),
+        fontSize = 14.sp,
+        fillFocus = true,
         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
         imeAction = ImeAction.Search,
-        leading = { Icon(Icons.Filled.Search, null, tint = C.Muted, modifier = Modifier.size(13.dp)) },
+        leading = { Icon(Icons.Filled.Search, null, tint = C.Muted, modifier = Modifier.size(16.dp)) },
     )
 }
 

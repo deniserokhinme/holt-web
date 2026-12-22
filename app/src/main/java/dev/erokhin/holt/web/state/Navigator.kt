@@ -34,6 +34,9 @@ class Navigator(private val hasPage: () -> Boolean) {
     var historyLikesOnly by mutableStateOf(false)
     var settingsSection by mutableStateOf("search")
 
+    /** Set by the Settings screen: a step Back takes there before leaving it (true if it took one). */
+    var settingsBack: (() -> Boolean)? = null
+
     /** The address editor was opened from the home screen's search box (starts empty). */
     var addressFromHome by mutableStateOf(false)
         private set
@@ -76,8 +79,9 @@ class Navigator(private val hasPage: () -> Boolean) {
         show(Screen.HISTORY)
     }
 
-    fun showSettings(section: String = "search") {
-        settingsSection = section
+    /** Opens Settings on [section], or on the one open last time. */
+    fun showSettings(section: String? = null) {
+        if (section != null) settingsSection = section
         show(Screen.SETTINGS)
     }
 

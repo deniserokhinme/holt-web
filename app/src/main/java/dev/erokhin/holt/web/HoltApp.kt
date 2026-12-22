@@ -42,6 +42,12 @@ import org.mozilla.geckoview.GeckoSession
 class HoltApp(context: Context) {
     private val prefs = Prefs(context)
 
+    /**
+     * Leaves the app (to the TV's home), as Back does when there's nothing left to close: the
+     * pages stop, the tabs are kept. Set by the activity.
+     */
+    var exit: () -> Unit = {}
+
     /** The app's language (Settings → Appearance, the intro's first card); loaded before anything shows a text. */
     val languages = Languages(context, saved = { prefs.language }, save = { prefs.language = it }).apply { start() }
 
@@ -261,6 +267,11 @@ class HoltApp(context: Context) {
         }
     }
 
+    /** Something over Settings that has the focus (a dialog, a panel, the intro). */
+    fun coversSettings(): Boolean =
+        welcomeShown || nav.tour || engine.stall != null || controllers.asking != null || updates.dialog ||
+            nav.showImagePicker || nav.qr != null || nav.license != null || nav.clearHistory || nav.openLink != null
+
     /** A page is on screen with nothing over it. */
     private fun onPage(): Boolean =
         nav.browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus
@@ -292,6 +303,8 @@ class HoltApp(context: Context) {
                 if (!browser.hasPage) nav.show(Screen.HOME)
             }
             nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
+            // In Settings, Back first ends a slider's change, then goes back to the list of sections.
+            nav.screen == Screen.SETTINGS && nav.settingsBack?.invoke() == true -> Unit
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
             // Zoom mode, video controls, scroll mode: Back leaves them first.
             nav.screen == Screen.BROWSER && modes.leave() -> Unit

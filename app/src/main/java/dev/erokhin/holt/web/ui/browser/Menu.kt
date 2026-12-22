@@ -37,6 +37,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,7 +59,7 @@ fun MenuDrawer(app: HoltApp) {
         Column(
             Modifier
                 .fillMaxHeight()
-                .width(300.dp)
+                .width(320.dp)
                 .closesTowards(FocusDirection.Right) { app.nav.close(Overlay.MENU) }
                 .background(C.Panel)
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
@@ -65,8 +67,8 @@ fun MenuDrawer(app: HoltApp) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column {
-                Text(hostOf(app.browser.url).removePrefix("www."), color = C.Muted, fontSize = 9.sp)
-                Text(app.browser.title, color = C.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
+                Text(hostOf(app.browser.url).removePrefix("www."), color = C.Muted, fontSize = 12.sp)
+                Text(app.browser.title, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 // Focus starts on Back, or on Reload when there's nowhere to go back to (a
@@ -90,10 +92,11 @@ fun MenuDrawer(app: HoltApp) {
                 ) { app.browser.toggleLike() }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MenuAction(stringResource(R.string.menu_zoom_out), HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
-                // Back to the default zoom (Settings → Appearance), so it's offered when the page differs from it.
-                MenuAction("${Math.round(app.page.pageZoom * 100)}%", Icons.Filled.Refresh, app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom, Modifier.weight(1f)) { app.page.changeZoom(0f) }
-                MenuAction(stringResource(R.string.menu_zoom_in), HoltIcons.Lines, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
+                MenuAction(stringResource(R.string.menu_zoom_out), HoltIcons.ZoomOut, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
+                // Back to the default zoom (Settings → Appearance), so it's offered when the page differs
+                // from it. No icon: the zoom itself, big, is what it shows.
+                MenuAction("${Math.round(app.page.pageZoom * 100)}%", null, app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom, Modifier.weight(1f)) { app.page.changeZoom(0f) }
+                MenuAction(stringResource(R.string.menu_zoom_in), HoltIcons.ZoomIn, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 // The page plays a video another app can open (VLC, MX Player, Kodi, …).
@@ -124,8 +127,12 @@ fun MenuDrawer(app: HoltApp) {
                 MenuRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
 
                 MenuRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
+                MenuRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
+                    app.nav.overlay = Overlay.NONE
+                    app.exit()
+                }
             }
-            Text(stringResource(R.string.menu_closes), color = C.Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.menu_closes), color = C.Muted, fontSize = 12.sp)
         }
     }
     FocusSoon(first)
@@ -134,32 +141,38 @@ fun MenuDrawer(app: HoltApp) {
 @Composable
 private fun MenuAction(
     label: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     enabled: Boolean,
     modifier: Modifier,
     tint: Color = C.Text,
     onClick: () -> Unit,
 ) {
-    FocusBox(onClick = onClick, modifier = modifier.height(52.dp), shape = RoundedCornerShape(10.dp), color = C.Surface2, focusedColor = C.Surface3, enabled = enabled) {
+    AccentBox(onClick = onClick, modifier = modifier.height(60.dp), shape = RoundedCornerShape(12.dp), color = C.Surface2, enabled = enabled) { lit ->
         Column(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = if (enabled) tint else C.Disabled, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.height(4.dp))
-            Text(label, color = if (enabled) C.Text else C.Disabled, fontSize = 9.sp)
+            val ink = if (lit) C.OnAccent else if (enabled) C.Text else C.Disabled
+            if (icon != null) {
+                Icon(icon, null, tint = if (lit) C.OnAccent else if (enabled) tint else C.Disabled, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.height(4.dp))
+                // A long name takes a second line rather than being cut off.
+                Text(label, color = ink, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            } else {
+                Text(label, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
         }
     }
 }
 
 @Composable
 private fun MenuRow(label: String, icon: ImageVector, onClick: () -> Unit) {
-    FocusBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(36.dp), shape = RoundedCornerShape(9.dp), color = Color.Transparent, focusedColor = C.Surface2, grow = false) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(9.dp))
-            Text(label, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    AccentBox(onClick = onClick, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(10.dp), focusScale = 1.02f) { lit ->
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (lit) C.OnAccent else C.Text2, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(label, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
