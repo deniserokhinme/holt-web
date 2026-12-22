@@ -81,9 +81,8 @@ private fun Modifier.pullUp(room: androidx.compose.ui.unit.Dp) = layout { measur
 @Composable
 fun HomeScreen(app: HoltApp) {
     val res = resources()
-    val version = app.library.version
-    val likes = remember(version) { app.library.likes() }
-    val recent = remember(version) { app.library.recent(6) }
+    val likes = remember(app.library.likesVersion) { app.library.likes() }
+    val recent = remember(app.library.historyVersion) { app.library.recent(6) }
     // Continue watching (only while it's on): unfinished videos lead the History row.
     val watchingVersion = app.watching.version
     val watchingOn = app.settings.saveHistory && app.settings.rememberVideos
@@ -118,7 +117,7 @@ fun HomeScreen(app: HoltApp) {
                 modifier = Modifier.pullUp(SnowRoom),
             ) {
                 items(likes, key = { it.url }) { entry ->
-                    val mod = if (entry == likes.first()) Modifier.focusRequester(firstFocus) else Modifier
+                    val mod = if (entry.url == likes[0].url) Modifier.focusRequester(firstFocus) else Modifier
                     LikeCard(entry, app.library.thumbnails.get(entry.url), cardAspect, Modifier.snowCap(app.settings.christmas).then(mod)) { app.browser.open(entry.url) }
                 }
             }
@@ -187,13 +186,13 @@ private fun Header(app: HoltApp) {
         Spacer(Modifier.width(12.dp))
         Text("Holt Web", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
-        // Open tabs live behind the home screen; this is the way back to them.
         // A newer Holt Web on GitHub (until "Later").
         val update = app.updates.offered
         if (update != null) {
             PillButton(stringResource(R.string.home_update_to, update.version), onClick = { app.updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
             Spacer(Modifier.width(14.dp))
         }
+        // Open tabs live behind the home screen; this is the way back to them.
         val tabs = app.browser.tabs.count { it.hasPage }
         if (tabs > 0) {
             PillButton(pluralStringResource(R.plurals.home_tabs, tabs, tabs), onClick = { app.browser.showTabs() }, icon = HoltIcons.Tabs, large = true)

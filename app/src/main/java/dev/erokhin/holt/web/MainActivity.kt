@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        app.detach()
         if (isFinishing) app.close()
         super.onDestroy()
     }

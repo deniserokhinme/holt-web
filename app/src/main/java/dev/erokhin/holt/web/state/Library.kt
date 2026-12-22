@@ -51,12 +51,25 @@ enum class AutoClear(val days: Int, @get:StringRes val label: Int) {
 }
 
 /**
- * History and likes. Lists read through here observe [version], so they reload after changes.
+ * History and likes. Lists read through here observe [historyVersion] or [likesVersion], so they
+ * reload after changes to theirs (a visit doesn't reload the likes, nor a like the history).
  */
 class Library(private val store: Store, private val toasts: Toaster, val thumbnails: Thumbnails) {
-    /** Bumped whenever history or likes change. */
-    var version by mutableIntStateOf(0)
+    /** Bumped whenever the history changes. */
+    var historyVersion by mutableIntStateOf(0)
         private set
+
+    /** Bumped whenever the likes change. */
+    var likesVersion by mutableIntStateOf(0)
+        private set
+
+    /** Changes with either, for a screen showing both. */
+    val version: Int get() = historyVersion + likesVersion
+
+    init {
+        // Pictures of pages unliked while a delete didn't get through (Holt Web was closed).
+        thumbnails.keepOnly(store.likes().map { it.url })
+    }
 
     /** Settings → Sites & data → Save history; when false, visits aren't written down. */
     var keepHistory: () -> Boolean = { true }
@@ -82,39 +95,39 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
             AutoClear.ON_CLOSE -> if (sessionEnd) store.clearHistory().also { onAllCleared() } else return 0
             else -> store.clearHistoryBefore(now - rule.days * DAY_MS)
         }
-        if (deleted > 0) version++
+        if (deleted > 0) historyVersion++
         return deleted
     }
 
     fun history(query: String = "", since: Long = 0L): List<PageEntry> {
-        version
+        historyVersion
         return store.history(query, since)
     }
 
     fun likes(query: String = ""): List<PageEntry> {
-        version
+        likesVersion
         return store.likes(query)
     }
 
     fun recent(limit: Int): List<PageEntry> {
-        version
+        historyVersion
         return store.recent(limit)
     }
 
     fun isLiked(url: String): Boolean {
-        version
+        likesVersion
         return url.isNotBlank() && store.isLiked(url)
     }
 
     fun setLiked(url: String, title: String, liked: Boolean) {
         store.setLiked(url, title.ifBlank { url }, liked)
         if (!liked) thumbnails.delete(url)
-        version++
+        likesVersion++
     }
 
     /** Like / unlike a page and say so. */
     fun toggleLike(url: String, title: String) {
-        val now = !store.isLiked(url)
+        val now = !isLiked(url)
         setLiked(url, title, now)
         toasts.show(if (now) R.string.history_like_added else R.string.history_like_removed)
     }
@@ -126,20 +139,20 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
 
     fun deleteVisit(entry: PageEntry) {
         store.deleteVisit(entry)
-        version++
+        historyVersion++
     }
 
     /** Deletes the history of the last [span] (likes stay). Returns how many visits went. */
     fun clearHistory(span: HistorySpan = HistorySpan.ALL): Int {
         val deleted = store.clearHistory(span.since())
         if (span == HistorySpan.ALL) onAllCleared()
-        version++
+        historyVersion++
         return deleted
     }
 
     /** How many visits [clearHistory] would delete. */
     fun historyCount(span: HistorySpan): Int {
-        version
+        historyVersion
         return store.countHistory(span.since())
     }
 
@@ -148,15 +161,15 @@ class Library(private val store: Store, private val toasts: Toaster, val thumbna
         if (url.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension:")) return
         // The title arrives later in recordTitle.
         store.addVisit(url, "")
-        version++
+        historyVersion++
         // The TV may stay on for days: keep the rule going while browsing too.
         if (System.currentTimeMillis() - lastAutoClear > 60 * 60 * 1000L) autoClear()
     }
 
     fun recordTitle(url: String, title: String) {
         if (url.isBlank() || url.startsWith("about:")) return
-        store.updateTitle(url, title)
-        version++
+        if (store.updateTitle(url, title)) likesVersion++
+        historyVersion++
     }
 
     /** History and likes matching what's typed in the address bar. */

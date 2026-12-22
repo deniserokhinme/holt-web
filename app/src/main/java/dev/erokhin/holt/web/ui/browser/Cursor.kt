@@ -77,13 +77,19 @@ fun CursorLayer(app: HoltApp) {
         val near = with(density) { 40.dp.toPx() }
         val left = app.keys.leftEdge
         val right = app.keys.rightEdge
-        val nearLeft = left != null && cursor.x < cursor.pageRect.left + near
-        val nearRight = right != null && cursor.x > cursor.pageRect.right - near
+        // Derived, so moving the cursor recomposes this only when it crosses into or out of an edge.
+        val nearLeft by remember(left, near) {
+            androidx.compose.runtime.derivedStateOf { left != null && cursor.x < cursor.pageRect.left + near }
+        }
+        val nearRight by remember(right, near) {
+            androidx.compose.runtime.derivedStateOf { right != null && cursor.x > cursor.pageRect.right - near }
+        }
+        val offer = app.watching.offerShown(now)
 
         if (cursor.selecting) {
             Text(
                 stringResource(R.string.cursor_selecting),
-                color = C.OnAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                color = C.OnAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(20.dp)
@@ -99,7 +105,7 @@ fun CursorLayer(app: HoltApp) {
             // Only shown when scroll mode was turned on with an assigned button.
             Text(
                 stringResource(R.string.cursor_scroll_mode),
-                color = C.Text2, fontSize = 10.sp,
+                color = C.Text2, fontSize = 12.sp,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(20.dp)
@@ -121,19 +127,18 @@ fun CursorLayer(app: HoltApp) {
             } else if (video.cursorMode && !idle) {
                 VideoPill(stringResource(R.string.cursor_video_cursor), Alignment.BottomCenter, strong = false)
             }
-        } else if (!idle && app.watching.offerShown(now) == null) {
-            if (nearLeft) {
+        } else if (!idle && offer == null) {
+            if (nearLeft && left != null) {
                 EdgeHandle(Alignment.CenterStart, start = true)
                 EdgeHint(stringResource(R.string.cursor_edge_left, edgeHint(left, res)), Alignment.BottomStart)
             }
-            if (nearRight) {
+            if (nearRight && right != null) {
                 EdgeHandle(Alignment.CenterEnd, start = false)
                 EdgeHint(stringResource(R.string.cursor_edge_right, edgeHint(right, res)), Alignment.BottomEnd)
             }
         }
 
         // Continue watching: the video started earlier than where it stopped last time.
-        val offer = app.watching.offerShown(now)
         if (offer != null && !cursor.selecting) {
             VideoPill(stringResource(R.string.cursor_continue_from, clockText(offer.position)), Alignment.BottomCenter, strong = true)
         }
@@ -176,7 +181,7 @@ private fun BoxScope.EdgeHint(text: String, alignment: Alignment) {
     Text(
         text,
         color = C.Text2,
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         modifier = Modifier
             .align(alignment)
             .padding(20.dp)
@@ -215,7 +220,7 @@ private fun BoxScope.VideoPill(text: String, alignment: Alignment, strong: Boole
     Text(
         text,
         color = if (strong) Color.White else C.Text2,
-        fontSize = if (strong) 13.sp else 11.sp,
+        fontSize = if (strong) 14.sp else 12.sp,
         fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Medium,
         modifier = Modifier
             .align(alignment)

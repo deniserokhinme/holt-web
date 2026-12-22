@@ -93,7 +93,7 @@ fun AutoClearChoice(app: HoltApp, gap: Dp = 8.dp) {
 @Composable
 fun ClearHistoryDialog(app: HoltApp) {
     // Counted once, and again only when the history changes (not on every pick).
-    val counts = remember(app.library.version) { HistorySpan.entries.associateWith { app.library.historyCount(it) } }
+    val counts = remember(app.library.historyVersion) { HistorySpan.entries.associateWith { app.library.historyCount(it) } }
     var span by remember { mutableStateOf(HistorySpan.entries.firstOrNull { counts.getValue(it) > 0 } ?: HistorySpan.TODAY) }
     val selectedRow = remember { FocusRequester() }
     val count = counts.getValue(span)

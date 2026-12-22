@@ -409,7 +409,6 @@ class BrowserEngine(context: Context) {
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
                 tab.pageReady = false
-                tab.slowScripts = 0
                 if (stall?.tab === tab) dropStall(SlowScriptResponse.STOP)
                 armLoadTimer(tab, url)
             }
@@ -523,7 +522,6 @@ class BrowserEngine(context: Context) {
         }
 
         override fun onSlowScript(session: GeckoSession, scriptFileName: String): GeckoResult<SlowScriptResponse> {
-            tab.slowScripts++
             val answer = GeckoResult<SlowScriptResponse>()
             view.post { onStuck(tab, tab.url, answer) }
             return answer

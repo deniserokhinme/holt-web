@@ -89,7 +89,8 @@ class Watching(private val store: Store) {
                 store.deleteWatching(url)
                 version++
             }
-            p.time >= MIN_POSITION_S -> {
+            // Written every [SAVE_STEP_S] of the video, not on every report.
+            p.time >= MIN_POSITION_S && (saved == null || kotlin.math.abs(p.time - saved.position) >= SAVE_STEP_S) -> {
                 store.saveWatching(url, title, p.time, p.duration)
                 version++
             }
@@ -124,11 +125,6 @@ class Watching(private val store: Store) {
         return true
     }
 
-    fun remove(url: String) {
-        store.deleteWatching(url)
-        version++
-    }
-
     fun clear(): Int {
         val n = store.clearWatching()
         version++
@@ -146,5 +142,8 @@ class Watching(private val store: Store) {
         const val AHEAD_S = 30.0
 
         const val OFFER_MS = 12_000L
+
+        /** How far the video moves before where it is gets written again (s). */
+        const val SAVE_STEP_S = 10.0
     }
 }

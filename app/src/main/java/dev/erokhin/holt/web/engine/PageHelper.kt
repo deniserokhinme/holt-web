@@ -93,8 +93,6 @@ class PageHelper(private val engine: BrowserEngine) {
     fun setZoom(value: Float, session: GeckoSession = engine.session): Boolean =
         send(message("zoom").put("value", value.toDouble()), session)
 
-    fun isOnPage(): Boolean = ports[engine.session] != null
-
     /** Pauses the videos on the page on screen (in every frame). */
     fun pauseVideo(): Boolean = send(message("pause"))
 

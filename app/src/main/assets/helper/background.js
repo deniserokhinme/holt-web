@@ -108,6 +108,16 @@ const probes = new Map();
 let probeSeq = 0;
 const mediaWait = new Map();
 
+// A closed tab: nothing is kept for it.
+browser.tabs.onRemoved?.addListener((tabId) => {
+  progressFrames.delete(tabId);
+  const probe = probes.get(tabId);
+  if (probe) clearTimeout(probe.timer);
+  probes.delete(tabId);
+  clearTimeout(mediaWait.get(tabId));
+  mediaWait.delete(tabId);
+});
+
 // No frame with a video (or its answer never comes): the app hears "none".
 function noMedia(tabId) {
   browser.tabs.sendMessage(tabId, { type: "media-state", none: true }, { frameId: 0 }).catch(() => {});

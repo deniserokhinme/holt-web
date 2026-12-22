@@ -67,7 +67,7 @@ private class Flake(val x: Float, val y: Float, val radius: Float, val speed: Fl
 /**
  * Snow falling over the whole home screen, and the snowman at the bottom that the lumps falling
  * off the cards roll into (see [SnowYard]). Drawn on top, doesn't take input.
- * Flake positions are pure functions of time, so nothing is allocated per frame.
+ * Flake positions are pure functions of time: no state per flake to update each frame.
  */
 @Composable
 fun Snowfall(modifier: Modifier = Modifier, count: Int = 80) {
@@ -91,7 +91,8 @@ fun Snowfall(modifier: Modifier = Modifier, count: Int = 80) {
     LaunchedEffect(Unit) {
         while (isActive) withFrameMillis { SnowYard.step() }
     }
-    Canvas(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+    // Its own layer: redrawn every frame without redrawing the home screen under it.
+    Canvas(modifier.fillMaxSize().graphicsLayer().onGloballyPositioned { origin = it.positionInRoot() }) {
         val t = now() / 1000f
         val dp = density
         flakes.forEach { f ->
@@ -156,6 +157,7 @@ private object SnowYard {
     /** Once a frame while the home screen is shown. */
     fun step() {
         if (ground <= 0f) return // not drawn yet: the timings aren't known
+        if (lumps.isEmpty() && shown >= snow) return // nothing on its way, nothing to swell
         val now = SystemClock.uptimeMillis()
         val landed = lumps.filter { now - it.start >= fallMs(it) + rollMs(it) }
         if (landed.isNotEmpty()) {

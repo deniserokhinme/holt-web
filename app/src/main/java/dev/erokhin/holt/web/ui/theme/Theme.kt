@@ -389,23 +389,6 @@ object HoltIcons {
         lineTo(20.5f, 16.5f)
     }
 
-    val Couch: ImageVector = stroke("couch") {
-        moveTo(4f, 18f)
-        lineTo(4f, 12f)
-        curveTo(4f, 10.3f, 5.3f, 9f, 7f, 9f)
-        lineTo(17f, 9f)
-        curveTo(18.7f, 9f, 20f, 10.3f, 20f, 12f)
-        lineTo(20f, 18f)
-        moveTo(2f, 18f)
-        lineTo(22f, 18f)
-        moveTo(6f, 9f)
-        lineTo(6f, 7f)
-        curveTo(6f, 5.9f, 6.9f, 5f, 8f, 5f)
-        lineTo(16f, 5f)
-        curveTo(17.1f, 5f, 18f, 5.9f, 18f, 7f)
-        lineTo(18f, 9f)
-    }
-
     val Lines: ImageVector = stroke("lines") {
         moveTo(4f, 6f)
         lineTo(20f, 6f)

@@ -19,6 +19,9 @@ class SessionKeeper(private val engine: BrowserEngine, filesDir: File) {
     private val io = Executors.newSingleThreadExecutor()
     private val saveTask = Runnable { saveNow() }
 
+    /** What the file holds already (as far as this run knows): the same again isn't written. */
+    private var written: String? = null
+
     /** Something changed: save in a moment (pages report changes in bursts). */
     fun scheduleSave() {
         main.removeCallbacks(saveTask)
@@ -42,6 +45,8 @@ class SessionKeeper(private val engine: BrowserEngine, filesDir: File) {
                 }
             })
             .toString()
+        if (json == written) return
+        written = json
         io.execute {
             runCatching {
                 val tmp = File(file.parentFile, file.name + ".tmp")

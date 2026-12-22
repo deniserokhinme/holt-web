@@ -110,8 +110,24 @@ class StoreTest {
     fun aNewTitleReachesHistoryAndLikes() {
         store.addVisit("https://a.com", "Loading…")
         store.setLiked("https://a.com", "Loading…", liked = true)
-        store.updateTitle("https://a.com", "A")
+        assertTrue(store.updateTitle("https://a.com", "A"))
         assertEquals("A", store.history().single().title)
         assertEquals("A", store.likes().single().title)
+        // The same title again, or a page that isn't liked: the likes didn't change.
+        assertFalse(store.updateTitle("https://a.com", "A"))
+        store.addVisit("https://b.com", "")
+        assertFalse(store.updateTitle("https://b.com", "B"))
+    }
+
+    @Test
+    fun recentShowsTheLatestVisitsTitle() {
+        store.addVisit("https://a.com", "Old")
+        Thread.sleep(2)
+        store.addVisit("https://b.com", "B")
+        Thread.sleep(2)
+        store.addVisit("https://a.com", "New")
+        val a = store.recent(5).first()
+        assertEquals("https://a.com", a.url)
+        assertEquals("New", a.title)
     }
 }

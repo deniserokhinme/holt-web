@@ -493,7 +493,6 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
         imeAction = ImeAction.Done,
         color = Color.Transparent,
         outline = C.Muted,
-        fillFocus = true,
     )
 }
 
