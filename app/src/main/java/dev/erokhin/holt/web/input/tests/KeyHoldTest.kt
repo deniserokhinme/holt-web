@@ -34,6 +34,27 @@ class KeyHoldTest {
     }
 
     @Test
+    fun withoutRepeatsTheReleaseTells() {
+        hold.down(7, 0, 1_000)
+        assertTrue(hold.up(7, heldMs = 700))
+        assertTrue(hold.held)
+    }
+
+    @Test
+    fun aShortReleaseIsAPress() {
+        hold.down(7, 0, 1_000)
+        assertFalse(hold.up(7, heldMs = 120))
+        assertFalse(hold.held)
+    }
+
+    @Test
+    fun aHoldFromRepeatsDoesntHappenTwice() {
+        hold.down(7, 0, 1_000)
+        hold.down(7, 1, 1_500)
+        assertFalse(hold.up(7, heldMs = 900))
+    }
+
+    @Test
     fun aNewPressStartsOver() {
         hold.down(7, 0, 1_000)
         hold.down(7, 1, 1_600)

@@ -96,6 +96,8 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             if (hold.down(code, event.repeatCount, event.eventTime)) map.actionFor(code, hold = true)?.let(app::perform)
             return true
         }
+        val heldMs = event.eventTime - event.downTime
+        if (hold.up(code, heldMs)) map.actionFor(code, hold = true)?.let(app::perform)
         val wasHeld = hold.held && hold.code == code
         hold.clear()
         if (wasHeld) return true
@@ -117,6 +119,11 @@ class RemoteKeys(private val app: HoltApp, private val onExit: () -> Unit) {
             return
         }
         if (code != captureHold.code || captureHold.held) return
+        if (captureHold.up(code, event.eventTime - event.downTime)) {
+            captureHold.clear()
+            app.keys.assign(code, hold = true)
+            return
+        }
         captureHold.clear()
         if (code == KeyEvent.KEYCODE_BACK) app.keys.capturing = null else app.keys.assign(code, hold = false)
     }
