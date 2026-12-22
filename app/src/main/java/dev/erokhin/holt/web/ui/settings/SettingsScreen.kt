@@ -197,8 +197,9 @@ internal fun Note(text: String, color: Color = C.Muted) {
 }
 
 /**
- * A section's title. [focusable]: the focus can rest on it, for a section whose items keep
- * ◀ ▶ for themselves (sliders): from here ◀ goes back to the list of sections.
+ * A section's title. [focusable]: the focus can rest on it, unseen (as if nothing had it), for a
+ * section whose items keep ◀ ▶ for themselves (sliders): from here ◀ goes back to the list of
+ * sections.
  */
 @Composable
 internal fun Heading(title: String, subtitle: String? = null, focusable: Boolean = false) {
@@ -212,16 +213,7 @@ internal fun Heading(title: String, subtitle: String? = null, focusable: Boolean
         text()
         return
     }
-    FocusBox(
-        onClick = {},
-        modifier = Modifier.offset(x = (-10).dp),
-        shape = RoundedCornerShape(12.dp),
-        color = Color.Transparent,
-        focusedColor = TileFocusedColor,
-        grow = false,
-    ) {
-        Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { text() }
-    }
+    Box(Modifier.focusable()) { text() }
 }
 
 @Composable
@@ -429,16 +421,9 @@ private fun CursorSection(app: HoltApp) {
         stringResource(R.string.settings_cursor_small), stringResource(R.string.settings_cursor_large),
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
-    // The focus can rest here too: the sliders keep ◀ for themselves, and from here ◀ goes
-    // back to the list of sections.
-    FocusBox(
-        onClick = {},
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = TileColor,
-        focusedColor = TileFocusedColor,
-        grow = false,
-    ) {
+    // The focus can rest here too, unseen (as if nothing had it): the sliders keep ◀ for
+    // themselves, and from here ◀ goes back to the list of sections.
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor).focusable()) {
         Column(Modifier.padding(horizontal = 17.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Note(stringResource(R.string.settings_cursor_keys1), C.Text2)
