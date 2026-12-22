@@ -21,7 +21,7 @@ Firefox for Android, with the UI in Jetpack Compose.
   the edges. Works with the Google TV app on a phone too (swipe to move, tap to click).
 - **Full sites**: desktop versions by default, tabs, video and full screen.
 - **Zoom and text size**: each site remembers its zoom; a default zoom and text size for the rest;
-  a zoom mode on a remote button (◀ ▶).
+  a zoom mode on a remote button (the arrows zoom).
 - **Downloads** like in any browser: files go to the TV's Download folder and show up on the
   Downloads screen, where OK hands them to Android (it asks with which app); the button next to
   each deletes it.

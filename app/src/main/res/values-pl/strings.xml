@@ -625,10 +625,10 @@
     <string name="intro_buttons_note2">Strzałki, OK i krótkie Wstecz zawsze działają tak samo.</string>
 
     <string name="remote_actions_zoom_mode_label">Tryb powiększania</string>
-    <string name="remote_actions_zoom_mode_note">▲ ▼ powiększają stronę, ◀ ▶ resetują</string>
+    <string name="remote_actions_zoom_mode_note">▲ ▶ powiększają, ▼ ◀ pomniejszają</string>
     <string name="remote_actions_zoom_in_label">Powiększ</string>
     <string name="remote_actions_zoom_out_label">Pomniejsz</string>
-    <string name="zoom_mode_hint">▲ więcej  ·  ▼ mniej  ·  ◀ ▶ reset  ·  OK lub Wstecz: gotowe</string>
+    <string name="zoom_mode_hint">▲ ▶ więcej  ·  ▼ ◀ mniej  ·  OK lub Wstecz: gotowe</string>
     <string name="settings_appearance_text_size">Rozmiar tekstu na stronach</string>
     <string name="settings_appearance_page_zoom">Powiększenie stron</string>
     <string name="settings_appearance_page_zoom_note">Dla każdej strony, której nie powiększyłeś sam. Powiększone strony zachowują własne.</string>

@@ -13,7 +13,7 @@ Back on the home screen returns to the open site.
 - Desktop versions of sites by default; a tab can switch to the mobile one from the menu.
 - Video and full screen ([remote buttons in full screen](../input/README.md#full-screen-videos)).
 - Page zoom (50–200 %): from the menu, Zoom in / out remote buttons, or zoom mode (a remote button:
-  ▲ ▼ zoom, ◀ ▶ back to the default, OK or Back leave). Each site keeps its zoom across restarts;
+  ▲ ▶ bigger, ▼ ◀ smaller, OK or Back leave). Each site keeps its zoom across restarts;
   the rest get the default page zoom (Settings → Appearance). Which sites were zoomed counts as
   history: kept in the app's settings (not cookies), only while history is saved, cleared with the
   whole history; incognito zooms last until the incognito tabs close. Quick OK presses don't zoom the page

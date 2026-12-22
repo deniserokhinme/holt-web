@@ -5,8 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
@@ -102,8 +101,9 @@ fun CursorLayer(app: HoltApp) {
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         } else if (zoomMode) {
-            // Under the top bar, so the address stays readable.
+            // Under the top bar, so the address stays readable; what the buttons do at the bottom.
             ZoomPill(app.page.pageZoom, top = with(density) { cursor.pageRect.top.toDp() })
+            VideoPill(stringResource(R.string.zoom_mode_hint), Alignment.BottomCenter, strong = true)
         } else if (cursor.scrollMode) {
             // Only shown when scroll mode was turned on with an assigned button.
             Text(
@@ -195,28 +195,26 @@ private fun BoxScope.EdgeHint(text: String, alignment: Alignment) {
     )
 }
 
-/** Zoom mode: + over "90 %" over − (▲ ▼), and what the buttons do. */
+/** Zoom mode: one strip, − "90%" +. */
 @Composable
 private fun BoxScope.ZoomPill(zoom: Float, top: androidx.compose.ui.unit.Dp) {
-    Column(
+    Row(
         Modifier
             .align(Alignment.TopCenter)
             .padding(top = top + 16.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Color.Black.copy(alpha = 0.78f))
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(HoltIcons.ZoomIn, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(HoltIcons.ZoomOut, null, tint = Color.White, modifier = Modifier.size(20.dp))
         Text(
             "${(zoom * 100).roundToInt()}%",
-            color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(76.dp),
+            modifier = Modifier.width(64.dp),
         )
-        Icon(HoltIcons.ZoomOut, null, tint = Color.White, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.zoom_mode_hint), color = C.Text2, fontSize = 10.sp)
+        Icon(HoltIcons.ZoomIn, null, tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 
