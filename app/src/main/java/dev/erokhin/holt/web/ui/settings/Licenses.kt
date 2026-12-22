@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -152,26 +154,18 @@ fun LicensePanel(app: HoltApp) {
             Modifier
                 .fillMaxSize()
                 .padding(horizontal = 80.dp, vertical = 28.dp)
+                // ◀ ▶ ▲ ▼ stay in the panel, not on the settings behind it.
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
                 .clip(RoundedCornerShape(18.dp))
                 .background(C.Panel)
                 .padding(horizontal = 26.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("${notice.name} · ${notice.license}", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                    notice.copyright?.let { Text(it, color = C.Text2, fontSize = 11.sp) }
-                    notice.source?.let { Text(stringResource(R.string.settings_about_source_code, it), color = C.Text2, fontSize = 11.sp) }
-                }
-                if (notice.id == "geckoview") {
-                    // Everything inside the engine, with its own licenses, as Firefox lists it.
-                    PillButton(stringResource(R.string.settings_about_engine_components), onClick = {
-                        app.nav.license = null
-                        app.browser.open("about:license")
-                    })
-                    Spacer(Modifier.width(8.dp))
-                }
-                PillButton(stringResource(R.string.common_close), onClick = { app.nav.license = null })
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("${notice.name} · ${notice.license}", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                notice.copyright?.let { Text(it, color = C.Text2, fontSize = 11.sp) }
+                notice.source?.let { Text(stringResource(R.string.settings_about_source_code, it), color = C.Text2, fontSize = 11.sp) }
             }
             Box(
                 Modifier
@@ -184,15 +178,15 @@ fun LicensePanel(app: HoltApp) {
                     .onPreviewKeyEvent { e ->
                         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                         when (e.key) {
-                            Key.DirectionDown -> {
+                            // At the end, ▼ goes on to the buttons below.
+                            Key.DirectionDown -> if (scroll.value < scroll.maxValue) {
                                 scope.launch { scroll.animateScrollBy(step) }
                                 true
-                            }
-                            // At the top, ▲ goes on to the buttons.
-                            Key.DirectionUp -> if (scroll.value > 0) {
+                            } else false
+                            Key.DirectionUp -> {
                                 scope.launch { scroll.animateScrollBy(-step) }
                                 true
-                            } else false
+                            }
                             else -> false
                         }
                     }
@@ -202,7 +196,19 @@ fun LicensePanel(app: HoltApp) {
             ) {
                 Text(text, color = C.Text2, fontSize = 11.sp, lineHeight = 16.sp, fontFamily = Fonts.byId("geist_mono").family)
             }
-            Text(stringResource(R.string.settings_about_license_hint), color = C.Muted, fontSize = 10.sp)
+            // The hint, and the buttons under the text.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_about_license_hint), color = C.Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                if (notice.id == "geckoview") {
+                    // Everything inside the engine, with its own licenses, as Firefox lists it.
+                    PillButton(stringResource(R.string.settings_about_engine_components), onClick = {
+                        app.nav.license = null
+                        app.browser.open("about:license")
+                    })
+                    Spacer(Modifier.width(8.dp))
+                }
+                PillButton(stringResource(R.string.common_close), onClick = { app.nav.license = null })
+            }
         }
     }
     FocusSoon(textFocus, notice.id)

@@ -92,7 +92,8 @@ fun AutoClearChoice(app: HoltApp, gap: androidx.compose.ui.unit.Dp = 8.dp) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(if (gap > 8.dp) gap else 4.dp)) {
         AutoClear.entries.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            // As tall as each other (one has a note under its title).
+            dev.erokhin.holt.web.ui.settings.OptionPair(gap) {
                 pair.forEach { rule ->
                     OptionRow(
                         stringResource(rule.label),

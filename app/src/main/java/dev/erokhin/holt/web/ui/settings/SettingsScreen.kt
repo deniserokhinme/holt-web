@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -104,6 +106,9 @@ private fun SettingsLayout(app: HoltApp) {
                 .width(326.dp)
                 .fillMaxHeight()
                 .background(C.Panel)
+                // Back from the open section (◀), the focus returns to its own item in the list,
+                // not to whichever item happens to be nearest.
+                .focusRestorer(first)
                 // On a short screen the last sections scroll into view when they get focus.
                 .verticalScroll(rememberScrollState())
                 .padding(start = 46.dp, end = 16.dp, top = 26.dp, bottom = 26.dp),
@@ -191,11 +196,31 @@ internal fun Note(text: String, color: Color = C.Muted) {
     Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
 }
 
+/**
+ * A section's title. [focusable]: the focus can rest on it, for a section whose items keep
+ * ◀ ▶ for themselves (sliders): from here ◀ goes back to the list of sections.
+ */
 @Composable
-internal fun Heading(title: String, subtitle: String? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = C.Text, fontSize = 28.sp)
-        if (subtitle != null) Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
+internal fun Heading(title: String, subtitle: String? = null, focusable: Boolean = false) {
+    val text = @Composable {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = C.Text, fontSize = 28.sp)
+            if (subtitle != null) Text(subtitle, color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
+        }
+    }
+    if (!focusable) {
+        text()
+        return
+    }
+    FocusBox(
+        onClick = {},
+        modifier = Modifier.offset(x = (-10).dp),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        focusedColor = TileFocusedColor,
+        grow = false,
+    ) {
+        Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { text() }
     }
 }
 
@@ -293,12 +318,17 @@ private fun Modifier.toSectionEdges() = layout { measurable, constraints ->
     layout(constraints.maxWidth, placeable.height) { placeable.place(-start, 0) }
 }
 
+/**
+ * A choice that fills its width; the [note] goes under the title and long text wraps, so nothing
+ * is cut off. Side by side in an [OptionPair] both are as tall as the taller one.
+ */
 @Composable
 internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     FocusBox(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(48.dp),
+        // As tall as its neighbour only in a pair: in a dialog's column it would fill the screen.
+        modifier = modifier.fillMaxWidth().then(if (InPair.current) Modifier.fillMaxHeight() else Modifier).heightIn(min = 48.dp),
         shape = shape,
         color = TileColor,
         focusedColor = TileFocusedColor,
@@ -306,18 +336,36 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
     ) {
         Row(
             Modifier
-                .fillMaxSize()
-                .padding(horizontal = 17.dp),
+                .fillMaxWidth()
+                .then(if (InPair.current) Modifier.fillMaxHeight() else Modifier)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ChoiceMark(selected)
-            Spacer(Modifier.width(13.dp))
-            Text(title, color = C.Text, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.weight(1f))
-            if (note != null) Text(note, color = C.Muted, fontSize = 12.sp, maxLines = 1)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(title, color = C.Text, fontSize = 16.sp, lineHeight = 20.sp)
+                if (note != null) Text(note, color = C.Text2, fontSize = 11.sp, lineHeight = 14.sp)
+            }
         }
     }
 }
+
+/** Two [OptionRow]s side by side, as tall as each other. */
+@Composable
+internal fun OptionPair(gap: androidx.compose.ui.unit.Dp = 16.dp, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(InPair provides true) {
+        Row(
+            Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            content = content,
+        )
+    }
+}
+
+/** Inside an [OptionPair]: its rows fill its height. */
+private val InPair = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 @Composable
 internal fun TextInput(value: String, placeholder: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, onDone: () -> Unit) {
@@ -341,7 +389,7 @@ private fun SearchSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_search_title), stringResource(R.string.settings_search_subtitle))
     // Two per row; a long name makes its tile wider instead of being cut off.
     SearchEngines.all.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        OptionPair {
             pair.forEach { engine ->
                 Choice(engine.name, app.settings.engineId == engine.id, minWidth = TILE_WIDTH) {
                     app.settings.selectEngine(engine.id)
@@ -369,7 +417,7 @@ private fun SearchSection(app: HoltApp) {
 
 @Composable
 private fun CursorSection(app: HoltApp) {
-    Heading(stringResource(R.string.settings_cursor_title), stringResource(R.string.settings_cursor_subtitle))
+    Heading(stringResource(R.string.settings_cursor_title), stringResource(R.string.settings_cursor_subtitle), focusable = true)
     Label(stringResource(R.string.settings_cursor_speed))
     ValueSlider(
         app.settings.cursorSpeed, 0.3f, 3f,
@@ -473,18 +521,18 @@ internal fun ValueSlider(
 private fun SitesSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_sites_title), stringResource(R.string.settings_sites_subtitle))
     // Each choice is a pair side by side, like the search engines.
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    OptionPair {
         OptionRow(stringResource(R.string.settings_sites_desktop), stringResource(R.string.settings_sites_recommended), app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(true) }
         OptionRow(stringResource(R.string.settings_sites_mobile), null, !app.settings.desktopMode, Modifier.weight(1f)) { app.settings.changeDesktopMode(false) }
     }
     Label(stringResource(R.string.settings_sites_on_start))
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    OptionPair {
         OptionRow(stringResource(R.string.settings_sites_start_home), null, !app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(false) }
         OptionRow(stringResource(R.string.settings_sites_start_last), stringResource(R.string.settings_sites_start_last_note), app.settings.restoreSession, Modifier.weight(1f)) { app.settings.changeRestoreSession(true) }
     }
     Label(stringResource(R.string.settings_sites_outside_links))
     dev.erokhin.holt.web.state.SettingsController.LinkOpening.entries.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        OptionPair {
             pair.forEach { how ->
                 OptionRow(stringResource(how.label), null, app.settings.outsideLinks == how, Modifier.weight(1f)) { app.settings.changeOutsideLinks(how) }
             }
@@ -492,7 +540,7 @@ private fun SitesSection(app: HoltApp) {
         }
     }
     Label(stringResource(R.string.settings_sites_history))
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    OptionPair {
         OptionRow(stringResource(R.string.settings_sites_save_history), stringResource(R.string.settings_sites_save_history_note), app.settings.saveHistory, Modifier.weight(1f)) { app.settings.changeSaveHistory(true) }
         OptionRow(stringResource(R.string.settings_sites_no_history), stringResource(R.string.settings_sites_deletes_saved), !app.settings.saveHistory, Modifier.weight(1f)) {
             if (app.settings.saveHistory) {
@@ -518,7 +566,7 @@ private fun SitesSection(app: HoltApp) {
 @Composable
 private fun ContinueWatchingChoice(app: HoltApp) {
     Label(stringResource(R.string.settings_watching_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    OptionPair {
         OptionRow(stringResource(R.string.settings_watching_on), stringResource(R.string.settings_watching_on_note), app.settings.rememberVideos, Modifier.weight(1f)) {
             app.settings.changeRememberVideos(true)
         }

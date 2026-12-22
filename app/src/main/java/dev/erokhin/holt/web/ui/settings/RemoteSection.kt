@@ -90,7 +90,7 @@ private val edgeActions: List<RemoteAction?> = listOf(
 private fun EdgeChoice(title: String, selected: RemoteAction?, onSelect: (RemoteAction?) -> Unit) {
     Label(title)
     edgeActions.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        OptionPair {
             pair.forEach { action ->
                 OptionRow(stringResource(action?.label ?: R.string.settings_remote_nothing), null, action == selected, Modifier.weight(1f)) { onSelect(action) }
             }

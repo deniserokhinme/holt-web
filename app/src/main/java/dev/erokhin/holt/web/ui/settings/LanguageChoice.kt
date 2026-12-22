@@ -1,12 +1,9 @@
 package dev.erokhin.holt.web.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 
@@ -27,7 +24,7 @@ fun LanguageChoice(app: HoltApp) {
     val choices = listOf("" to stringResource(R.string.settings_language_system)) + languages.available.map { it.code to it.name }
     val chosen = languages.chosen
     choices.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        OptionPair {
             pair.forEach { (code, name) ->
                 OptionRow(name, if (code.isEmpty()) languages.systemName() else null, chosen == code, Modifier.weight(1f)) {
                     languages.choose(code)

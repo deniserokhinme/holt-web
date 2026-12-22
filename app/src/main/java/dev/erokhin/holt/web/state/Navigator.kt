@@ -76,8 +76,9 @@ class Navigator(private val hasPage: () -> Boolean) {
         show(Screen.HISTORY)
     }
 
-    fun showSettings(section: String = "search") {
-        settingsSection = section
+    /** Opens Settings on [section], or on the one open last time. */
+    fun showSettings(section: String? = null) {
+        if (section != null) settingsSection = section
         show(Screen.SETTINGS)
     }
 
