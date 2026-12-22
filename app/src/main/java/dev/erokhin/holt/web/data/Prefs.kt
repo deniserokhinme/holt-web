@@ -48,6 +48,11 @@ class Prefs(context: Context) {
         get() = sp.getFloat("cursor_size", 1f)
         set(v) = sp.edit().putFloat("cursor_size", v).apply()
 
+    /** Holding OK on a site brings up the ring of modes after this long; 0: never (see input/ModeWheel). */
+    var modeWheelMs: Long
+        get() = sp.getLong("mode_wheel_ms", 1000L)
+        set(v) = sp.edit().putLong("mode_wheel_ms", v).apply()
+
     /** Text size on sites, 0.5 … 1.5 (Settings → Appearance). */
     var textSize: Float
         get() = sp.getFloat("text_size", 1f)

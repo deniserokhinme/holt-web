@@ -16,7 +16,7 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 |---|---|
 | Arrows | move the cursor: a short press moves a little, holding accelerates |
 | OK | click |
-| Hold OK | link menu / text selection / paste into a field |
+| Hold OK | a ring of modes around the cursor (see below); let go without an arrow: link menu / text selection / paste into a field |
 | Channel + / − | scroll the page |
 | ▲ at the top edge | top bar (◀ ▶ between buttons, ▼ back to the page) |
 | ◀ at the left edge | browser menu (can be changed) |
@@ -26,6 +26,14 @@ Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
 
 At the top and bottom edges the cursor scrolls the page. After a few seconds without moving, the
 cursor hides; any arrow brings it back.
+
+**The ring of modes**: hold OK for a second and a ring comes up around the cursor. While still
+holding OK, an arrow points at a mode and its section grows: ▲ scroll, ▼ select text from the
+cursor, ◀ zoom, ▶ video controls (on a page with a video). Another arrow points elsewhere;
+letting go of OK turns on the one pointed at. Back leaves the mode. Letting go of OK without an
+arrow is a right click, as holding OK always was. Settings → Cursor: the ring after 0.5 s, after 1 s, or
+never (then holding OK is the right click straight away). (Code: [`ModeWheel`](ModeWheel.kt),
+[`state/Modes`](../state/Modes.kt).)
 
 ## Screen edges
 Near an edge that does something, a handle appears on it with a hint, e.g. “Press ◀ again for the

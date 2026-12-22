@@ -27,6 +27,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.sin
+import dev.erokhin.holt.web.state.Mode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -70,6 +80,8 @@ fun CursorLayer(app: HoltApp) {
     Box(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val scale = app.settings.cursorSize
+        // Under the cursor, which stays visible in its middle.
+        if (cursor.wheel.shown) ModeRing(cursor.x, cursor.y, cursor.wheel.focused, video = app.engine.current.hasVideo)
         Canvas(Modifier.fillMaxSize().alpha(alpha)) {
             drawCursor(Offset(cursor.x, cursor.y), scale, cursor.pressed)
         }
@@ -150,6 +162,128 @@ private fun DrawScope.drawCursor(c: Offset, scale: Float, pressed: Boolean) {
     drawCircle(ringColor, radius, c, style = Stroke(width = 1.5.dp.toPx() * scale))
     drawCircle(Color.White, 1.5.dp.toPx() * scale, c)
     if (pressed) drawCircle(C.Accent.copy(alpha = 0.22f), radius + 4.dp.toPx() * scale, c)
+}
+
+/**
+ * Holding OK: the modes around the cursor at ([x], [y]) (see input/ModeWheel). An arrow points
+ * at one, [focused], which grows; letting go of OK turns it on.
+ * [video]: the page has a video (or Video does nothing).
+ */
+@Composable
+private fun ModeRing(x: Float, y: Float, focused: Mode?, video: Boolean) {
+    val density = LocalDensity.current
+    val px = { dp: Float -> with(density) { dp.dp.toPx() } }
+    val fill = ringFill()
+    // ▲ ▶ ▼ ◀: the angle each mode's quarter is centred on (0 = right, 90 = down).
+    val quarters = listOf(Mode.SCROLL to -90f, Mode.VIDEO to 0f, Mode.SELECT to 90f, Mode.ZOOM to 180f)
+    // 0..1 per quarter: how far it has grown.
+    val grow = quarters.map { (mode, _) ->
+        animateFloatAsState(if (mode == focused) 1f else 0f, label = "ring_${mode.name}").value
+    }
+    // One layer, so the round corners (a stroke over the fill) don't show through each other.
+    Canvas(Modifier.fillMaxSize().graphicsLayer(alpha = RING_ALPHA)) {
+        val corner = px(RING_CORNER)
+        val edge = px(1f)
+        val outline = Color.Black.copy(alpha = if (C.flavor.isLight) 0.16f else 0.4f)
+        val c = Offset(x, y)
+        // Each a quarter of a ring with an even gap to the next one. Drawn a corner smaller all
+        // round and stroked a corner wide with round joins: rounded corners.
+        val sectors = quarters.mapIndexed { i, (_, deg) ->
+            val inner = px(RING_INNER - RING_GROW_IN * grow[i])
+            val outer = px(RING_OUTER + RING_GROW_OUT * grow[i])
+            ringSector(x, y, inner + corner, outer - corner, deg, px(RING_GAP) + 2f * corner)
+        }
+        drawCircle(outline, px(RING_DISC) + edge, c)
+        for (s in sectors) drawPath(s, outline, style = Stroke(width = 2f * (corner + edge), join = StrokeJoin.Round))
+        drawCircle(fill, px(RING_DISC), c)
+        for (s in sectors) {
+            drawPath(s, fill)
+            drawPath(s, fill, style = Stroke(width = 2f * corner, join = StrokeJoin.Round))
+        }
+    }
+    val names = mapOf(
+        Mode.SCROLL to stringResource(R.string.wheel_scroll),
+        Mode.VIDEO to stringResource(R.string.wheel_video),
+        Mode.SELECT to stringResource(R.string.wheel_select),
+        Mode.ZOOM to stringResource(R.string.wheel_zoom),
+    )
+    quarters.forEachIndexed { i, (mode, deg) ->
+        // In the middle of the quarter, moving out with it as it grows.
+        val r = px((RING_INNER + RING_OUTER) / 2f + (RING_GROW_OUT - RING_GROW_IN) / 2f * grow[i])
+        val a = Math.toRadians(deg.toDouble())
+        RingLabel(
+            names.getValue(mode), x + r * cos(a).toFloat(), y + r * sin(a).toFloat(),
+            enabled = mode != Mode.VIDEO || video, scale = 1f + 0.15f * grow[i],
+        )
+    }
+    // Nothing pointed at yet: what letting go does.
+    if (focused == null) {
+        RingLabel(stringResource(R.string.wheel_release), x, y + px(RING_OUTER + RING_GROW_OUT + 16f), enabled = true, hint = true)
+    }
+}
+
+/** The ring's colour: white on a light theme, dark grey on a dark one (drawn at [RING_ALPHA]). */
+private fun ringFill(): Color = if (C.flavor.isLight) Color.White else C.Surface
+
+/**
+ * A quarter of a ring between radii [inner] and [outer] around ([cx], [cy]), centred on
+ * [centreDeg] (0 = right, 90 = down). Its sides keep [gap] / 2 away from the diagonals, so the
+ * gap between two quarters is as wide all along.
+ */
+private fun ringSector(cx: Float, cy: Float, inner: Float, outer: Float, centreDeg: Float, gap: Float): Path {
+    fun inset(r: Float) = Math.toDegrees(asin((gap / 2f / r).toDouble())).toFloat()
+    val outerStart = centreDeg - 45f + inset(outer)
+    val outerSweep = 90f - 2f * inset(outer)
+    val innerEnd = centreDeg + 45f - inset(inner)
+    val innerSweep = 90f - 2f * inset(inner)
+    return Path().apply {
+        arcTo(Rect(cx - outer, cy - outer, cx + outer, cy + outer), outerStart, outerSweep, forceMoveTo = true)
+        arcTo(Rect(cx - inner, cy - inner, cx + inner, cy + inner), innerEnd, -innerSweep, forceMoveTo = false)
+        close()
+    }
+}
+
+/** The ring's sizes, in dp: the disc under the cursor, the quarters around it, the gaps. */
+private const val RING_DISC = 44f
+private const val RING_INNER = 54f
+private const val RING_OUTER = 106f
+private const val RING_GAP = 10f
+private const val RING_CORNER = 10f
+
+/** How much the quarter pointed at grows, in dp: inwards and outwards. */
+private const val RING_GROW_IN = 4f
+private const val RING_GROW_OUT = 14f
+
+/** Nearly opaque: the page only just shows through. */
+private const val RING_ALPHA = 0.94f
+
+/** One choice on the ring, centred on ([cx], [cy]) in screen pixels, kept on screen. */
+@Composable
+private fun RingLabel(text: String, cx: Float, cy: Float, enabled: Boolean, hint: Boolean = false, scale: Float = 1f) {
+    Text(
+        text,
+        color = when {
+            hint -> C.Text2
+            enabled -> C.Text
+            else -> C.Text.copy(alpha = 0.35f)
+        },
+        fontSize = if (hint) 10.sp else 12.sp * scale,
+        fontWeight = if (hint) FontWeight.Medium else FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+        lineHeight = 15.sp * scale,
+        modifier = Modifier
+            .layout { measurable, constraints ->
+                val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                val px = (cx - p.width / 2f).roundToInt().coerceIn(0, (constraints.maxWidth - p.width).coerceAtLeast(0))
+                val py = (cy - p.height / 2f).roundToInt().coerceIn(0, (constraints.maxHeight - p.height).coerceAtLeast(0))
+                layout(constraints.maxWidth, constraints.maxHeight) { p.place(px, py) }
+            }
+            .then(
+                // Under the ring, over the page: a backing like the ring's.
+                if (hint) Modifier.clip(RoundedCornerShape(9.dp)).background(ringFill().copy(alpha = RING_ALPHA)).padding(horizontal = 11.dp, vertical = 6.dp)
+                else Modifier.widthIn(max = 76.dp),
+            ),
+    )
 }
 
 /** The cursor at a given size, for the setting that changes it. */

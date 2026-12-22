@@ -464,6 +464,17 @@
     <string name="settings_cursor_keys1">OK – klicken · ▶❚❚ – Cursor / Scrollmodus · Zurück – vorherige Seite</string>
     <string name="settings_cursor_keys2">CH + / CH − – eine Seite hoch / runter · Menü – Browsermenü</string>
     <string name="settings_cursor_keys3">Cursor am unteren Rand scrollt die Seite · ▲ oben führt zur oberen Leiste</string>
+    <string name="settings_wheel_title">OK auf einer Seite halten</string>
+    <string name="settings_wheel_half">Modi nach 0,5 s</string>
+    <string name="settings_wheel_one">Modi nach 1 s</string>
+    <string name="settings_wheel_off">Rechtsklick</string>
+    <string name="settings_wheel_note">Ein Ring um den Cursor: ▲ scrollen, ▼ Text markieren, ◀ zoomen, ▶ Video. Ein Pfeil wählt aus, OK loslassen schaltet es ein; ohne Pfeil ist es ein Rechtsklick.</string>
+    <string name="settings_wheel_off_note">OK halten ist sofort ein Rechtsklick, ohne Ring.</string>
+    <string name="wheel_scroll">Scrollen</string>
+    <string name="wheel_select">Text markieren</string>
+    <string name="wheel_zoom">Zoom</string>
+    <string name="wheel_video">Video</string>
+    <string name="wheel_release">Loslassen: Rechtsklick</string>
     <string name="settings_cursor_nothing">nichts</string>
     <string name="settings_cursor_edges">◀ am linken Rand – %1$s · ▶ am rechten Rand – %2$s</string>
 

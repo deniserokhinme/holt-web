@@ -67,7 +67,7 @@ class HoltApp(context: Context) {
     /** The cursor's modes (scroll, zoom, video controls, selecting text): one at a time. */
     val modes = Modes(
         mapOf(
-            Mode.SELECT to part({ cursor.selecting }, start = {}, stop = cursor::cancelSelection),
+            Mode.SELECT to part({ cursor.selecting }, start = ::selectAtCursor, stop = cursor::cancelSelection),
             Mode.ZOOM to part({ page.zoomMode }, start = page::toggleZoomMode, stop = page::stopZoomMode),
             // Full screen, "on" switches between the video and the cursor (see VideoControls.toggle).
             Mode.VIDEO to part({ video.pageMode }, start = video::toggle, stop = video::stop),
@@ -294,6 +294,12 @@ class HoltApp(context: Context) {
      * A long press on the page just ended. If it selected plain text, the cursor starts selecting
      * from there: moving extends the selection, OK finishes it. Returns true if it started.
      */
+    /** Starts selecting text right where the cursor is (from the ring of modes, see ModeWheel). */
+    private fun selectAtCursor() {
+        val rect = cursor.pageRect
+        if (nav.overlay == Overlay.NONE && page.beginSelection(cursor.x - rect.left, cursor.y - rect.top)) cursor.beginSelection()
+    }
+
     fun startPendingSelection(): Boolean {
         if (!page.takePendingSelection()) return false
         val rect = cursor.pageRect
@@ -375,6 +381,12 @@ class HoltApp(context: Context) {
         override fun onLongPress() = page.onLongPress()
 
         override fun onLongPressReleased() = startPendingSelection()
+
+        override fun onWheelPick(mode: Mode) {
+            if (!onPage()) return
+            if (mode == Mode.VIDEO && !engine.current.hasVideo) return
+            modes.enter(mode)
+        }
 
         override fun onRightEdgePush() = edge(keys.rightEdge)
 

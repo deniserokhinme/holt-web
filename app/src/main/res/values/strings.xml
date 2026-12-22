@@ -474,6 +474,17 @@
     <string name="settings_cursor_keys1">OK — click · ▶❚❚ — cursor / scroll mode · Back — previous page</string>
     <string name="settings_cursor_keys2">CH + / CH − — scroll a page up / down · Menu — browser menu</string>
     <string name="settings_cursor_keys3">Cursor at the bottom edge scrolls the page · ▲ at the top goes to the top bar</string>
+    <string name="settings_wheel_title">Holding OK on a site</string>
+    <string name="settings_wheel_half">Modes after 0.5 s</string>
+    <string name="settings_wheel_one">Modes after 1 s</string>
+    <string name="settings_wheel_off">Right click</string>
+    <string name="settings_wheel_note">A ring around the cursor: ▲ scroll, ▼ select text, ◀ zoom, ▶ video. An arrow points at one, letting go of OK turns it on; without an arrow it is a right click.</string>
+    <string name="settings_wheel_off_note">Holding OK is a right click right away, with no ring.</string>
+    <string name="wheel_scroll">Scroll</string>
+    <string name="wheel_select">Select text</string>
+    <string name="wheel_zoom">Zoom</string>
+    <string name="wheel_video">Video</string>
+    <string name="wheel_release">Let go: right click</string>
     <string name="settings_cursor_nothing">nothing</string>
     <string name="settings_cursor_edges">◀ at the left edge — %1$s · ▶ at the right edge — %2$s</string>
 

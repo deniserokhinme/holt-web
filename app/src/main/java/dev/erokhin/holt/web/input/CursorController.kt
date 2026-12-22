@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.state.Controllers
+import dev.erokhin.holt.web.state.Mode
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -27,7 +28,9 @@ import kotlin.math.sign
  *   a hold) take bigger and bigger steps, and the cursor glides between them. A real remote's
  *   quick presses stay small steps: that's aiming, holding is for speed.
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
- * - OK is a finger tap; holding OK is a long press (Gecko's context menu, text selection).
+ * - OK is a finger tap. Holding OK brings up a ring of modes around the cursor ([ModeWheel]),
+ *   and letting go without picking one is a long press (Gecko's context menu, text selection);
+ *   with the ring off, holding OK is that long press right away.
  * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
  *
  * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
@@ -69,6 +72,16 @@ class CursorController(
 
         /** Text selection cancelled (Back). */
         fun onSelectionCancel() {}
+
+        /** A mode was picked on the ring that holding OK brings up. */
+        fun onWheelPick(mode: Mode) {}
+    }
+
+    /** The ring of modes that holding OK brings up (its delay: Settings → Cursor). */
+    val wheel = ModeWheel()
+
+    private val showWheel = Runnable {
+        if (wheel.due(SystemClock.uptimeMillis())) touch()
     }
 
     var x by mutableFloatStateOf(0f)
@@ -142,6 +155,15 @@ class CursorController(
                 return
             }
             barHold = false
+        }
+        // OK held: an arrow points at a mode on the ring once it's up, and does nothing before.
+        // Key-ups go on (an arrow pressed before OK must still stop the cursor).
+        if (wheel.holding && g !is Gesture.Ok) {
+            if (g is Gesture.Arrow && g.down) {
+                if (g.repeat == 0) wheel.point(g.dx, g.dy)
+                return
+            }
+            if (g is Gesture.Stick) return
         }
         when (g) {
             is Gesture.Arrow -> onArrow(g)
@@ -225,6 +247,8 @@ class CursorController(
 
     private fun onOk(g: Gesture.Ok) {
         touch()
+        // Before the modes: letting go of the OK that picked one mustn't also leave it.
+        if (wheel.on && onWheelOk(g)) return
         if (scrollMode) {
             // In scroll mode OK brings the cursor back.
             if (!g.down) scrollMode = false
@@ -249,8 +273,50 @@ class CursorController(
             pointer.up()
             return
         }
-        // A phone app's long press (two taps a second apart, see PhoneGestures): the finger
-        // stays down long enough to be a long press.
+        holdFinger()
+    }
+
+    /**
+     * OK with the ring of modes on: the page is only pressed once OK is let go, as a click or a
+     * long press, so the ring has the time to come up first. Returns false if OK isn't the ring's.
+     */
+    private fun onWheelOk(g: Gesture.Ok): Boolean {
+        if (g.down) {
+            if (scrollMode || selecting) return false
+            if (g.repeat == 0) {
+                pressed = true
+                pointer.up() // a phone long press still being held
+                wheel.down(SystemClock.uptimeMillis())
+                engine.view.removeCallbacks(showWheel)
+                engine.view.postDelayed(showWheel, wheel.delayMs)
+            }
+            return true
+        }
+        if (!wheel.holding) return false
+        engine.view.removeCallbacks(showWheel)
+        pressed = false
+        // A phone app's long press (see PhoneGestures) is a long press, whatever the ring.
+        val release = if (g.longTap) ModeWheel.Release.RightClick.also { wheel.cancel() } else wheel.up(SystemClock.uptimeMillis())
+        when (release) {
+            ModeWheel.Release.Click -> {
+                pointer.down(LONG_PRESS_MS) {}
+                pointer.up()
+            }
+            ModeWheel.Release.RightClick -> {
+                pointer.down(LONG_PRESS_MS, callbacks::onLongPress)
+                holdFinger()
+            }
+            is ModeWheel.Release.Picked -> callbacks.onWheelPick(release.mode)
+        }
+        return true
+    }
+
+    /**
+     * OK was let go, but it's a long press (a phone app's two taps a second apart, see
+     * PhoneGestures, or OK let go with the ring up): the finger on the page stays down long
+     * enough to be a long press, then lets go.
+     */
+    private fun holdFinger() {
         val press = pointer.currentPress
         engine.view.postDelayed({
             if (pointer.currentPress !== press) return@postDelayed
@@ -482,7 +548,7 @@ class CursorController(
         }
 
     /** OK is being held (its key-up must still reach us, even if a menu opened meanwhile). */
-    val pressing: Boolean get() = pointer.pressing
+    val pressing: Boolean get() = pointer.pressing || wheel.holding
 
     private fun wheel(dx: Float, dy: Float) = pointer.wheel(dx, dy)
 
