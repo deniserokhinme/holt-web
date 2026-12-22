@@ -1,7 +1,7 @@
 package dev.erokhin.holt.web.ui.browser
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +51,7 @@ fun QuickHistoryPanel(app: HoltApp) {
         if (app.nav.quickShowsLikes) app.library.likes().take(8) else app.library.recent(8)
     }
     val first = remember { FocusRequester() }
+    val tab = remember { FocusRequester() }
     val res = resources()
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
         Column(
@@ -63,11 +64,10 @@ fun QuickHistoryPanel(app: HoltApp) {
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Surface2).padding(3.dp),
-            ) {
-                Segment(stringResource(R.string.quick_history), HoltIcons.Clock, !app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = false }
-                Segment(stringResource(R.string.quick_likes), Icons.Filled.Favorite, app.nav.quickShowsLikes, Modifier.weight(1f)) { app.nav.quickShowsLikes = true }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val likes = app.nav.quickShowsLikes
+                Segment(stringResource(R.string.quick_history), HoltIcons.Clock, !likes, Modifier.weight(1f).then(if (!likes) Modifier.focusRequester(tab) else Modifier)) { app.nav.quickShowsLikes = false }
+                Segment(stringResource(R.string.quick_likes), Icons.Filled.Favorite, likes, Modifier.weight(1f).then(if (likes) Modifier.focusRequester(tab) else Modifier)) { app.nav.quickShowsLikes = true }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (items.isEmpty()) {
@@ -97,8 +97,10 @@ fun QuickHistoryPanel(app: HoltApp) {
             }
             AccentBox(
                 onClick = { app.nav.showHistory(likesOnly = app.nav.quickShowsLikes) },
-                modifier = Modifier.fillMaxWidth().height(32.dp).border(1.dp, C.Border, RoundedCornerShape(10.dp)),
+                modifier = Modifier.fillMaxWidth().height(32.dp),
                 shape = RoundedCornerShape(10.dp),
+                color = C.Surface2,
+                focusScale = 1.02f,
             ) { lit ->
                 val tint = if (lit) C.OnAccent else C.Text
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -110,21 +112,25 @@ fun QuickHistoryPanel(app: HoltApp) {
             Text(stringResource(R.string.quick_closes), color = C.Muted, fontSize = 10.sp)
         }
     }
-    FocusSoon(first, app.nav.quickShowsLikes)
+    // On opening: the first page, or the tabs when there's none. Not again when the tab changes:
+    // the tab changes as the focus moves along the tabs, and the focus stays there.
+    FocusSoon(if (items.isEmpty()) tab else first)
 }
 
 @Composable
 private fun Segment(label: String, icon: ImageVector, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    // The chosen one stays light, so it isn't mistaken for the focused one (the accent).
+    // A tab is chosen as soon as the focus is on it (no OK needed), so the focused one is
+    // always the chosen one. Out of focus the chosen one is grey, like a section in Settings.
     AccentBox(
         onClick = onClick,
-        modifier = modifier.height(28.dp),
+        modifier = modifier.height(28.dp).onFocusChanged { if (it.isFocused && !active) onClick() },
         shape = RoundedCornerShape(7.dp),
-        color = if (active) C.Text else Color.Transparent,
+        active = active,
+        focusScale = 1f,
     ) { lit ->
         val tint = when {
             lit -> C.OnAccent
-            active -> C.Bg
+            active -> C.Text
             else -> C.Text2
         }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
