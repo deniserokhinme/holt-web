@@ -22,8 +22,9 @@ import dev.erokhin.holt.web.ui.home.*
 import dev.erokhin.holt.web.ui.theme.*
 
 /**
- * Settings → Appearance: themes, fonts, home background and accent color as rows of choices
- * that scroll sideways, then the default site zoom and text size, then the Christmas vibe.
+ * Settings → Appearance: themes, fonts and home background as grids of two columns, the
+ * accent colors as a row that scrolls sideways, then the default site zoom and text size,
+ * then the Christmas vibe.
  */
 @Composable
 internal fun AppearanceSection(app: HoltApp) {
@@ -31,46 +32,40 @@ internal fun AppearanceSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_appearance_title))
 
     Label(stringResource(R.string.settings_appearance_theme))
-    ChoiceRow {
-        Catppuccin.flavors.forEach { f ->
-            Choice(
-                f.name,
-                C.flavor.id == f.id,
-                subtitle = stringResource(if (f.isLight) R.string.settings_appearance_light else R.string.settings_appearance_dark)
-                    .replaceFirstChar { it.titlecase(locale) },
-                minWidth = TILE_WIDTH,
-            ) { app.settings.changeTheme(f.id) }
-        }
+    ChoiceGrid(Catppuccin.flavors) { f ->
+        Choice(
+            f.name,
+            C.flavor.id == f.id,
+            subtitle = stringResource(if (f.isLight) R.string.settings_appearance_light else R.string.settings_appearance_dark)
+                .replaceFirstChar { it.titlecase(locale) },
+            minWidth = TILE_WIDTH,
+        ) { app.settings.changeTheme(f.id) }
     }
 
     Label(stringResource(R.string.settings_appearance_font))
-    ChoiceRow {
-        Fonts.options.forEach { f ->
-            // Each in its own font.
-            Choice(
-                if (f.id == "system") stringResource(R.string.settings_appearance_font_system) else f.name,
-                C.fontId == f.id,
-                subtitle = "Aa Holt Web",
-                font = f.family,
-                minWidth = TILE_WIDTH,
-            ) { app.settings.changeFont(f.id) }
-        }
+    ChoiceGrid(Fonts.options) { f ->
+        // Each in its own font.
+        Choice(
+            if (f.id == "system") stringResource(R.string.settings_appearance_font_system) else f.name,
+            C.fontId == f.id,
+            subtitle = "Aa Holt Web",
+            font = f.family,
+            minWidth = TILE_WIDTH,
+        ) { app.settings.changeFont(f.id) }
     }
 
     Label(stringResource(R.string.settings_appearance_background))
-    ChoiceRow {
-        Wallpapers.options().forEach { (id, label) ->
-            val selected = app.settings.wallpaper == id || (app.settings.wallpaper == "file" && id == "gallery" && app.settings.wallpaperFile.endsWith("wallpaper_tv.img"))
-            Choice(stringResource(label), selected) {
-                when (id) {
-                    "gallery" -> app.nav.showImagePicker = true
-                    else -> app.settings.changeWallpaper(id)
-                }
+    // Set from a page (right click → use as home background): shown only while it's the one.
+    val backgrounds: List<Pair<String, Int>> = Wallpapers.options() +
+        if (app.settings.wallpaper == "url") listOf("url" to R.string.settings_appearance_wallpaper_url) else emptyList<Pair<String, Int>>()
+    ChoiceGrid(backgrounds) { (id, label) ->
+        val selected = app.settings.wallpaper == id || (app.settings.wallpaper == "file" && id == "gallery" && app.settings.wallpaperFile.endsWith("wallpaper_tv.img"))
+        Choice(stringResource(label), selected, minWidth = TILE_WIDTH) {
+            when (id) {
+                "url" -> Unit
+                "gallery" -> app.nav.showImagePicker = true
+                else -> app.settings.changeWallpaper(id)
             }
-        }
-        // Set from a page (right click → use as home background): shown only while it's the one.
-        if (app.settings.wallpaper == "url") {
-            Choice(stringResource(R.string.settings_appearance_wallpaper_url), selected = true) {}
         }
     }
 
@@ -104,8 +99,9 @@ internal fun AppearanceSection(app: HoltApp) {
     ) { app.settings.changeTextSize(it) }
 
     Label(stringResource(R.string.settings_appearance_christmas))
-    ChoiceRow {
-        Choice(stringResource(R.string.common_on), app.settings.christmas) { app.settings.changeChristmas(true) }
-        Choice(stringResource(R.string.common_off), !app.settings.christmas) { app.settings.changeChristmas(false) }
+    ChoiceGrid(listOf(true, false)) { on ->
+        Choice(stringResource(if (on) R.string.common_on else R.string.common_off), app.settings.christmas == on, minWidth = TILE_WIDTH) {
+            app.settings.changeChristmas(on)
+        }
     }
 }

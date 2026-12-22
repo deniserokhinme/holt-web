@@ -412,6 +412,14 @@ internal fun OptionPair(gap: androidx.compose.ui.unit.Dp = 16.dp, content: @Comp
     }
 }
 
+/** [items] two to a row, like a grid of [TILE_WIDTH] tiles. */
+@Composable
+internal fun <T> ChoiceGrid(items: List<T>, item: @Composable (T) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        items.chunked(2).forEach { pair -> OptionPair { pair.forEach { item(it) } } }
+    }
+}
+
 /** Inside an [OptionPair]: its rows fill its height. */
 private val InPair = androidx.compose.runtime.staticCompositionLocalOf { false }
 
@@ -436,13 +444,9 @@ internal fun TextInput(value: String, placeholder: String, onChange: (String) ->
 private fun SearchSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_search_title), stringResource(R.string.settings_search_subtitle))
     // Two per row; a long name makes its tile wider instead of being cut off.
-    SearchEngines.all.chunked(2).forEach { pair ->
-        OptionPair {
-            pair.forEach { engine ->
-                Choice(engine.name, app.settings.engineId == engine.id, minWidth = TILE_WIDTH) {
-                    app.settings.selectEngine(engine.id)
-                }
-            }
+    ChoiceGrid(SearchEngines.all) { engine ->
+        Choice(engine.name, app.settings.engineId == engine.id, minWidth = TILE_WIDTH) {
+            app.settings.selectEngine(engine.id)
         }
     }
 
