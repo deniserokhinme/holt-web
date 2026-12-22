@@ -48,6 +48,7 @@ internal fun CheckForUpdatesButton(app: HoltApp) {
         stringResource(if (state is State.Checking) R.string.updates_checking else R.string.updates_check),
         onClick = { app.updates.check(manual = true) },
         enabled = state !is State.Checking,
+        large = true,
     )
 }
 
@@ -58,7 +59,7 @@ internal fun UpdateStatus(app: HoltApp) {
     val state = updates.state
     val release = updates.release
     if (release != null && state !is State.Failed) {
-        PillButton(stringResource(R.string.updates_is_out, release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true)
+        PillButton(stringResource(R.string.updates_is_out, release.version), onClick = { updates.openDialog() }, icon = HoltIcons.Download, primary = true, large = true)
     } else {
         Text(
             when (state) {
@@ -67,7 +68,7 @@ internal fun UpdateStatus(app: HoltApp) {
                 else -> ""
             },
             color = C.Text2,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             maxLines = 2,
         )
     }

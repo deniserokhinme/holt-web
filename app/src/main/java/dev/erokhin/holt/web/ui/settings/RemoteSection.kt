@@ -41,26 +41,23 @@ import kotlinx.coroutines.delay
 internal fun RemoteSection(app: HoltApp) {
     val res = resources()
     Heading(stringResource(R.string.settings_remote_title), stringResource(R.string.settings_remote_subtitle))
-    Text(
-        stringResource(R.string.settings_remote_note),
-        color = C.Muted, fontSize = 10.sp, lineHeight = 14.sp,
-    )
+    Note(stringResource(R.string.settings_remote_note))
     val version = app.keys.version
     RemoteAction.entries.forEach { action ->
         val keys = remember(version, res) { app.keys.keysFor(action).joinToString(", ") { it.label(res) } }
         val note = action.note?.let { stringResource(it) }
         val assignFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(action.label), color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(action.label), color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Normal)
                 Text(
                     keys.ifEmpty { stringResource(R.string.settings_remote_not_assigned) } + if (note != null) "  ·  $note" else "",
-                    color = if (keys.isEmpty()) C.Muted else C.Accent, fontSize = 10.sp,
+                    color = if (keys.isEmpty()) C.Muted else C.Accent, fontSize = 13.sp,
                 )
             }
-            PillButton(stringResource(R.string.settings_remote_assign), onClick = { app.keys.capturing = action }, modifier = Modifier.focusRequester(assignFocus))
+            PillButton(stringResource(R.string.settings_remote_assign), onClick = { app.keys.capturing = action }, modifier = Modifier.focusRequester(assignFocus), large = true)
             if (keys.isNotEmpty()) {
-                PillButton(stringResource(R.string.common_clear), onClick = {
+                PillButton(stringResource(R.string.common_clear), large = true, onClick = {
                     // Clear disappears once nothing is assigned; hand focus to Assign first so it
                     // stays on this row instead of jumping to the top of the screen.
                     runCatching { assignFocus.requestFocus() }
@@ -70,7 +67,7 @@ internal fun RemoteSection(app: HoltApp) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    PillButton(stringResource(R.string.settings_remote_reset), onClick = { app.keys.reset() })
+    PillButton(stringResource(R.string.settings_remote_reset), onClick = { app.keys.reset() }, large = true)
 
     Spacer(Modifier.height(10.dp))
     ControllersList(app)

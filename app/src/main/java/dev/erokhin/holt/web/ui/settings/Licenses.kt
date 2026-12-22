@@ -97,28 +97,29 @@ internal val notices = listOf(
 @Composable
 internal fun LicenseCards(app: HoltApp) {
     notices.chunked(2).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             row.forEach { n ->
                 FocusBox(
                     onClick = { app.nav.license = n.id },
-                    modifier = Modifier.weight(1f).height(62.dp),
+                    modifier = Modifier.weight(1f).height(70.dp),
                     shape = RoundedCornerShape(12.dp),
-                    focusedColor = C.Surface3,
+                    color = TileColor,
+                    focusedColor = TileFocusedColor,
                     grow = false,
                 ) {
                     Column(
-                        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+                        Modifier.fillMaxSize().padding(horizontal = 17.dp, vertical = 11.dp),
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(n.name, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                            Text(n.name, color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                n.license, color = C.Text2, fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(C.Surface2).padding(horizontal = 7.dp, vertical = 2.dp),
+                                n.license, color = C.Text2, fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(C.Surface2).padding(horizontal = 8.dp, vertical = 2.dp),
                             )
                         }
-                        Text(n.what, color = C.Muted, fontSize = 10.sp, maxLines = 1)
+                        Text(n.what, color = C.Text2, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }

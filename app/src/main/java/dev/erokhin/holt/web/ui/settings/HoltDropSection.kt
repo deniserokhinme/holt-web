@@ -36,17 +36,17 @@ internal fun HoltDropSection(app: HoltApp) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GitHubTitle(listOfNotNull("Holt Drop", d.installed).joinToString(" "), stringResource(R.string.holt_drop_github)) { app.browser.open(HoltDrop.PAGE) }
         Spacer(Modifier.weight(1f))
-        HoltDropButton(app)
+        HoltDropButton(app, large = true)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.offset(y = (-6).dp)) {
-        Text(stringResource(R.string.holt_drop_subtitle), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
-        if (d.busy) Text(stringResource(R.string.holt_drop_confirm), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.offset(y = (-8).dp)) {
+        Text(stringResource(R.string.holt_drop_subtitle), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
+        if (d.busy) Text(stringResource(R.string.holt_drop_confirm), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
         HoltDropProblem(app)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Way(stringResource(R.string.holt_drop_quick_share), stringResource(R.string.holt_drop_quick_share_note))
         Way(stringResource(R.string.holt_drop_local_send), stringResource(R.string.holt_drop_local_send_note))
-        Text(stringResource(R.string.holt_drop_with_web), color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+        Text(stringResource(R.string.holt_drop_with_web), color = C.Muted, fontSize = 14.sp, lineHeight = 19.sp)
     }
 }
 
@@ -55,11 +55,11 @@ internal fun HoltDropSection(app: HoltApp) {
 private fun Way(name: String, how: String) {
     Text(
         buildAnnotatedString {
-            withStyle(SpanStyle(color = C.Text, fontWeight = FontWeight.Bold)) { append(name) }
+            withStyle(SpanStyle(color = C.Text, fontWeight = FontWeight.Medium)) { append(name) }
             append(" — ")
             append(how)
         },
-        color = C.Muted, fontSize = 11.sp, lineHeight = 15.sp,
+        color = C.Text2, fontSize = 14.sp, lineHeight = 19.sp,
     )
 }
 
@@ -68,20 +68,21 @@ private fun Way(name: String, how: String) {
  * being fetched or installed, how far along it is. Also in the intro's Holt Drop card.
  */
 @Composable
-fun HoltDropButton(app: HoltApp) {
+fun HoltDropButton(app: HoltApp, large: Boolean = false) {
     val d = app.holtDrop
+    val size = if (large) 14.sp else 11.sp
     when (val st = d.state) {
-        HoltDrop.State.Checking -> Text(stringResource(R.string.holt_drop_checking), color = C.Muted, fontSize = 11.sp)
+        HoltDrop.State.Checking -> Text(stringResource(R.string.holt_drop_checking), color = C.Muted, fontSize = size)
         is HoltDrop.State.Downloading ->
-            Text(stringResource(R.string.holt_drop_downloading, (st.progress * 100).toInt()), color = C.Muted, fontSize = 11.sp)
-        HoltDrop.State.Installing -> Text(stringResource(R.string.holt_drop_installing), color = C.Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.holt_drop_downloading, (st.progress * 100).toInt()), color = C.Muted, fontSize = size)
+        HoltDrop.State.Installing -> Text(stringResource(R.string.holt_drop_installing), color = C.Muted, fontSize = size)
         else -> {
             val latest = d.latest
             when {
-                d.installed == null -> PillButton(stringResource(R.string.holt_drop_install), onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
+                d.installed == null -> PillButton(stringResource(R.string.holt_drop_install), onClick = { d.install() }, icon = HoltIcons.Download, primary = true, large = large)
                 d.updatable && latest != null ->
-                    PillButton(stringResource(R.string.holt_drop_update, latest.version), onClick = { d.install() }, icon = HoltIcons.Download, primary = true)
-                else -> PillButton(stringResource(R.string.holt_drop_open), onClick = { d.open() })
+                    PillButton(stringResource(R.string.holt_drop_update, latest.version), onClick = { d.install() }, icon = HoltIcons.Download, primary = true, large = large)
+                else -> PillButton(stringResource(R.string.holt_drop_open), onClick = { d.open() }, large = large)
             }
         }
     }

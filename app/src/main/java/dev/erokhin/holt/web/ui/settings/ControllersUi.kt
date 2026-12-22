@@ -91,16 +91,16 @@ internal fun ControllersList(app: HoltApp) {
     Heading(stringResource(R.string.controllers_list_title), stringResource(R.string.controllers_list_subtitle))
     val known = app.controllers.known
     if (known.isEmpty()) {
-        Text(stringResource(R.string.controllers_none), color = C.Muted, fontSize = 11.sp)
+        Note(stringResource(R.string.controllers_none))
         return
     }
     known.forEach { c ->
         Label(c.name)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             ControllerKind.entries.forEach { kind ->
                 OptionRow(stringResource(kind.label), null, c.kind == kind, Modifier.weight(1f)) { app.controllers.set(c.key, c.name, kind) }
             }
-            PillButton(stringResource(R.string.controllers_forget), onClick = { app.controllers.forget(c.key) })
+            PillButton(stringResource(R.string.controllers_forget), onClick = { app.controllers.forget(c.key) }, large = true)
         }
     }
 }

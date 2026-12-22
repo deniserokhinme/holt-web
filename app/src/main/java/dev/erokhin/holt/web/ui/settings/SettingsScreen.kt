@@ -174,6 +174,18 @@ fun SettingsScreen(app: HoltApp) {
 /** Background of the open section: a little lighter than the screen's, the list of sections darker. */
 internal val SettingsBg: Color get() = lerp(C.Bg, C.Surface, 0.83f)
 
+/** Option rows, tiles and cards in the open section: a see-through grey... */
+internal val TileColor: Color get() = C.Muted.copy(alpha = 0.4f)
+
+/** ...darker when focused (with the accent border). */
+internal val TileFocusedColor: Color get() = C.Panel.copy(alpha = 0.6f)
+
+/** A line of explanation under a label or a heading. */
+@Composable
+internal fun Note(text: String, color: Color = C.Muted) {
+    Text(text, color = color, fontSize = 12.sp, lineHeight = 16.sp)
+}
+
 @Composable
 internal fun Heading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,9 +206,8 @@ internal fun OptionRow(title: String, note: String?, selected: Boolean, modifier
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(48.dp),
         shape = shape,
-        color = C.Muted.copy(alpha = 0.4f),
-        // Focused: darker, with the accent border.
-        focusedColor = C.Panel.copy(alpha = 0.6f),
+        color = TileColor,
+        focusedColor = TileFocusedColor,
         grow = false,
     ) { focused ->
         Row(
@@ -258,7 +269,7 @@ private fun SearchSection(app: HoltApp) {
     // The field with its note right under it, then the button.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TextInput(template, "https://search.example.org/?q=%s", { template = it }) { app.settings.setCustomEngine(template) }
-        Text(stringResource(R.string.settings_search_custom_note), color = C.Text2, fontSize = 12.sp)
+        Note(stringResource(R.string.settings_search_custom_note), C.Text2)
     }
     PillButton(
         stringResource(if (app.settings.engineId == SearchEngines.CUSTOM) R.string.settings_search_in_use else R.string.settings_search_use),
@@ -284,16 +295,16 @@ private fun CursorSection(app: HoltApp) {
         preview = { CursorPreview(it) },
     ) { app.settings.changeCursorSize(it) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor).padding(horizontal = 17.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.settings_cursor_keys1), color = C.Text2, fontSize = 10.sp)
-        Text(stringResource(R.string.settings_cursor_keys2), color = C.Text2, fontSize = 10.sp)
-        Text(stringResource(R.string.settings_cursor_keys3), color = C.Text2, fontSize = 10.sp)
+        Text(stringResource(R.string.settings_cursor_keys_title), color = C.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Note(stringResource(R.string.settings_cursor_keys1), C.Text2)
+        Note(stringResource(R.string.settings_cursor_keys2), C.Text2)
+        Note(stringResource(R.string.settings_cursor_keys3), C.Text2)
         val left = stringResource(app.keys.leftEdge?.label ?: R.string.settings_cursor_nothing)
         val right = stringResource(app.keys.rightEdge?.label ?: R.string.settings_cursor_nothing)
-        Text(stringResource(R.string.settings_cursor_edges, left, right), color = C.Text2, fontSize = 10.sp)
+        Note(stringResource(R.string.settings_cursor_edges, left, right), C.Text2)
     }
 }
 
@@ -316,7 +327,7 @@ internal fun ValueSlider(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (focused) C.Surface2 else C.Surface)
+            .background(if (focused) TileFocusedColor else TileColor)
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, RoundedCornerShape(12.dp))
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -327,24 +338,24 @@ internal fun ValueSlider(
                 }
             }
             .focusable(interactionSource = interaction)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp),
+            .padding(horizontal = 17.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(lowLabel, color = C.Muted, fontSize = 10.sp)
+            Text(lowLabel, color = C.Text2, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
             if (preview != null) {
                 preview(value)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(valueText(value), color = C.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(valueText(value), color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.weight(1f))
-            Text(highLabel, color = C.Muted, fontSize = 10.sp)
+            Text(highLabel, color = C.Text2, fontSize = 13.sp)
         }
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(C.Surface3)) {
             Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(50)).background(C.Accent))
         }
-        Text(stringResource(if (focused) R.string.settings_slider_focused else R.string.settings_slider_idle), color = C.Muted, fontSize = 9.sp)
+        Text(stringResource(if (focused) R.string.settings_slider_focused else R.string.settings_slider_idle), color = C.Text2, fontSize = 12.sp)
     }
 }
 
@@ -386,10 +397,10 @@ private fun SitesSection(app: HoltApp) {
     // Nothing is saved, so there is nothing to clear by itself.
     if (app.settings.saveHistory) {
         Label(stringResource(R.string.history_auto_clear))
-        dev.erokhin.holt.web.ui.history.AutoClearChoice(app)
+        dev.erokhin.holt.web.ui.history.AutoClearChoice(app, gap = 16.dp)
     }
     Spacer(Modifier.height(6.dp))
-    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, stringResource(R.string.history_clear_button))
+    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, stringResource(R.string.history_clear_button), large = true)
     // Where videos stopped is part of the history: without it, nothing to choose.
     if (app.settings.saveHistory) ContinueWatchingChoice(app)
 }
@@ -411,7 +422,7 @@ private fun ContinueWatchingChoice(app: HoltApp) {
     }
     if (app.settings.rememberVideos) {
         Spacer(Modifier.height(6.dp))
-        dev.erokhin.holt.web.ui.components.PillButton(stringResource(R.string.settings_watching_forget), onClick = {
+        PillButton(stringResource(R.string.settings_watching_forget), large = true, onClick = {
             val n = app.watching.clear()
             app.toasts.show {
                 if (n > 0) getQuantityString(R.plurals.settings_watching_forgot, n, n) else getString(R.string.settings_watching_nothing)
@@ -431,12 +442,12 @@ internal fun GitHubTitle(title: String, description: String, onClick: () -> Unit
         focusedColor = C.Surface3,
         grow = false,
     ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = C.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.width(8.dp))
-            Icon(HoltIcons.Link, description, tint = C.Accent, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("GitHub", color = C.Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Normal)
+            Spacer(Modifier.width(12.dp))
+            Icon(HoltIcons.Link, description, tint = C.Accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(5.dp))
+            Text("GitHub", color = C.Accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -469,20 +480,21 @@ private fun AboutSection(app: HoltApp) {
             stringResource(R.string.settings_about_intro),
             onClick = { app.showIntro() },
             modifier = Modifier.focusRequester(introButton),
+            large = true,
         )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.offset(y = (-6).dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.offset(y = (-8).dp)) {
         // The engine's own version (e.g. 162.0), so it follows GeckoView updates by itself.
-        Text(stringResource(R.string.settings_about_engine, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION), color = C.Muted, fontSize = 11.sp)
-        Text(stringResource(R.string.settings_about_local), color = C.Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.settings_about_engine, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.settings_about_local), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
     // Updates: the button and what it found, then whether to check by itself.
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         CheckForUpdatesButton(app)
         UpdateStatus(app)
     }
     AutoCheckOption(app)
     Label(stringResource(R.string.settings_about_licenses))
-    Text(stringResource(R.string.settings_about_licenses_note), color = C.Muted, fontSize = 10.sp)
+    Note(stringResource(R.string.settings_about_licenses_note))
     LicenseCards(app)
 }

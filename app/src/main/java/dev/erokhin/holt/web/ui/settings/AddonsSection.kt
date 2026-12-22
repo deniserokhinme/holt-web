@@ -39,36 +39,36 @@ internal fun AddonsSection(app: HoltApp) {
     Heading(stringResource(R.string.settings_addons_title), stringResource(R.string.settings_addons_subtitle))
     FocusBox(
         onClick = { app.addons.openStore() },
-        modifier = Modifier.fillMaxWidth().height(60.dp),
+        modifier = Modifier.fillMaxWidth().height(64.dp),
         shape = RoundedCornerShape(12.dp),
         color = C.Accent,
         focusedColor = C.Accent,
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(HoltIcons.Puzzle, null, tint = C.OnAccent, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_addons_open_store), color = C.OnAccent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.settings_addons_open_store_note), color = C.OnAccent.copy(alpha = 0.8f), fontSize = 10.sp)
+            Icon(HoltIcons.Puzzle, null, tint = C.OnAccent, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.settings_addons_open_store), color = C.OnAccent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.settings_addons_open_store_note), color = C.OnAccent.copy(alpha = 0.8f), fontSize = 12.sp)
             }
         }
     }
-    PillButton(stringResource(R.string.settings_addons_refresh), onClick = { app.addons.refresh() })
+    PillButton(stringResource(R.string.settings_addons_refresh), onClick = { app.addons.refresh() }, large = true)
 
     var slug by remember { mutableStateOf("") }
     Label(stringResource(R.string.settings_addons_by_name))
-    TextInput(slug, stringResource(R.string.settings_addons_by_name_hint), { slug = it.trim() }) {
-        if (slug.isNotBlank()) app.addons.install(addonUrl(slug))
+    // Like the custom search engine: the field, its note right under it, then the button.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextInput(slug, stringResource(R.string.settings_addons_by_name_hint), { slug = it.trim() }) {
+            if (slug.isNotBlank()) app.addons.install(addonUrl(slug))
+        }
+        Note(stringResource(R.string.settings_addons_by_name_note), C.Text2)
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.settings_addons_by_name_note), color = C.Muted, fontSize = 10.sp)
-        Spacer(Modifier.weight(1f))
-        PillButton(stringResource(R.string.settings_addons_install), onClick = { app.addons.install(addonUrl(slug)) }, enabled = slug.isNotBlank())
-    }
+    PillButton(stringResource(R.string.settings_addons_install), onClick = { app.addons.install(addonUrl(slug)) }, enabled = slug.isNotBlank(), large = true)
 
     Label(stringResource(R.string.settings_addons_installed, app.addons.extensions.size))
     if (app.addons.extensions.isEmpty()) {
-        Text(stringResource(R.string.settings_addons_none), color = C.Muted, fontSize = 11.sp)
+        Note(stringResource(R.string.settings_addons_none))
     }
     app.addons.extensions.forEach { ext -> AddonRow(app, ext) }
 }
@@ -83,23 +83,24 @@ private fun AddonRow(app: HoltApp, ext: WebExtension) {
     val meta = ext.metaData
     val locale = appLocale()
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.Surface).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(TileColor).padding(horizontal = 17.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(meta.name ?: ext.id, color = C.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(meta.name ?: ext.id, color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(meta.version, stringResource(if (meta.enabled) R.string.common_on else R.string.common_off).lowercase(locale)).joinToString(" · "),
-                    color = if (meta.enabled) C.Green else C.Muted, fontSize = 10.sp,
+                    color = if (meta.enabled) C.Green else C.Muted, fontSize = 12.sp,
                 )
             }
         }
         val description = meta.description
         if (!description.isNullOrBlank()) {
-            Text(description, color = C.Text2, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
+            Text(description, color = C.Text2, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Up to five buttons in a row: the small size keeps them on one line.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val pinned = ext.id in app.addons.pinned
             PillButton(stringResource(if (pinned) R.string.settings_addons_in_bar else R.string.settings_addons_show_in_bar), onClick = { app.addons.togglePin(ext) }, primary = pinned)
             if (meta.optionsPageUrl != null) PillButton(stringResource(R.string.settings_addons_settings), onClick = { app.addons.openOptions(ext) })
