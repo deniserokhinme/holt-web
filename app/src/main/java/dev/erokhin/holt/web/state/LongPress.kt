@@ -10,6 +10,9 @@ package dev.erokhin.holt.web.state
  * - Is the page's context menu (a link, an image) welcome ([contextMenuWelcome])? Almost always:
  *   it also comes from a mouse's right click, which never goes through OK. Not right after our
  *   menu closed: that's a late one for the menu just dismissed.
+ *
+ * Another button during the press, before any menu ([cancel]: Back, say) cancels it: no menu for
+ * the page, no field's answer, and no page's context menu until a moment after OK is let go.
  */
 class LongPress(private val now: () -> Long) {
     /** OK is down. */
@@ -48,6 +51,7 @@ class LongPress(private val now: () -> Long) {
     fun up() {
         down = false
         if (at != 0L) at = now()
+        if (cancelled) cancelledAt = now()
     }
 
     /** OK has been held on the page long enough. */
@@ -60,16 +64,20 @@ class LongPress(private val now: () -> Long) {
     /** A field's answer belongs to the long press (see the class). */
     val forLongPress: Boolean get() = !cancelled && (down || (at != 0L && now() - at < WINDOW_MS))
 
-    /** The page's context menu may open ours (see the class). Not for a press just cancelled. */
+    /**
+     * The page's context menu may open ours (see the class). Not for a press just cancelled: a
+     * moment after the cancel or after OK was let go, whichever came last (a lost key-up can't
+     * keep it shut for good).
+     */
     val contextMenuWelcome: Boolean get() =
-        !(cancelled && (down || now() - cancelledAt < CLOSED_MS)) && (closedAt == 0L || now() - closedAt >= CLOSED_MS)
+        !(cancelled && now() - cancelledAt < CLOSED_MS) && (closedAt == 0L || now() - closedAt >= CLOSED_MS)
 
     /**
      * Another button went down (Back, say) before any menu opened: this press opens none, neither
      * ours nor the page's. Nothing to cancel without a press going (a mouse's right click stays welcome).
      */
     fun cancel() {
-        if (!down && !waiting && at == 0L) return
+        if (!down && !waiting) return
         cancelled = true
         cancelledAt = now()
         at = 0L
