@@ -18,6 +18,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # v6 moved its caching into a closed-source component with Gradle's own terms of use;
+      # v5 (MIT, Node 24) stays.
+      - dependency-name: "gradle/actions*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
