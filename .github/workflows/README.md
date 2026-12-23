@@ -15,7 +15,10 @@ report is uploaded as *test-report*.
 A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
 `holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there. Next to them is
 `holt-web-<version>-sbom.cdx.json`, the SBOM: every library in the APKs with its version
-(CycloneDX, `./gradlew :app:cyclonedxDirectBom` builds it locally). The release's description
+(CycloneDX, `./gradlew :app:cyclonedxDirectBom` builds it locally). And `holt-web-tv.apk`: the
+armeabi-v7a APK again, which runs on every ARM TV, at an address that stays the same from release
+to release (`releases/latest/download/holt-web-tv.apk`), for installing with a Downloader code.
+The updater leaves it out (64-bit TVs move to the arm64-v8a APK with the next update). The release's description
 is the commits since the previous tag, one line each (merges left out), so commit messages are
 written for people: Holt Web shows them in its update window. Below them come the SHA-256 of
 each file; the update window leaves those out.

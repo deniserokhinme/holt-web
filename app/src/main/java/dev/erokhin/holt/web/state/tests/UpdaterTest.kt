@@ -47,6 +47,14 @@ class UpdaterTest {
     }
 
     @Test
+    fun notTheOneForInstallingWithACode() {
+        val release = apks + Updater.TV_APK
+        assertEquals("holt-web-2026.2.0-arm64-v8a.apk", Updater.pickApk(release, listOf("arm64-v8a", "armeabi-v7a")) { it })
+        assertEquals("holt-web-2026.2.0-armeabi-v7a.apk", Updater.pickApk(release, listOf("armeabi-v7a")) { it })
+        assertNull(Updater.pickApk(release, listOf("x86_64")) { it })
+    }
+
+    @Test
     fun releaseNotesWithoutMarkdown() {
         val body = """
             ## What's new

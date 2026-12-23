@@ -238,11 +238,15 @@ class Updater(
 
         /**
          * The APK for this device: the one for its processor (holt-web-1.1.0-arm64-v8a.apk),
-         * otherwise one built for every processor (holt-web-1.0.0.apk).
+         * otherwise one built for every processor (holt-web-1.0.0.apk). Never [TV_APK]: that's the
+         * armeabi-v7a one again, under a name that stays the same for installing with a code.
          */
         fun <T> pickApk(apks: List<T>, abis: List<String> = Build.SUPPORTED_ABIS.toList(), name: (T) -> String): T? =
             abis.firstNotNullOfOrNull { abi -> apks.firstOrNull { name(it).endsWith("-$abi.apk") } }
-                ?: apks.firstOrNull { apk -> ABIS.none { name(apk).endsWith("-$it.apk") } }
+                ?: apks.firstOrNull { apk -> name(apk) != TV_APK && ABIS.none { name(apk).endsWith("-$it.apk") } }
+
+        /** The APK at the same address in every release (releases/latest/download/…), for Downloader on a TV. */
+        const val TV_APK = "holt-web-tv.apk"
 
         /** 1.10.0 is newer than 1.9.2; "v" and anything after "-" don't count. */
         fun isNewer(candidate: String, installed: String): Boolean {
