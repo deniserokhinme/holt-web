@@ -58,6 +58,13 @@ class UpdaterTest {
 
             **Full changelog**: https://example.com
             **Full Changelog**: https://github.com/x/y/compare/a...b
+
+            <!-- checksums -->
+            **SHA-256**
+
+            ```
+            0123abcd  holt-web-1.0.0-arm64-v8a.apk
+            ```
         """.trimIndent()
         assertEquals(
             "What's new\nVideos\n• OK plays and pauses\n• seek 10 s\n\nFull changelog: https://example.com",

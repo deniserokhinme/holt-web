@@ -85,7 +85,8 @@ jobs:
           compression-level: 0 # an APK is already compressed
 
       # What's new: the commits since the previous release, one line each (the update window in
-      # Holt Web shows this too), then the full changelog link.
+      # Holt Web shows this too), then the full changelog link and each APK's SHA-256 (for checking
+      # a download by hand; the TV stops reading at the checksums mark).
       - name: Release notes
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
@@ -97,6 +98,13 @@ jobs:
               echo
               echo "**Full Changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$prev...$tag"
             fi
+            echo
+            echo '<!-- checksums -->'
+            echo '**SHA-256**'
+            echo
+            echo '```'
+            (cd dist && sha256sum *.apk)
+            echo '```'
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 

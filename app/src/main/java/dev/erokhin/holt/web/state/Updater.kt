@@ -257,10 +257,14 @@ class Updater(
             return false
         }
 
-        /** GitHub's release notes without the Markdown and the "Full Changelog" link. */
+        /** Where the release notes' SHA-256 block starts (build.yml writes it); the TV doesn't show it. */
+        internal const val CHECKSUMS_MARK = "<!-- checksums -->"
+
+        /** GitHub's release notes without the Markdown, the "Full Changelog" link and the checksums. */
         internal fun cleanNotes(body: String): String =
             body.lines()
                 .map { it.trim() }
+                .takeWhile { it != CHECKSUMS_MARK }
                 .filterNot { it.startsWith("**Full Changelog**") || it.startsWith("<!--") }
                 .map { line ->
                     line.removePrefix("### ").removePrefix("## ").removePrefix("# ")
