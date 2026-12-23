@@ -73,8 +73,6 @@
 
     <!-- menu -->
     <string name="menu_liked">Liked</string>
-    <string name="menu_zoom_out">Zoom −</string>
-    <string name="menu_zoom_in">Zoom +</string>
     <string name="menu_video_controls">Video controls</string>
     <string name="menu_video_controls_off">Turn off video controls</string>
     <string name="menu_request_desktop">Request desktop site</string>
@@ -194,6 +192,7 @@
     <string name="page_clipboard_empty_short">Clipboard is empty</string>
     <string name="page_pick_field">Pick a text field first</string>
     <string name="page_zoom">Zoom %1$d%%</string>
+    <string name="site_default_zoom">Default zoom (%1$d%%)</string>
     <string name="page_no_zoom">This page can\'t be zoomed</string>
 
     <!-- player -->

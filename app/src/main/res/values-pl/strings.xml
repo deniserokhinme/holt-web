@@ -68,8 +68,6 @@
 
     <!-- menu -->
     <string name="menu_liked">Polubione</string>
-    <string name="menu_zoom_out">Pomniejsz</string>
-    <string name="menu_zoom_in">Powiększ</string>
     <string name="menu_video_controls">Sterowanie wideo</string>
     <string name="menu_video_controls_off">Wyłącz sterowanie wideo</string>
     <string name="menu_request_desktop">Wersja na komputer</string>
@@ -189,6 +187,7 @@
     <string name="page_clipboard_empty_short">Schowek jest pusty</string>
     <string name="page_pick_field">Najpierw wybierz pole tekstowe</string>
     <string name="page_zoom">Powiększenie %1$d%%</string>
+    <string name="site_default_zoom">Domyślne powiększenie (%1$d%%)</string>
     <string name="page_no_zoom">Tej strony nie da się powiększyć</string>
 
     <!-- player -->

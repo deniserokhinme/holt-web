@@ -82,6 +82,13 @@ fun SitePanel(app: HoltApp) {
             PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone, Modifier.focusRequester(first)) {
                 app.browser.toggleTabDesktop()
             }
+            // The site has a zoom of its own (Menu → Zoom): back to the default one (Settings → Appearance).
+            if (app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom) {
+                PanelRow(stringResource(R.string.site_default_zoom, Math.round(app.settings.defaultZoom * 100)), HoltIcons.ZoomOut) {
+                    app.page.changeZoom(0f)
+                    app.nav.overlay = Overlay.NONE
+                }
+            }
             PanelRow(stringResource(R.string.site_copy_address), HoltIcons.Copy) { app.page.copyText(app.browser.url, R.string.context_menu_address_copied); app.nav.overlay = Overlay.NONE }
             PanelRow(stringResource(R.string.context_menu_open_on_phone), HoltIcons.Phone) { app.nav.overlay = Overlay.NONE; app.nav.showQr(app.browser.url) }
             Spacer(Modifier.height(4.dp))
