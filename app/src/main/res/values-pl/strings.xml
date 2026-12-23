@@ -79,6 +79,7 @@
     <string name="menu_new_incognito_tab">Nowa karta incognito</string>
     <string name="menu_edit_address">Edytuj adres</string>
     <string name="menu_history_likes">Historia i polubione</string>
+    <string name="menu_zoom">Powiększenie: %1$d%%</string>
     <string name="menu_addons">Dodatki</string>
     <string name="menu_settings">Ustawienia</string>
     <string name="menu_exit">Zamknij Holt Web</string>
@@ -187,7 +188,7 @@
     <string name="page_clipboard_empty_short">Schowek jest pusty</string>
     <string name="page_pick_field">Najpierw wybierz pole tekstowe</string>
     <string name="page_zoom">Powiększenie %1$d%%</string>
-    <string name="site_default_zoom">Domyślne powiększenie (%1$d%%)</string>
+    <string name="site_default_zoom">Przywróć powiększenie %1$d%%</string>
     <string name="page_no_zoom">Tej strony nie da się powiększyć</string>
 
     <!-- player -->

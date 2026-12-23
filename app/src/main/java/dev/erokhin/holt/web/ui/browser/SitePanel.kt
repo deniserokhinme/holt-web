@@ -84,7 +84,9 @@ fun SitePanel(app: HoltApp) {
             }
             // The site has a zoom of its own (Menu → Zoom): back to the default one (Settings → Appearance).
             if (app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom) {
-                PanelRow(stringResource(R.string.site_default_zoom, Math.round(app.settings.defaultZoom * 100)), HoltIcons.ZoomOut) {
+                // The icon says which way the page goes.
+                val icon = if (app.page.pageZoom > app.settings.defaultZoom) HoltIcons.ZoomOut else HoltIcons.ZoomIn
+                PanelRow(stringResource(R.string.site_default_zoom, Math.round(app.settings.defaultZoom * 100)), icon) {
                     app.page.changeZoom(0f)
                     app.nav.overlay = Overlay.NONE
                 }

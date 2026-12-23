@@ -77,6 +77,7 @@
     <string name="menu_new_incognito_tab">Neuer Inkognito-Tab</string>
     <string name="menu_edit_address">Adresse bearbeiten</string>
     <string name="menu_history_likes">Verlauf &amp; Favoriten</string>
+    <string name="menu_zoom">Zoom: %1$d %%</string>
     <string name="menu_addons">Add-ons</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="menu_exit">Holt Web beenden</string>
@@ -185,7 +186,7 @@
     <string name="page_clipboard_empty_short">Zwischenablage ist leer</string>
     <string name="page_pick_field">Wähle zuerst ein Textfeld</string>
     <string name="page_zoom">Zoom %1$d %%</string>
-    <string name="site_default_zoom">Standard-Zoom (%1$d %%)</string>
+    <string name="site_default_zoom">Zoom zurücksetzen (%1$d %%)</string>
     <string name="page_no_zoom">Diese Seite lässt sich nicht zoomen</string>
 
     <!-- player -->

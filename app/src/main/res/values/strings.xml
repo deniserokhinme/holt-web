@@ -84,6 +84,7 @@
     <string name="menu_new_incognito_tab">New incognito tab</string>
     <string name="menu_edit_address">Edit address</string>
     <string name="menu_history_likes">History &amp; likes</string>
+    <string name="menu_zoom">Zoom: %1$d%%</string>
     <string name="menu_addons">Add-ons</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_exit">Exit Holt Web</string>
@@ -192,7 +193,7 @@
     <string name="page_clipboard_empty_short">Clipboard is empty</string>
     <string name="page_pick_field">Pick a text field first</string>
     <string name="page_zoom">Zoom %1$d%%</string>
-    <string name="site_default_zoom">Default zoom (%1$d%%)</string>
+    <string name="site_default_zoom">Reset zoom to %1$d%%</string>
     <string name="page_no_zoom">This page can\'t be zoomed</string>
 
     <!-- player -->

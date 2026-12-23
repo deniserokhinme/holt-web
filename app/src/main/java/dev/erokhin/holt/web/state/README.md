@@ -39,8 +39,8 @@ Hidden in full screen.
 ## Menu
 Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with a
 screen edge set to it. Back / forward / reload / like on top; then the video items when the page
-has a video, zoom (zoom mode), address, home, tabs, new and incognito tabs, history & likes (the
-quick panel), site settings, downloads, add-ons, settings and exit. Back or ▶ closes it.
+has a video, address, home, tabs, new and incognito tabs, history & likes (the quick panel), zoom
+(zoom mode), site settings, downloads, add-ons, settings and exit. Back or ▶ closes it.
 
 ## History and likes
 - The quick panel: the yellow button, or a screen edge set to it (Back or ◀ closes it).
