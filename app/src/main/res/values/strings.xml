@@ -239,8 +239,7 @@
     <string name="history_title">History</string>
     <string name="history_likes_title">Likes</string>
     <string name="history_search">Search history</string>
-    <string name="history_all_time">All time</string>
-    <string name="history_likes_only">Likes only</string>
+    <string name="history_search_likes">Search likes</string>
     <string name="history_span_today">Today</string>
     <string name="history_span_week">Last 7 days</string>
     <string name="history_span_month">Last 30 days</string>
@@ -251,7 +250,6 @@
     <string name="history_nothing_yet">Nothing here yet</string>
     <string name="history_clear_cookies">Clear cookies…</string>
     <string name="history_confirm_cookies">Again: sign out everywhere</string>
-    <string name="history_clear_site_cookies">Clear cookies for this site</string>
     <string name="history_remove_visit">Remove from history</string>
     <string name="history_cookies_cleared">Cookies cleared for %1$s</string>
     <string name="history_all_cookies_cleared">All cookies cleared</string>

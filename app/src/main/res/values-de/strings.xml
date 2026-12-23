@@ -232,8 +232,7 @@
     <string name="history_title">Verlauf</string>
     <string name="history_likes_title">Favoriten</string>
     <string name="history_search">Verlauf durchsuchen</string>
-    <string name="history_all_time">Gesamter Zeitraum</string>
-    <string name="history_likes_only">Nur Favoriten</string>
+    <string name="history_search_likes">Favoriten durchsuchen</string>
     <string name="history_span_today">Heute</string>
     <string name="history_span_week">Letzte 7 Tage</string>
     <string name="history_span_month">Letzte 30 Tage</string>
@@ -244,7 +243,6 @@
     <string name="history_nothing_yet">Hier ist noch nichts</string>
     <string name="history_clear_cookies">Cookies löschen…</string>
     <string name="history_confirm_cookies">Noch einmal: überall abmelden</string>
-    <string name="history_clear_site_cookies">Cookies dieser Seite löschen</string>
     <string name="history_remove_visit">Aus dem Verlauf entfernen</string>
     <string name="history_cookies_cleared">Cookies für %1$s gelöscht</string>
     <string name="history_all_cookies_cleared">Alle Cookies gelöscht</string>

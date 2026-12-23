@@ -42,8 +42,9 @@ likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
 
 ## History and likes
 - The quick panel: the yellow button, or a screen edge set to it (Back or ◀ closes it).
-- The full history by day, with search and filters; delete entries, clear history, clear cookies
-  per site or all.
+- The full history by day, and the likes in the other tab, with search; like or delete entries,
+  clear history. A site's cookies are cleared in its Site settings, all of them in Settings →
+  Sites & data (both take a second press).
 - Saving history can be turned off (Settings → Sites & data), which also clears what's there.
 - Incognito tabs (menu, the tab list): nothing goes to history, they aren't kept for the next start,
   and their cookies and cache go once they close. Links from them open incognito too.

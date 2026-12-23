@@ -690,9 +690,35 @@ private fun SitesSection(app: HoltApp) {
         dev.erokhin.holt.web.ui.history.AutoClearChoice(app, gap = 16.dp)
     }
     Spacer(Modifier.height(6.dp))
-    dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, stringResource(R.string.history_clear_button), large = true)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        dev.erokhin.holt.web.ui.history.ClearHistoryButton(app, stringResource(R.string.history_clear_button), large = true)
+        ClearAllCookiesButton(app)
+    }
     // Where videos stopped is part of the history: without it, nothing to choose.
     if (app.settings.saveHistory) ContinueWatchingChoice(app)
+}
+
+/**
+ * Signs out of every site: a second press does it. Leaving the button takes the question back, so a
+ * stray OK later can't.
+ */
+@Composable
+private fun ClearAllCookiesButton(app: HoltApp) {
+    var confirm by remember { mutableStateOf(false) }
+    PillButton(
+        stringResource(if (confirm) R.string.history_confirm_cookies else R.string.history_clear_cookies),
+        onClick = {
+            if (confirm) {
+                app.browser.clearAllCookies(); confirm = false
+            } else {
+                confirm = true
+            }
+        },
+        modifier = Modifier.onFocusChanged { if (!it.hasFocus) confirm = false },
+        icon = HoltIcons.Cookie,
+        primary = confirm,
+        large = true,
+    )
 }
 
 @Composable

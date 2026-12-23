@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -66,17 +67,19 @@ fun SitePanel(app: HoltApp) {
             }
             Text(stringResource(if (secure) R.string.site_secure else R.string.site_not_secure), color = C.Muted, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
+            // Focus starts on the row below: signing out takes a step up and two presses, and leaving
+            // this row takes the question back.
             PanelRow(
                 if (confirm) stringResource(R.string.site_confirm_clear, host.removePrefix("www.")) else stringResource(R.string.site_clear_cookies),
                 HoltIcons.Cookie,
-                Modifier.focusRequester(first),
+                Modifier.onFocusChanged { if (!it.hasFocus) confirm = false },
             ) {
                 if (confirm) {
                     app.browser.clearSiteCookies(host)
                     app.nav.overlay = Overlay.NONE
                 } else confirm = true
             }
-            PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) {
+            PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone, Modifier.focusRequester(first)) {
                 app.browser.toggleTabDesktop()
             }
             PanelRow(stringResource(R.string.site_copy_address), HoltIcons.Copy) { app.page.copyText(app.browser.url, R.string.context_menu_address_copied); app.nav.overlay = Overlay.NONE }

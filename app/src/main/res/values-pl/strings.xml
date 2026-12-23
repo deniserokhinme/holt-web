@@ -234,8 +234,7 @@
     <string name="history_title">Historia</string>
     <string name="history_likes_title">Polubione</string>
     <string name="history_search">Szukaj w historii</string>
-    <string name="history_all_time">Cały czas</string>
-    <string name="history_likes_only">Tylko polubione</string>
+    <string name="history_search_likes">Szukaj w polubionych</string>
     <string name="history_span_today">Dzisiaj</string>
     <string name="history_span_week">Ostatnie 7 dni</string>
     <string name="history_span_month">Ostatnie 30 dni</string>
@@ -246,7 +245,6 @@
     <string name="history_nothing_yet">Na razie nic tu nie ma</string>
     <string name="history_clear_cookies">Wyczyść ciasteczka…</string>
     <string name="history_confirm_cookies">Jeszcze raz: wyloguj wszędzie</string>
-    <string name="history_clear_site_cookies">Wyczyść ciasteczka tej strony</string>
     <string name="history_remove_visit">Usuń z historii</string>
     <string name="history_cookies_cleared">Wyczyszczono ciasteczka %1$s</string>
     <string name="history_all_cookies_cleared">Wyczyszczono wszystkie ciasteczka</string>
