@@ -85,10 +85,8 @@
     <string name="menu_new_tab">New tab</string>
     <string name="menu_new_incognito_tab">New incognito tab</string>
     <string name="menu_edit_address">Edit address</string>
-    <string name="menu_site_info">Site info &amp; cookies</string>
-    <string name="menu_likes">Likes</string>
+    <string name="menu_history_likes">History &amp; likes</string>
     <string name="menu_addons">Add-ons</string>
-    <string name="menu_get_addons">Get add-ons (addons.mozilla.org)</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_exit">Exit Holt Web</string>
     <string name="menu_closes">Back or ▶ closes the menu</string>

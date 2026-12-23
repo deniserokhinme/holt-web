@@ -112,19 +112,18 @@ fun MenuDrawer(app: HoltApp) {
                         app.modes.toggle(dev.erokhin.holt.web.state.Mode.VIDEO)
                     }
                 }
-                PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) { app.browser.toggleTabDesktop() }
+                // Going somewhere: an address or a search first, then home, tabs, history.
+                PanelRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
                 PanelRow(stringResource(R.string.bar_home), Icons.Filled.Home) { app.nav.show(Screen.HOME) }
                 PanelRow(stringResource(R.string.menu_tabs, app.browser.tabs.size), HoltIcons.Tabs) { app.browser.showTabs() }
                 PanelRow(stringResource(R.string.menu_new_tab), HoltIcons.Tabs) { app.browser.newTab() }
                 PanelRow(stringResource(R.string.menu_new_incognito_tab), HoltIcons.Incognito) { app.browser.newIncognitoTab() }
-                PanelRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
-                PanelRow(stringResource(R.string.menu_site_info), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
-                PanelRow(stringResource(R.string.bar_history), HoltIcons.Clock) { app.nav.showHistory() }
-                PanelRow(stringResource(R.string.menu_likes), Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
+                // The side panel on the right: history and likes, switched there.
+                PanelRow(stringResource(R.string.menu_history_likes), HoltIcons.Clock) { app.nav.showQuick() }
+                // This site (cookies, desktop or mobile site, …), then the app's own places.
+                PanelRow(stringResource(R.string.bar_site_settings), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
                 PanelRow(stringResource(R.string.menu_downloads), HoltIcons.Download) { app.nav.showDownloads() }
                 PanelRow(stringResource(R.string.menu_addons), HoltIcons.Puzzle) { app.nav.showSettings("addons") }
-                PanelRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
-
                 PanelRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
                 PanelRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
                     app.nav.overlay = Overlay.NONE

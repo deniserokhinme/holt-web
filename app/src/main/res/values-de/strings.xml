@@ -78,10 +78,8 @@
     <string name="menu_new_tab">Neuer Tab</string>
     <string name="menu_new_incognito_tab">Neuer Inkognito-Tab</string>
     <string name="menu_edit_address">Adresse bearbeiten</string>
-    <string name="menu_site_info">Seiteninfo &amp; Cookies</string>
-    <string name="menu_likes">Favoriten</string>
+    <string name="menu_history_likes">Verlauf &amp; Favoriten</string>
     <string name="menu_addons">Add-ons</string>
-    <string name="menu_get_addons">Add-ons holen (addons.mozilla.org)</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="menu_exit">Holt Web beenden</string>
     <string name="menu_closes">Zurück oder ▶ schließt das Menü</string>

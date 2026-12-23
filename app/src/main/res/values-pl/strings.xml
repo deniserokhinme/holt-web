@@ -80,10 +80,8 @@
     <string name="menu_new_tab">Nowa karta</string>
     <string name="menu_new_incognito_tab">Nowa karta incognito</string>
     <string name="menu_edit_address">Edytuj adres</string>
-    <string name="menu_site_info">Informacje i ciasteczka</string>
-    <string name="menu_likes">Polubione</string>
+    <string name="menu_history_likes">Historia i polubione</string>
     <string name="menu_addons">Dodatki</string>
-    <string name="menu_get_addons">Pobierz dodatki (addons.mozilla.org)</string>
     <string name="menu_settings">Ustawienia</string>
     <string name="menu_exit">Zamknij Holt Web</string>
     <string name="menu_closes">Wstecz lub ▶ zamyka menu</string>
