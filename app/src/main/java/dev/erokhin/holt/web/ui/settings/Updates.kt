@@ -27,7 +27,23 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.erokhin.holt.web.HoltApp
@@ -96,16 +112,7 @@ fun UpdateDialog(app: HoltApp) {
             Text("Holt Web ${release.version}", color = C.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             val size = if (release.size > 0) " · ${release.size / (1024 * 1024)} MB" else ""
             Text(stringResource(R.string.updates_you_have, updates.current) + size, color = C.Text2, fontSize = 13.sp)
-            if (release.notes.isNotBlank()) {
-                Text(
-                    release.notes,
-                    color = C.Text2,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    maxLines = 8,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            if (release.notes.isNotBlank()) Notes(release.notes)
             Text(stringResource(R.string.updates_data_stays), color = C.Text2, fontSize = 12.sp)
 
             when (state) {
@@ -137,6 +144,48 @@ fun UpdateDialog(app: HoltApp) {
     }
     // The buttons change with the state: keep the focus on the main one.
     FocusSoon(main, key = state::class)
+}
+
+/**
+ * What's new, in a box as tall as fits: when there's more, ▲ from the buttons reaches it and
+ * ▲ ▼ scroll it; at the end ▼ goes back to the buttons.
+ */
+@Composable
+private fun Notes(notes: String) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val step = with(LocalDensity.current) { 80.dp.toPx() }
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(max = 220.dp)
+            .clip(shape)
+            .border(2.dp, if (focused) C.Accent else Color.Transparent, shape)
+            // Only something to scroll takes the focus.
+            .focusProperties { canFocus = scroll.maxValue > 0 }
+            .onPreviewKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (e.key) {
+                    Key.DirectionDown -> if (scroll.value < scroll.maxValue) {
+                        scope.launch { scroll.animateScrollBy(step) }
+                        true
+                    } else false
+                    Key.DirectionUp -> if (scroll.value > 0) {
+                        scope.launch { scroll.animateScrollBy(-step) }
+                        true
+                    } else false
+                    else -> false
+                }
+            }
+            .focusable(interactionSource = interaction)
+            .verticalScroll(scroll)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+    ) {
+        Text(notes, color = C.Text2, fontSize = 12.sp, lineHeight = 17.sp)
+    }
 }
 
 @Composable
