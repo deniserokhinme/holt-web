@@ -13,9 +13,12 @@ The unit tests alone, by hand: Actions → *Unit tests* → *Run workflow*. When
 report is uploaded as *test-report*.
 
 A `v*` tag also publishes a GitHub Release with `holt-web-<version>-arm64-v8a.apk` and
-`holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there. The release's description
+`holt-web-<version>-armeabi-v7a.apk`; Holt Web finds its updates there. Next to them is
+`holt-web-<version>-sbom.cdx.json`, the SBOM: every library in the APKs with its version
+(CycloneDX, `./gradlew :app:cyclonedxDirectBom` builds it locally). The release's description
 is the commits since the previous tag, one line each (merges left out), so commit messages are
-written for people: Holt Web shows them in its update window.
+written for people: Holt Web shows them in its update window. Below them come the SHA-256 of
+each file; the update window leaves those out.
 ```bash
 git tag v2026.2.0 && git push origin v2026.2.0
 ```
@@ -30,6 +33,14 @@ Every Monday it checks for a newer Firefox engine:
   code changes, so try it on a TV first.
 
 It can also be run by hand: Actions → *GeckoView update* → *Run workflow*.
+
+## Dependabot — [`dependabot.yml`](../dependabot.yml)
+Once a month, two pull requests: one with every newer library and Gradle plugin, one with the
+newer GitHub Actions. They build and test like any pull request (the APK in its artifacts can be
+tried first); merge when *build* passes and the app still works, or leave it open: it's updated in
+place when even newer versions come out. If one update breaks something, fix it in that pull
+request, or leave that one out with an `ignore` entry. GeckoView is left out: the GeckoView
+update above takes care of it.
 
 ## GeckoView release — [`geckoview-release.yml`](geckoview-release.yml)
 Merging the pull request of a new Firefox version is the release: it raises the minor version

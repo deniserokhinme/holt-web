@@ -61,10 +61,11 @@ jobs:
           HOLT_KEYSTORE_PASSWORD: ${{ secrets.HOLT_KEYSTORE_PASSWORD }}
           HOLT_KEY_ALIAS: ${{ secrets.HOLT_KEY_ALIAS }}
           HOLT_KEY_PASSWORD: ${{ secrets.HOLT_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: ./gradlew --no-daemon :app:assembleRelease :app:cyclonedxDirectBom
 
       # One APK per processor: holt-web-1.1.0-arm64-v8a.apk, holt-web-1.1.0-armeabi-v7a.apk.
-      # The app's updater picks its file by that suffix.
+      # The app's updater picks its file by that suffix (and only looks at .apk files).
+      # Next to them the SBOM: holt-web-1.1.0-sbom.cdx.json, the libraries in the APKs (CycloneDX).
       - name: Name the APKs
         id: apk
         run: |
@@ -75,18 +76,19 @@ jobs:
             abi=$(basename "$f" | sed -E 's/^app-(.+)-release\.apk$/\1/')
             mv "$f" "dist/holt-web-${version}${suffix}-${abi}.apk"
           done
+          cp app/build/reports/cyclonedx-direct/bom.json "dist/holt-web-${version}${suffix}-sbom.cdx.json"
           ls -la dist
           echo "name=holt-web-${version}${suffix}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.apk.outputs.name }}
-          path: dist/*.apk
+          path: dist/*
           compression-level: 0 # an APK is already compressed
 
       # What's new: the commits since the previous release, one line each (the update window in
-      # Holt Web shows this too), then the full changelog link and each APK's SHA-256 (for checking
-      # a download by hand; the TV stops reading at the checksums mark).
+      # Holt Web shows this too), then the full changelog link and the SHA-256 of each file (for
+      # checking a download by hand; the TV stops reading at the checksums mark).
       - name: Release notes
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
@@ -103,7 +105,7 @@ jobs:
             echo '**SHA-256**'
             echo
             echo '```'
-            (cd dist && sha256sum *.apk)
+            (cd dist && sha256sum *)
             echo '```'
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
@@ -112,5 +114,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apk
+          files: dist/*
           body_path: ${{ runner.temp }}/notes.md

@@ -1,0 +1,23 @@
+# Once a month, two pull requests: one with every newer library and Gradle plugin, one with the
+# newer GitHub Actions. They run Build APK (tests and APKs) like any pull request; nothing merges by
+# itself. A pull request left open is updated in place when even newer versions come out.
+# GeckoView is left to geckoview-update.yml, which also bumps the version and releases.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "org.mozilla.geckoview:*"
+    groups:
+      gradle:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
