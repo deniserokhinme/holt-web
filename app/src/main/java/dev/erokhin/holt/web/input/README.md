@@ -88,7 +88,8 @@ says so.
 **Zoom**: Zoom in / Zoom out step the page by 10 % (hold to keep going).
 **Zoom mode** shows “− 90 % +” at the top and what the buttons do at the bottom: ▲ ▶ bigger,
 ▼ ◀ smaller, OK, Back or the same button leave. On a remote none of them has a button until you
-give it one (a game controller's LT / RT zoom out / in); zoom mode is also in the long-press menu.
+give it one (a game controller's LT / RT zoom out / in); zoom mode is also in the menu
+(Zoom) and the long-press menu.
 (Code: [`state/PageTools`](../state/PageTools.kt), [`data/SiteZooms`](../data/SiteZooms.kt).)
 
 ## Remote or phone?

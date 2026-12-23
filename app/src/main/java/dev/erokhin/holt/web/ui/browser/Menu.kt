@@ -90,13 +90,6 @@ fun MenuDrawer(app: HoltApp) {
                     tint = if (app.browser.liked) C.Accent else C.Text,
                 ) { app.browser.toggleLike() }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MenuAction(stringResource(R.string.menu_zoom_out), HoltIcons.ZoomOut, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(-0.1f) }
-                // Back to the default zoom (Settings → Appearance), so it's offered when the page differs
-                // from it. No icon: the zoom itself, big, is what it shows.
-                MenuAction("${Math.round(app.page.pageZoom * 100)}%", null, app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom, Modifier.weight(1f)) { app.page.changeZoom(0f) }
-                MenuAction(stringResource(R.string.menu_zoom_in), HoltIcons.ZoomIn, app.browser.hasPage, Modifier.weight(1f)) { app.page.changeZoom(0.1f) }
-            }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 // The page plays a video another app can open (VLC, MX Player, Kodi, …).
                 app.player.video?.let { video ->
@@ -112,19 +105,26 @@ fun MenuDrawer(app: HoltApp) {
                         app.modes.toggle(dev.erokhin.holt.web.state.Mode.VIDEO)
                     }
                 }
-                PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone) { app.browser.toggleTabDesktop() }
+                // Going somewhere: an address or a search first, then home, tabs, history.
+                PanelRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
                 PanelRow(stringResource(R.string.bar_home), Icons.Filled.Home) { app.nav.show(Screen.HOME) }
                 PanelRow(stringResource(R.string.menu_tabs, app.browser.tabs.size), HoltIcons.Tabs) { app.browser.showTabs() }
                 PanelRow(stringResource(R.string.menu_new_tab), HoltIcons.Tabs) { app.browser.newTab() }
                 PanelRow(stringResource(R.string.menu_new_incognito_tab), HoltIcons.Incognito) { app.browser.newIncognitoTab() }
-                PanelRow(stringResource(R.string.menu_edit_address), Icons.Filled.Search) { app.nav.editAddress() }
-                PanelRow(stringResource(R.string.menu_site_info), HoltIcons.Cookie) { app.nav.overlay = Overlay.SITE }
-                PanelRow(stringResource(R.string.bar_history), HoltIcons.Clock) { app.nav.showHistory() }
-                PanelRow(stringResource(R.string.menu_likes), Icons.Filled.Favorite) { app.nav.showHistory(likesOnly = true) }
+                // The side panel on the right: history and likes, switched there (as the top bar's History).
+                PanelRow(stringResource(R.string.menu_history_likes), HoltIcons.History) { app.nav.showQuick() }
+                // This site: its zoom, then its settings (cookies, desktop or mobile site, back to the
+                // default zoom, …). Zoom mode: the arrows zoom with the whole page in view, OK or Back are done.
+                if (app.browser.hasPage) {
+                    PanelRow(stringResource(R.string.menu_zoom, Math.round(app.page.pageZoom * 100)), HoltIcons.ZoomIn) {
+                        app.nav.overlay = Overlay.NONE
+                        app.modes.enter(dev.erokhin.holt.web.state.Mode.ZOOM)
+                    }
+                }
+                PanelRow(stringResource(R.string.bar_site_settings), HoltIcons.Tune) { app.nav.overlay = Overlay.SITE }
+                // Then the app's own places.
                 PanelRow(stringResource(R.string.menu_downloads), HoltIcons.Download) { app.nav.showDownloads() }
                 PanelRow(stringResource(R.string.menu_addons), HoltIcons.Puzzle) { app.nav.showSettings("addons") }
-                PanelRow(stringResource(R.string.menu_get_addons), HoltIcons.Puzzle) { app.addons.openStore() }
-
                 PanelRow(stringResource(R.string.menu_settings), Icons.Filled.Settings) { app.nav.showSettings() }
                 PanelRow(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) {
                     app.nav.overlay = Overlay.NONE
@@ -140,7 +140,7 @@ fun MenuDrawer(app: HoltApp) {
 @Composable
 private fun MenuAction(
     label: String,
-    icon: ImageVector?,
+    icon: ImageVector,
     enabled: Boolean,
     modifier: Modifier,
     tint: Color = C.Text,
@@ -153,14 +153,10 @@ private fun MenuAction(
             verticalArrangement = Arrangement.Center,
         ) {
             val ink = C.ink(lit, if (enabled) C.Text else C.Disabled)
-            if (icon != null) {
-                Icon(icon, null, tint = C.ink(lit, if (enabled) tint else C.Disabled), modifier = Modifier.size(18.dp))
-                Spacer(Modifier.height(4.dp))
-                // A long name takes a second line rather than being cut off.
-                Text(label, color = ink, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            } else {
-                Text(label, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
+            Icon(icon, null, tint = C.ink(lit, if (enabled) tint else C.Disabled), modifier = Modifier.size(18.dp))
+            Spacer(Modifier.height(4.dp))
+            // A long name takes a second line rather than being cut off.
+            Text(label, color = ink, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }

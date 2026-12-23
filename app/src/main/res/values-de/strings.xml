@@ -66,8 +66,6 @@
 
     <!-- menu -->
     <string name="menu_liked">Favorit</string>
-    <string name="menu_zoom_out">Zoom −</string>
-    <string name="menu_zoom_in">Zoom +</string>
     <string name="menu_video_controls">Videosteuerung</string>
     <string name="menu_video_controls_off">Videosteuerung aus</string>
     <string name="menu_request_desktop">Desktop-Version anfordern</string>
@@ -78,10 +76,9 @@
     <string name="menu_new_tab">Neuer Tab</string>
     <string name="menu_new_incognito_tab">Neuer Inkognito-Tab</string>
     <string name="menu_edit_address">Adresse bearbeiten</string>
-    <string name="menu_site_info">Seiteninfo &amp; Cookies</string>
-    <string name="menu_likes">Favoriten</string>
+    <string name="menu_history_likes">Verlauf &amp; Favoriten</string>
+    <string name="menu_zoom">Zoom: %1$d %%</string>
     <string name="menu_addons">Add-ons</string>
-    <string name="menu_get_addons">Add-ons holen (addons.mozilla.org)</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="menu_exit">Holt Web beenden</string>
     <string name="menu_closes">Zurück oder ▶ schließt das Menü</string>
@@ -189,6 +186,7 @@
     <string name="page_clipboard_empty_short">Zwischenablage ist leer</string>
     <string name="page_pick_field">Wähle zuerst ein Textfeld</string>
     <string name="page_zoom">Zoom %1$d %%</string>
+    <string name="site_default_zoom">Zoom zurücksetzen (%1$d %%)</string>
     <string name="page_no_zoom">Diese Seite lässt sich nicht zoomen</string>
 
     <!-- player -->

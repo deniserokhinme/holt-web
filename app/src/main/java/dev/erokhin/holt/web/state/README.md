@@ -10,11 +10,12 @@ Search or address, likes, recent sites, and the History and Settings buttons.
 Back on the home screen returns to the open site.
 
 ## Sites
-- Desktop versions of sites by default; a tab can switch to the mobile one from the menu.
+- Desktop versions of sites by default; a tab can switch to the mobile one in Site settings.
 - Video and full screen ([remote buttons in full screen](../input/README.md#full-screen-videos)).
-- Page zoom (50–200 %): from the menu, Zoom in / out remote buttons, or zoom mode (a remote button:
-  ▲ ▶ bigger, ▼ ◀ smaller, OK or Back leave). Each site keeps its zoom across restarts;
-  the rest get the default page zoom (Settings → Appearance). Which sites were zoomed counts as
+- Page zoom (50–200 %): Zoom in / out remote buttons, or zoom mode (Menu → Zoom, the long-press
+  menu, or a remote button: ▲ ▶ bigger, ▼ ◀ smaller, OK or Back leave). Each site keeps its zoom
+  across restarts; the rest get the default page zoom (Settings → Appearance), and Site settings
+  takes a zoomed site back to it. Which sites were zoomed counts as
   history: kept in the app's settings (not cookies), only while history is saved, cleared with the
   whole history; incognito zooms last until the incognito tabs close. Quick OK presses don't zoom the page
   (the engine's double-tap zoom is off).
@@ -37,8 +38,9 @@ Hidden in full screen.
 
 ## Menu
 Opened with the Menu button on the remote, by holding Back, with ☰ in the top bar, or with a
-screen edge set to it. Back / forward / reload / like, zoom, desktop or mobile site, tabs, history,
-likes, add-ons, settings, and “Open on phone (QR)”. Back or ▶ closes it.
+screen edge set to it. Back / forward / reload / like on top; then the video items when the page
+has a video, address, home, tabs, new and incognito tabs, history & likes (the quick panel), zoom
+(zoom mode), site settings, downloads, add-ons, settings and exit. Back or ▶ closes it.
 
 ## History and likes
 - The quick panel: the yellow button, or a screen edge set to it (Back or ◀ closes it).
