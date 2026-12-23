@@ -99,17 +99,31 @@ Holt Web installs it for you: on the intro's “Send to the TV” card, or in Se
 too. More in [phone, copy & paste](app/src/main/assets/helper/README.md).
 
 ## Install
+### On the TV, with the remote
+1. Install **Downloader** (by AFTVnews) from the TV's app store (Google Play, or the Amazon
+   Appstore on a Fire TV).
+2. Open it and enter the code **6970930** ([aftv.news/6970930](https://aftv.news/6970930)). It
+   downloads the latest Holt Web.
+3. Android asks whether Downloader may install apps: allow it, then Install.
+
+Holt Web appears in the app list. Later versions install themselves from Settings → About
+(on 64-bit TVs the first update also moves it to the 64-bit APK).
+
+The code leads to
+[`holt-web-tv.apk`](https://github.com/deniserokhinme/holt-web/releases/latest/download/holt-web-tv.apk)
+of the latest release: the 32-bit ARM APK, which runs on every ARM TV.
+
+### From a computer
 1. Download the APK from the [latest release](https://github.com/deniserokhinme/holt-web/releases/latest):
    `…-arm64-v8a.apk` for most TVs, `…-armeabi-v7a.apk` for 32-bit ones.
-2. Put it on the TV. With a computer: turn on developer options and wireless debugging on the TV
-   (it shows the IP address and port), then:
+2. Turn on developer options and wireless debugging on the TV (it shows the IP address and
+   port), then:
    ```bash
    T=<ip:port>   # e.g. 192.168.1.50:5555
    adb connect $T
    adb -s $T shell getprop ro.product.cpu.abi   # arm64-v8a or armeabi-v7a
    adb -s $T install -r holt-web-<version>-arm64-v8a.apk
    ```
-   Without a computer, any TV app that installs APKs from a link (e.g. Downloader) works too.
 3. Holt Web appears in the app list. Later versions install themselves from Settings → About.
 
 The APK is large (~100 MB): it contains the whole Firefox engine.
