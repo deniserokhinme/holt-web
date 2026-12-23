@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.cyclonedx.bom")
 }
 
 /**
@@ -129,6 +130,16 @@ dependencies {
     compileOnly(junit)
     compileOnly(robolectric)
     compileOnly(testCore)
+}
+
+// SBOM of the release APK: only what ships in it (no tests, no build tools), as
+// build/reports/cyclonedx-direct/bom.json. CI attaches it to each release.
+tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
+    includeConfigs.set(listOf("releaseRuntimeClasspath"))
+    componentName.set("holt-web")
+    componentVersion.set(android.defaultConfig.versionName)
+    projectType.set(org.cyclonedx.model.Component.Type.APPLICATION)
+    includeBuildSystem.set(false)
 }
 
 // tests/ folders: only in the unit tests, never in the app.
