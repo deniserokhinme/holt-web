@@ -197,10 +197,6 @@ private fun HistoryRow(app: HoltApp, entry: PageEntry, liked: Boolean, likesMode
                 Text(entry.title, color = if (lit) C.OnAccent else C.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
                 Text(hostOf(entry.url).removePrefix("www."), color = muted, fontSize = 12.sp, maxLines = 1)
-                if (liked && !likesMode) {
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Filled.Favorite, stringResource(R.string.menu_liked), tint = if (lit) C.OnAccent else C.Accent, modifier = Modifier.size(16.dp))
-                }
             }
         }
         // Like and remove buttons sit to the right of each row (press ▶).
