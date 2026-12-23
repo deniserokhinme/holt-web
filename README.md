@@ -7,7 +7,8 @@
   <a href="app/README.md"><b>Documentation</b></a> ·
   <a href="app/src/main/java/dev/erokhin/holt/web/input/README.md">Remote buttons</a> ·
   <a href="app/README.md#build">Build</a> ·
-  <a href="#donations">Donations</a>
+  <a href="#donations">Donations</a> ·
+  <a href="https://alternativeto.net/software/holt-web/about/">Like it on AlternativeTo</a>
 </p>
 
 # Holt Web — a TV browser on Firefox's engine
