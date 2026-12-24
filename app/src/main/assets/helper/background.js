@@ -74,9 +74,16 @@ browser.runtime.onMessage.addListener((m, sender) => {
   } else if (m.type === "media") {
     // The remote plays / pauses / seeks a video. Every frame says what it has (video.js), and
     // only the best one gets the command: a player and its ad are often in different frames.
+    // Commands that come while the frames are asked go to the same one, all in order ("seekTo"
+    // then "play": neither may be lost); only a question still waiting ("state") is dropped,
+    // as every command answers it.
     const old = probes.get(tabId);
-    if (old) clearTimeout(old.timer);
-    const probe = { id: ++probeSeq, best: null, m };
+    if (old) {
+      old.list = old.list.filter((w) => w.action !== "state");
+      old.list.push(m);
+      return;
+    }
+    const probe = { id: ++probeSeq, best: null, list: [m] };
     probe.timer = setTimeout(() => finishProbe(tabId, probe), 200);
     probes.set(tabId, probe);
     browser.tabs.sendMessage(tabId, { type: "media-probe", id: probe.id, full: !!m.full }).catch(() => {});
@@ -126,12 +133,13 @@ function noMedia(tabId) {
 function finishProbe(tabId, probe) {
   if (probes.get(tabId) === probe) probes.delete(tabId);
   if (!probe.best) return noMedia(tabId);
-  const m = probe.m;
   clearTimeout(mediaWait.get(tabId));
   mediaWait.set(tabId, setTimeout(() => { mediaWait.delete(tabId); noMedia(tabId); }, 600));
-  browser.tabs.sendMessage(
-    tabId,
-    { type: "media", action: m.action, delta: m.delta, full: !!m.full },
-    { frameId: probe.best.frameId },
-  ).catch(() => {});
+  for (const m of probe.list) {
+    browser.tabs.sendMessage(
+      tabId,
+      { type: "media", action: m.action, delta: m.delta, full: !!m.full },
+      { frameId: probe.best.frameId },
+    ).catch(() => {});
+  }
 }

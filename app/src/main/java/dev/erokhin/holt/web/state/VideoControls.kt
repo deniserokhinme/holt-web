@@ -273,12 +273,14 @@ class VideoControls(
             }
         }
         val goingOn = kind == Seek.HOLD || seekCount > 1 || tapCount > 1
-        // A seeking begins: the video stands still while the time to go to runs (see onState).
-        if (!goingOn && !resumeAfter) pauseWanted = true
         // The sum starts over only once it's gone from the screen: back and forth, it's where
         // the video goes from where it was (▶ too far, then ◀: +3:00, +2:40).
-        if (!summing || now - lastSeek > SEEK_SHOWN_MS) {
-            commitSeek()
+        val newSum = !summing || now - lastSeek > SEEK_SHOWN_MS
+        // (A seeking still waiting to be sent goes first, and plays on if it paused.)
+        if (newSum) commitSeek()
+        // A seeking begins: the video stands still while the time to go to runs (see onState).
+        if (!goingOn && !resumeAfter) pauseWanted = true
+        if (newSum) {
             summing = true
             seekFrom = Double.NaN
             seekOffset = 0.0
