@@ -63,7 +63,8 @@ class VideoControls(
     /**
      * [time]: where it goes while [seeking], else where it is; [from]: where the seeking started,
      * where the video stands meanwhile (NaN: none); [duration]: all of it (s); [paused]: null while
-     * seeking (it stands still for it).
+     * seeking (it stands still for it); [mark]: where it stopped last time, while "Continue from …?"
+     * is up (NaN: none).
      */
     data class SeekBar(
         val time: Double,
@@ -71,6 +72,7 @@ class VideoControls(
         val duration: Double,
         val seeking: Boolean,
         val paused: Boolean? = null,
+        val mark: Double = Double.NaN,
     ) {
         /** Where the video is: on the bar's left. */
         val at: Double get() = if (seeking && !from.isNaN()) from else time
@@ -130,6 +132,15 @@ class VideoControls(
      * remote's quick ones may go on, and an IR remote's hold may come back (see [onSeekKey]).
      */
     private val commitLater = Runnable { commitSeek() }
+
+    /**
+     * A time a seeking stops at on its way, for a step (Continue watching's: where it stopped last
+     * time, while it offers to go there); null: none.
+     */
+    var snapPoint: () -> Double? = { null }
+
+    /** A seeking sent the video somewhere. */
+    var onSeeked: () -> Unit = {}
 
     init {
         helper.mediaListener = ::onState
@@ -324,7 +335,7 @@ class VideoControls(
             // Is it playing? (A correction after the video went on.)
             helper.media("state", full = browser.fullScreen)
         }
-        seekOffset = clampOffset(seekOffset + step * if (back) -1 else 1)
+        seekOffset = snap(seekOffset, clampOffset(seekOffset + step * if (back) -1 else 1))
         seekBack = back
         lastSeek = now
         hintUntil = 0L
@@ -353,12 +364,23 @@ class VideoControls(
             } else {
                 helper.media("seekTo", seekFrom + seekOffset, full = browser.fullScreen)
             }
+            onSeeked()
         }
         // Paused for the seeking: it plays on from there.
         if (resumeAfter) {
             resumeAfter = false
             helper.media("play", full = browser.fullScreen)
         }
+    }
+
+    /**
+     * A step from offset [old] to [new] that would pass [snapPoint] stops on it (the next one goes
+     * on past it): letting go there goes on from where it stopped last time.
+     */
+    private fun snap(old: Double, new: Double): Double {
+        val p = snapPoint() ?: return new
+        if (seekFrom.isNaN()) return new
+        return if (snapsAt(seekFrom + old, seekFrom + new, p)) p - seekFrom else new
     }
 
     /** The offset kept within the video, once where it is is known. */
@@ -375,7 +397,7 @@ class VideoControls(
         // Where the video is isn't known yet (its answer comes in a moment, then this again):
         // nothing shown till then, so the bar comes up without a note before it.
         if (seekFrom.isNaN()) return
-        val bar = if (duration <= 0) null else SeekBar(seekFrom + seekOffset, seekFrom, duration, seeking = true)
+        val bar = if (duration <= 0) null else SeekBar(seekFrom + seekOffset, seekFrom, duration, seeking = true, mark = snapPoint() ?: Double.NaN)
         show(seekText(seekOffset, seekBack) + to, bar)
     }
 
@@ -417,7 +439,10 @@ class VideoControls(
         }
         val seek = if (seeking) seekText(state.time - seekFrom, seekBack) else ""
         val bar = if (state.duration > 0) {
-            SeekBar(state.time, if (seeking) seekFrom else Double.NaN, state.duration, seeking = false, paused = state.paused)
+            SeekBar(
+                state.time, if (seeking) seekFrom else Double.NaN, state.duration, seeking = false, paused = state.paused,
+                mark = snapPoint() ?: Double.NaN,
+            )
         } else null
         show(seek + (if (state.paused) "❚❚  " else "▶  ") + time, bar)
     }
@@ -476,6 +501,10 @@ class VideoControls(
 
         /** How far (s) a seeking has gone after its [n]th seek. */
         fun seekTotal(n: Int, duration: Double = 0.0): Long = (1..n).sumOf { seekStep(it, duration) }
+
+        /** A step from [from] to [to] (video times) passes [point], not starting on it: it stops there. */
+        fun snapsAt(from: Double, to: Double, point: Double): Boolean =
+            from != point && point > minOf(from, to) && point < maxOf(from, to)
 
         /** Quick taps one way: 5 s three times, 10 s three times, 15 s three times, then 30 s each. */
         private val TAP_STEPS = longArrayOf(5, 5, 5, 10, 10, 10, 15, 15, 15, 30)

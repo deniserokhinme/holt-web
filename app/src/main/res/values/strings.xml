@@ -145,9 +145,9 @@
     <string name="cursor_video_cursor">Cursor · leave it for a few seconds and OK, ◀ ▶ control the video again</string>
     <string name="cursor_edge_left">Press ◀ again %1$s</string>
     <string name="cursor_edge_right">Press ▶ again %1$s</string>
-    <string name="cursor_continue_from">"Continue from %1$s?  ·  OK: yes  ·  Back: no"</string>
+    <string name="cursor_continue_from">"Continue from %1$s?  ·  OK: continue  ·  Back: from the start"</string>
     <string name="cursor_continue_question">Continue from %1$s?</string>
-    <string name="cursor_continue_keys">"OK: yes  ·  Back: no"</string>
+    <string name="cursor_continue_keys">"OK: continue  ·  Back: from the start"</string>
     <string name="cursor_edge_menu">for the menu</string>
     <string name="cursor_edge_quick_history">for history &amp; likes</string>
     <string name="cursor_edge_back">to go back</string>
@@ -196,6 +196,10 @@
     <string name="page_pick_field">Pick a text field first</string>
     <string name="page_zoom">Zoom %1$d%%</string>
     <string name="site_default_zoom">Reset zoom to %1$d%%</string>
+    <string name="site_agent_chrome">Present as Chrome</string>
+    <string name="site_agent_firefox">Present as Firefox</string>
+    <string name="site_agent_chrome_on">%1$s sees Chrome now</string>
+    <string name="site_agent_firefox_on">%1$s sees Firefox again</string>
     <string name="page_no_zoom">This page can\'t be zoomed</string>
 
     <!-- player -->

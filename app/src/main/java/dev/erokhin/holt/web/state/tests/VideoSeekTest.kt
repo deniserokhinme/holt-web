@@ -2,6 +2,7 @@ package dev.erokhin.holt.web.state.tests
 
 import dev.erokhin.holt.web.state.VideoControls
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,6 +52,17 @@ class VideoSeekTest {
         assertEquals(listOf(360L, 540L, 720L, 720L), steps)
         // Held 10 s (a step every 0.35 s): all of it.
         assertTrue(VideoControls.seekTotal(29, film) >= film)
+    }
+
+    @Test
+    fun aStepPastWhereItStoppedStopsThere() {
+        // From 10:00, a 4 min step past 12:00 stops at 12:00; the next one goes on from there.
+        assertTrue(VideoControls.snapsAt(600.0, 840.0, 720.0))
+        assertTrue(VideoControls.snapsAt(840.0, 600.0, 720.0))
+        assertFalse(VideoControls.snapsAt(720.0, 960.0, 720.0))
+        // Not reaching it, or landing right on it: nothing to stop at.
+        assertFalse(VideoControls.snapsAt(600.0, 700.0, 720.0))
+        assertFalse(VideoControls.snapsAt(600.0, 720.0, 720.0))
     }
 
     @Test

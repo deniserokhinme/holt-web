@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
+import dev.erokhin.holt.web.data.SiteAgents
+import dev.erokhin.holt.web.util.hostOf
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -69,6 +71,15 @@ class BrowserEngine(context: Context) {
     /** Desktop sites unless a tab asked otherwise (Settings → Sites). Declared before the first tab. */
     private var desktopByDefault by mutableStateOf(true)
 
+    /** The site (host) is told the browser is Chrome (Site settings; see SiteAgents). */
+    var chromeFor: (host: String, incognito: Boolean) -> Boolean = { _, _ -> false }
+
+    /** Chrome's version of the same age as our engine (from its own User Agent: "… Firefox/162.0"). */
+    private val chromeMajor: Int by lazy {
+        val gecko = runCatching { Regex("Firefox/(\\d+)").find(GeckoSession.getDefaultUserAgent())?.groupValues?.get(1)?.toInt() }.getOrNull()
+        SiteAgents.chromeMajorFor(gecko ?: 162)
+    }
+
     var current: Tab by mutableStateOf(createTab())
         private set
     val session: GeckoSession get() = current.session
@@ -98,7 +109,10 @@ class BrowserEngine(context: Context) {
         val tab = createTab(incognito)
         _tabs.add(_tabs.indexOf(current) + 1, tab)
         switchTo(tab.id)
-        if (!url.isNullOrBlank()) tab.session.loadUri(url)
+        if (!url.isNullOrBlank()) {
+            setAgent(tab, url)
+            tab.session.loadUri(url)
+        }
         events.onTabsChanged()
         return tab
     }
@@ -171,6 +185,7 @@ class BrowserEngine(context: Context) {
                 tab.title = s.title
                 tab.desktop = s.desktop
                 s.desktop?.let { applyMode(tab, it) }
+                setAgent(tab, s.url)
                 tab.state = s.state?.let { runCatching { GeckoSession.SessionState.fromString(it) }.getOrNull() }
                 tab.pendingRestore = true
             }
@@ -220,7 +235,9 @@ class BrowserEngine(context: Context) {
     // --- Page ---
 
     fun load(url: String) {
-        if (url.isNotBlank()) session.loadUri(url)
+        if (url.isBlank()) return
+        setAgent(current, url)
+        session.loadUri(url)
     }
 
     fun goBack() = session.goBack()
@@ -245,6 +262,25 @@ class BrowserEngine(context: Context) {
         applyMode(current, desktop)
         if (current.hasPage) session.reload()
         events.onTabsChanged()
+    }
+
+    // --- Chrome or Firefox (Site settings) ---
+
+    /** The User Agent [tab] gives [url]'s site: null for our own (Firefox), or Chrome's. */
+    private fun agentFor(tab: Tab, url: String, desktop: Boolean = isDesktop(tab)): String? =
+        if (chromeFor(hostOf(url), tab.incognito)) SiteAgents.chrome(desktop, chromeMajor) else null
+
+    /** Sets [tab]'s User Agent for [url]; returns true if it changed. */
+    private fun setAgent(tab: Tab, url: String): Boolean {
+        val want = agentFor(tab, url)
+        if (tab.session.settings.userAgentOverride == want) return false
+        tab.session.settings.userAgentOverride = want
+        return true
+    }
+
+    /** The site on screen was switched between Chrome and Firefox: it loads again as that. */
+    fun applyAgent() {
+        if (setAgent(current, current.url) && current.hasPage) session.reload()
     }
 
     fun close() {
@@ -475,6 +511,12 @@ class BrowserEngine(context: Context) {
                 events.onExtensionLink(request.uri)
                 return GeckoResult.deny()
             }
+            // To a site told another browser (Site settings): the User Agent goes with the request,
+            // so this one starts again with it. (Once: the second time it's already set.)
+            if (request.uri.startsWith("http") && setAgent(tab, request.uri)) {
+                view.post { tab.session.loadUri(request.uri) }
+                return GeckoResult.deny()
+            }
             return null
         }
 
@@ -552,6 +594,8 @@ class BrowserEngine(context: Context) {
     private fun applyMode(tab: Tab, desktop: Boolean) {
         tab.session.settings.userAgentMode = userAgentMode(desktop)
         tab.session.settings.viewportMode = viewportMode(desktop)
+        // A site told it's Chrome: Chrome for computers or phones, as the tab is now.
+        tab.session.settings.userAgentOverride = agentFor(tab, tab.url, desktop)
     }
 
     private companion object {
