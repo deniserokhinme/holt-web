@@ -2,14 +2,41 @@
 
 # Remote buttons
 
-The code here: [`CursorController`](CursorController.kt) (the cursor, acceleration, clicks, long press,
-the wheel under the cursor, screen edges) and [`RemoteKeys`](RemoteKeys.kt) (the order buttons are
-handled in: assigning a button, holding, Back, a full-screen video, the cursor).
+The code here: [`InputManager`](InputManager.kt) (where every key and controller motion comes in:
+one [`Remote`](Remote.kt) per device), [`KeyRouter`](KeyRouter.kt) (who gets a key, in this order:
+assigning a button, buttons with actions, Back, the cursor's mode that's on, a full-screen video,
+the cursor) and [`CursorController`](CursorController.kt) (the cursor, acceleration, clicks, long
+press, the wheel under the cursor, screen edges).
 
-The cursor doesn't read key codes itself: each device's presses go through its own
-[`GestureSource`](Gestures.kt), which turns them into gestures (an arrow, OK, a phone's long press).
-A remote's presses are what they are; a phone app's two taps a second apart become a long press.
-Holding a button with an action for holding is [`KeyHold`](KeyHold.kt).
+```
+MainActivity → InputManager: map device → Remote (made on its first event)
+                 Remote.read: the key in the app's terms (an echo dropped, a controller's A as OK)
+               → KeyRouter: settings, assigned buttons, Back, modes, …
+               → Remote.translate: the press as a gesture → CursorController
+```
+
+The devices: `TvRemote` (a remote or a keyboard: buttons are held), `PhoneRemote` (a phone app:
+only taps, so streaks and a two-tap long press), `GamepadRemote` (a remote's buttons, A and B as OK
+and Back, plus sticks). A device not known yet is a `TvRemote` until state/Controllers learns or is
+told what it is; then its object is replaced. Two people can press at once: each device keeps its
+own presses, but they share the one cursor.
+
+The cursor is the main state on a page; scroll, select text, zoom and video controls are temporary
+modes over it ([`state/Modes`](../state/Modes.kt), the four in
+[`state/CursorModes`](../state/CursorModes.kt)). One at a time; each takes its own keys first and
+leaves the rest to the cursor, and Back always leads back to the cursor (the common part is in
+`CursorMode`, a mode only says what its keys do).
+
+A press belongs to whoever took its key-down: its repeats and key-up go the same way, even if a menu
+or the address bar opened meanwhile (`KeyRouter.onKey`; kept per device, so the same button on two remotes is two presses). The UI
+never gets half a press.
+
+The cursor doesn't read key codes itself: each device (a remote, a phone app, a keyboard) has its
+own [`Remote`](Remote.kt) object, which turns its presses into gestures (an arrow, OK, a phone's
+long press) and keeps everything about how that device presses: a phone app's two taps a second
+apart become a long press, its quick taps in a row a speed ([`TapStreak`](TapStreak.kt)), and its
+buttons with an action for holding are timed by its own [`KeyHold`](KeyHold.kt). Two devices used
+at once don't mix up each other's presses. All the timings are in [`Timing`](Timing.kt).
 
 ## On a site
 | Button | Action |
@@ -41,10 +68,10 @@ click on a link or an image opens the same menu. The page's own long press is se
 menu (only a release within a few ms of 0.4 s could fall between the two).
 (Code: [`state/LongPress`](../state/LongPress.kt) decides what belongs to a long press,
 [`state/PageTools`](../state/PageTools.kt) opens the menu, `ui/browser/ContextMenu.kt` draws it,
-[`state/Modes`](../state/Modes.kt) turns the modes on.)
+[`state/Modes`](../state/Modes.kt) turns the modes on, [`state/CursorModes`](../state/CursorModes.kt) is what each does.)
 
 **A remote's echo**: a TCL remote sends a short OK of its own ~200 ms after a long one ends.
-[`OkEcho`](OkEcho.kt) drops it before anything sees it, or it would click on the menu the
+[`OkEcho`](OkEcho.kt) (in `TvRemote`) drops it before anything sees it, or it would click on the menu the
 long press just opened.
 
 ## Screen edges
@@ -58,7 +85,7 @@ The side panels close towards their edge: ◀ closes history & likes, ▶ closes
 | Button | Action |
 |---|---|
 | OK, Play/Pause | play / pause |
-| ◀ ▶, Rewind / Fast forward | seek 10 s back / forward (hold to keep going) |
+| ◀ ▶, Rewind / Fast forward | seek 5 s back / forward; held (or tapped on and on from a phone), the time to go to runs on at the top, a step every 0.35 s by round marks (10 s, 15 s, 30 s, 45 s, 1, 1.5, 2, 3, 4, 6, 8, 12 min, then 4 min more each), while the video pauses, and it goes to that very time and plays on once let go (a phone's taps: once they stop), as on YouTube. The arrow is the way being pressed, the sum how far it goes in all. Letting go, or the other way, starts over at 5 s, to correct by: quick taps in a row (less than 0.4 s apart) grow gently, 5 s three times, 10 s, 15 s, then 30 s each; the top shows how far it goes in all. An IR remote's hold that comes in pieces (~45 ms gaps) stays one hold |
 | ▲ ▼ | the cursor, for the player's own buttons: quality, subtitles, speed |
 | Back | leave full screen |
 
@@ -94,8 +121,10 @@ give it one (a game controller's LT / RT zoom out / in); zoom mode is also in th
 
 ## Remote or phone?
 On a remote, quick presses are small steps for aiming and holding speeds up; a phone app can't hold,
-so its quick taps and swipes speed the cursor up. Which one a device is, Holt Web mostly tells by
-itself on its first press:
+so its quick taps and swipes speed the cursor up. Its first four quick taps in a row are still
+single steps, each a little bigger (aiming at a link takes 2–5 uneven taps, and a glide would carry
+the cursor past it); from the fifth (a held arrow sends one every ~350 ms) the cursor glides.
+Which one a device is, Holt Web mostly tells by itself on its first press:
 - the Google TV remote service (the phone app, and other apps on its protocol, a virtual device
   of Google's) is a phone;
 - a device of its own (Bluetooth, infrared, USB) whose button was pressed for a normal while, not
@@ -127,7 +156,7 @@ An Xbox controller (or any other) works with no setup:
 | X / Y | address / tabs |
 
 Everything but A, B and the sticks can be reassigned, like a remote's buttons.
-(Code: [`Gamepad`](Gamepad.kt), `RemoteKeys.onMotion`.)
+(Code: [`Gamepad`](Gamepad.kt), `GamepadRemote`, `KeyRouter.onMotion`.)
 
 ## Elsewhere
 | Where | Button | Action |

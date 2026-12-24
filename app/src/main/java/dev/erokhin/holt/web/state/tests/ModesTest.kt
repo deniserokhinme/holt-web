@@ -1,5 +1,7 @@
 package dev.erokhin.holt.web.state.tests
 
+import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.state.CursorMode
 import dev.erokhin.holt.web.state.Mode
 import dev.erokhin.holt.web.state.Modes
 import org.junit.Assert.assertEquals
@@ -9,14 +11,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModesTest {
-    private class Fake : Modes.Part {
+    private class Fake(id: Mode) : CursorMode(id) {
         override var on = false
+        val keys = mutableListOf<Int>()
+        var takeKeys = false
+
         override fun start() { on = true }
         override fun stop() { on = false }
+        override fun onKey(press: Press): Boolean {
+            keys += press.code
+            return takeKeys
+        }
+
+        /** A mode may leave by itself (zoom on OK). */
+        fun leaveNow() = leave()
     }
 
-    private val parts = Mode.entries.associateWith { Fake() }
-    private val modes = Modes(parts)
+    private val parts = Mode.entries.associateWith { Fake(it) }
+    private val modes = Modes(parts.values.toList())
+
+    private fun press(code: Int) = Press(code, down = true, repeat = 0, time = 0L, heldMs = 0L)
 
     @Test fun enteringOneLeavesTheOthers() {
         modes.enter(Mode.SCROLL)
@@ -44,6 +58,33 @@ class ModesTest {
         modes.enter(Mode.VIDEO)
         assertTrue(modes.leave())
         assertNull(modes.current)
+    }
+
+    @Test fun backReturnsToTheCursor() {
+        assertFalse(modes.back())
+        modes.enter(Mode.ZOOM)
+        assertTrue(modes.back())
+        assertNull(modes.current)
+    }
+
+    @Test fun aModeCanLeaveByItself() {
+        modes.enter(Mode.ZOOM)
+        parts.getValue(Mode.ZOOM).leaveNow()
+        assertNull(modes.current)
+    }
+
+    @Test fun keysGoToTheModeThatsOn() {
+        assertFalse(modes.onKey(press(1)))
+        modes.enter(Mode.ZOOM)
+        parts.getValue(Mode.ZOOM).takeKeys = true
+        assertTrue(modes.onKey(press(2)))
+        assertEquals(listOf(2), parts.getValue(Mode.ZOOM).keys)
+        assertTrue(parts.getValue(Mode.SCROLL).keys.isEmpty())
+    }
+
+    @Test fun aKeyTheModeLeavesGoesOn() {
+        modes.enter(Mode.SCROLL)
+        assertFalse(modes.onKey(press(3)))
     }
 
     @Test fun currentFollowsPrecedence() {

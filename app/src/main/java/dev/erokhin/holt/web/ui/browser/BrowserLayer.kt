@@ -167,7 +167,7 @@ private fun TopBar(app: HoltApp) {
                 } else if (app.nav.barFocus && e.key == Key.DirectionUp) {
                     // ▲ went on from the page into the bar: keep scrolling the page up
                     // (a step per tap, smoothly while held).
-                    app.cursor.barUp(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount, BAR_UP_SCROLL)
+                    app.cursor.barUp(e.nativeKeyEvent, BAR_UP_SCROLL)
                     true
                 } else false
             }

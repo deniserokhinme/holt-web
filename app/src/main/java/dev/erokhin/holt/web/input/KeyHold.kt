@@ -87,6 +87,6 @@ class KeyHold(private val holdMs: Long = HOLD_MS) {
 
     companion object {
         /** "Hold" in Settings → Remote buttons: half a second. */
-        const val HOLD_MS = 500L
+        const val HOLD_MS = Timing.HOLD
     }
 }

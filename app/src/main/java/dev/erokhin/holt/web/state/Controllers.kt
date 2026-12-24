@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.state
 
+import android.view.InputEvent
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,6 +9,7 @@ import dev.erokhin.holt.web.data.Controller
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.ControllerList
 import dev.erokhin.holt.web.data.Prefs
+import dev.erokhin.holt.web.input.Timing
 import dev.erokhin.holt.web.util.OK_KEYS
 
 /**
@@ -134,7 +136,7 @@ class Controllers(private val prefs: Prefs?) {
 
     companion object {
         /** A press shorter than this is a phone app's tap (down and up sent together). */
-        const val INSTANT_MS = 30L
+        const val INSTANT_MS = Timing.INSTANT
 
         fun isPointerKey(code: Int) = code in OK_KEYS || code == KeyEvent.KEYCODE_DPAD_UP ||
             code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
@@ -150,7 +152,7 @@ class Controllers(private val prefs: Prefs?) {
         private const val REMOTE_SERVICE_PRODUCT = 0x0100
 
         /** The device's id that survives restarts; keys injected without a device share one. */
-        fun keyOf(event: KeyEvent): String = event.device?.descriptor ?: "virtual"
+        fun keyOf(event: InputEvent): String = event.device?.descriptor ?: "virtual"
 
         fun nameOf(event: KeyEvent): String = event.device?.name?.takeIf { it.isNotBlank() } ?: "Virtual input"
     }

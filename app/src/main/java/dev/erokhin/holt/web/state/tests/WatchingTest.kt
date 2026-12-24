@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.engine.PageHelper.VideoProgress
+import dev.erokhin.holt.web.input.Press
 import dev.erokhin.holt.web.state.Watching
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -32,7 +33,7 @@ class WatchingTest {
     private fun play(time: Double, duration: Double = 2700.0, playing: Boolean = true, url: String = URL, incognito: Boolean = false, now: Long = 0L) =
         watching.onProgress(url, "Episode 3", incognito, current = true, VideoProgress(time, duration, playing), now)
 
-    private fun ok(action: Int) = KeyEvent(action, KeyEvent.KEYCODE_DPAD_CENTER)
+    private fun ok(action: Int) = Press.of(KeyEvent(action, KeyEvent.KEYCODE_DPAD_CENTER))
 
     @Test
     fun theFirstMinuteIsNotRemembered() {

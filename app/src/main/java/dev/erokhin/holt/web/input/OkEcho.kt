@@ -35,6 +35,6 @@ class OkEcho {
         const val LONG_MS = CursorController.LONG_PRESS_MS
 
         /** An OK this soon after a long one ends is its echo. */
-        const val ECHO_MS = 320L
+        const val ECHO_MS = Timing.OK_ECHO
     }
 }

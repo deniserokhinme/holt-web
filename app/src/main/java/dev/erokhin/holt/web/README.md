@@ -4,13 +4,14 @@
 
 Layers from top to bottom; each one knows only about the layers below it.
 
-- [`MainActivity.kt`](MainActivity.kt) — just the host: creates `HoltApp`, passes remote buttons to
-  `RemoteKeys`, opens links and pictures from other apps.
+- [`MainActivity.kt`](MainActivity.kt) — just the host: creates `HoltApp`, passes keys and controller
+  motion to `InputManager`, opens links and pictures from other apps.
 - [`HoltApp.kt`](HoltApp.kt) — the composition root: creates the engine and the controllers and wires
   them together with events; remote-button actions (`perform`) and the Back button (`back`).
 - [`input/`](input/README.md) — the remote: `CursorController` (cursor, acceleration, clicks, long
-  press, wheel under the cursor, screen edges), `RemoteKeys` (the order buttons are handled in:
-  button assignment, holding, Back, full-screen video, cursor).
+  press, wheel under the cursor, screen edges), `InputManager` (one `Remote` per device: remote,
+  phone app, controller; each reads its own presses), `KeyRouter` (who gets a key: button
+  assignment, holding, Back, modes, full-screen video, cursor).
 - [`state/`](state/README.md) — UI state, one controller per topic:
   - `Navigator` — the screen, the panel over it, focus in the top bar, the QR code;
   - `BrowserController` — the open page and tabs, site version, cookies;

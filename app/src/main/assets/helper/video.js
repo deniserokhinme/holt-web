@@ -63,9 +63,19 @@
     if (m.action === "toggle") {
       if (v.paused || v.ended) v.play().catch(() => {});
       else v.pause();
+    } else if (m.action === "pause") {
+      // While the app seeks (the remote's button held), and "play" once it's let go.
+      v.pause();
+    } else if (m.action === "play") {
+      if (v.paused && !v.ended) v.play().catch(() => {});
     } else if (m.action === "seek") {
       const end = isFinite(v.duration) ? v.duration : Infinity;
       v.currentTime = Math.max(0, Math.min(end, v.currentTime + (m.delta || 0)));
+    } else if (m.action === "seekTo") {
+      // To a time (in delta): where the app showed while the button was held, whatever the video
+      // played meanwhile.
+      const end = isFinite(v.duration) ? v.duration : Infinity;
+      v.currentTime = Math.max(0, Math.min(end, m.delta || 0));
     }
     // "state": nothing to do, just say how the video is.
     browser.runtime.sendMessage({

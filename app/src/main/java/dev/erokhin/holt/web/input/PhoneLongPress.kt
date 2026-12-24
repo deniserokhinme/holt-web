@@ -37,9 +37,9 @@ internal class PhoneLongPress {
 
     companion object {
         /** An OK press shorter than this is "instant" (down and up sent together, as phone remotes do). */
-        const val INSTANT_MS = 30L
+        const val INSTANT_MS = Timing.INSTANT
 
         /** Gap between the two instant OK taps that make a long press. */
-        val GAP_MS = 850L..1200L
+        val GAP_MS = Timing.PHONE_LONG_GAP
     }
 }

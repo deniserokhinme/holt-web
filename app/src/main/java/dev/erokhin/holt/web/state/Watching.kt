@@ -1,7 +1,6 @@
 package dev.erokhin.holt.web.state
 
 import android.os.SystemClock
-import android.view.KeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -9,7 +8,8 @@ import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.WatchEntry
 import dev.erokhin.holt.web.engine.PageHelper.VideoProgress
-import dev.erokhin.holt.web.util.OK_KEYS
+import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.isOkKey
 
 /**
  * Continue watching: where a long video stopped, per page address (a series' episode has its own),
@@ -98,14 +98,14 @@ class Watching(private val store: Store) {
     }
 
     /** OK while the offer is up jumps back. Returns true if the key was taken. */
-    fun onKey(event: KeyEvent, now: Long = SystemClock.uptimeMillis()): Boolean {
-        if (event.keyCode !in OK_KEYS) return false
-        if (event.action == KeyEvent.ACTION_UP) {
+    fun onKey(press: Press, now: Long = SystemClock.uptimeMillis()): Boolean {
+        if (!isOkKey(press.code)) return false
+        if (!press.down) {
             if (!swallowUp) return false
             swallowUp = false
             return true
         }
-        if (event.repeatCount > 0) return swallowUp
+        if (press.repeat > 0) return swallowUp
         if (offerShown(now) == null) return false
         accept()
         swallowUp = true
