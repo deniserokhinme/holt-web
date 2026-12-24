@@ -69,10 +69,11 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
 
         /**
          * Chrome's User Agent for a [desktop] or mobile site, as Chrome sends it now (reduced: the
-         * version's major only).
+         * version's major only). On the system the page sees anyway (navigator.platform: Linux or
+         * Android), so only the engine tells it apart.
          */
         fun chrome(desktop: Boolean, major: Int): String =
-            if (desktop) "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
+            if (desktop) "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
             else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Mobile Safari/537.36"
 
         /** Chrome 158 was the stable one by 18 December 2026 (UTC). */

@@ -63,7 +63,7 @@ class SiteAgentsTest {
         assertEquals(158, SiteAgents.chromeMajorAt(dec24))
         assertEquals(158, SiteAgents.chromeMajorAt(dec24 - 365L * 86_400_000))
         assertEquals(170, SiteAgents.chromeMajorAt(dec24 + 365L * 86_400_000))
-        assertTrue(SiteAgents.chrome(desktop = true, 160).contains("Windows NT 10.0; Win64; x64"))
+        assertTrue(SiteAgents.chrome(desktop = true, 160).contains("(X11; Linux x86_64)"))
         assertTrue(SiteAgents.chrome(desktop = true, 160).contains("Chrome/160.0.0.0 Safari/537.36"))
         assertTrue(SiteAgents.chrome(desktop = false, 160).contains("Android 10; K"))
         assertTrue(SiteAgents.chrome(desktop = false, 160).contains("Mobile Safari/537.36"))
