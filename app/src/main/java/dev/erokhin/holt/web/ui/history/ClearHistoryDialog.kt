@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,21 +32,12 @@ import dev.erokhin.holt.web.ui.settings.ChoiceGrid
 import dev.erokhin.holt.web.ui.settings.OptionRow
 import dev.erokhin.holt.web.ui.theme.C
 
-/** Opens [ClearHistoryDialog]; focus comes back here when it closes. */
+/** Opens [ClearHistoryDialog]; focus comes back here when it closes (see ui/components/LayerFocus). */
 @Composable
 fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false, large: Boolean = false) {
-    val self = remember { FocusRequester() }
-    var opened by remember { mutableStateOf(false) }
-    LaunchedEffect(app.nav.clearHistory) {
-        if (!app.nav.clearHistory && opened) {
-            opened = false
-            runCatching { self.requestFocus() }
-        }
-    }
     PillButton(
         text,
-        onClick = { opened = true; app.nav.clearHistory = true },
-        modifier = Modifier.focusRequester(self),
+        onClick = { app.nav.clearHistory = true },
         icon = if (icon) Icons.Filled.Delete else null,
         large = large,
     )

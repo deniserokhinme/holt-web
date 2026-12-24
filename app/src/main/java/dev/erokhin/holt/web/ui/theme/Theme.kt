@@ -129,14 +129,25 @@ object Fonts {
 }
 
 /**
- * Current colors. Every property reads Compose state, so changing the flavor or accent
- * recolors the whole UI immediately.
+ * Current colors. They follow the theme, accent and font chosen in the settings ([use]: the
+ * settings keep the ids, which are Compose state), so a change recolors the whole UI immediately.
  */
 object C {
-    var flavor by mutableStateOf(Catppuccin.holt)
-    var fontId by mutableStateOf("instrument")
+    private var themeId: () -> String = { Catppuccin.holt.id }
+    private var fontOf: () -> String = { "instrument" }
+    private var accentOf: () -> String = { HOLT_ACCENT }
+
+    /** Where the chosen ids come from (the settings); set once, when the UI starts. */
+    fun use(theme: () -> String, accent: () -> String, font: () -> String) {
+        themeId = theme
+        accentOf = accent
+        fontOf = font
+    }
+
+    val flavor: Flavor get() = Catppuccin.flavor(themeId())
+    val fontId: String get() = fontOf()
     val Font: FontFamily get() = Fonts.byId(fontId).family
-    var accentName by mutableStateOf(HOLT_ACCENT)
+    val accentName: String get() = accentOf()
 
     /** The Holt logo color; doesn't follow the theme. */
     val Brand = c("#7287fd")

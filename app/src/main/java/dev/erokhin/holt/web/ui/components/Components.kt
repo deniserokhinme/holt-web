@@ -76,6 +76,7 @@ fun FocusBox(
             .border(if (focused) 2.dp else 0.dp, if (focused) C.Accent else Color.Transparent, shape)
             .clip(shape)
             .background(if (focused) focusedColor else color)
+            .rememberedInLayer()
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -145,6 +146,7 @@ fun FillBox(
             }
             .clip(shape)
             .background(if (focused) focusedColor else color)
+            .rememberedInLayer()
             .clickable(
                 interactionSource = interaction,
                 indication = null,

@@ -66,7 +66,12 @@ class InputManager(private val kindOf: (deviceKey: String) -> ControllerKind?) {
     fun of(event: InputEvent): Remote {
         val key = Controllers.keyOf(event)
         if (event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.isFromSource(InputDevice.SOURCE_GAMEPAD)) gamepads += key
-        return of(key)
+        return of(key).also { r ->
+            val device = event.device
+            r.name = Controllers.nameOf(event)
+            r.phoneService = device != null && Controllers.isPhoneService(device.vendorId, device.productId, device.name)
+            r.software = device == null || device.isVirtual
+        }
     }
 
     /** The device by its key (made now if it's new, or remade if what it is changed). */
@@ -84,7 +89,12 @@ class InputManager(private val kindOf: (deviceKey: String) -> ControllerKind?) {
             Remote.Kind.PHONE -> PhoneRemote(key, hold)
             Remote.Kind.GAMEPAD -> GamepadRemote(key, hold)
         }
-        old?.let { remote.owners.putAll(it.owners) }
+        old?.let {
+            remote.owners.putAll(it.owners)
+            remote.name = it.name
+            remote.phoneService = it.phoneService
+            remote.software = it.software
+        }
         remotes[key] = remote
         return remote
     }

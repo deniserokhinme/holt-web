@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.layout.layout
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import dev.erokhin.holt.web.state.VideoControls
+import dev.erokhin.holt.web.state.VideoSeek
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.graphics.Brush
@@ -235,12 +235,12 @@ private fun BoxScope.ZoomPill(zoom: Float, top: androidx.compose.ui.unit.Dp) {
  * a tick where the seeking started. Over a gradient that darkens to the bottom.
  */
 @Composable
-private fun BoxScope.SeekPanel(bar: VideoControls.SeekBar) {
+private fun BoxScope.SeekPanel(bar: VideoSeek.SeekBar) {
     // As YouTube's: the knob glides to each new time, as long as a step takes, so a held button
     // moves it on smoothly (like the cursor); its time changes by steps, at once.
     val time by animateFloatAsState(
         bar.time.toFloat(),
-        tween(VideoControls.SEEK_EVERY_MS.toInt(), easing = LinearEasing),
+        tween(VideoSeek.SEEK_EVERY_MS.toInt(), easing = LinearEasing),
         label = "seek",
     )
     SeekPanelBody(bar, time.toDouble(), over = if (bar.seeking) clockText(bar.time) else null, overAt = time.toDouble())
@@ -252,7 +252,7 @@ private fun BoxScope.SeekPanel(bar: VideoControls.SeekBar) {
  */
 @Composable
 private fun BoxScope.OfferPanel(offer: dev.erokhin.holt.web.state.Watching.Offer) {
-    val bar = VideoControls.SeekBar(offer.time, offer.position, offer.duration, seeking = false)
+    val bar = VideoSeek.SeekBar(offer.time, offer.position, offer.duration, seeking = false)
     SeekPanelBody(
         bar, offer.time,
         over = stringResource(R.string.cursor_continue_question, clockText(offer.position)), overAt = offer.position,
@@ -263,7 +263,7 @@ private fun BoxScope.OfferPanel(offer: dev.erokhin.holt.web.state.Watching.Offer
 /** [knob]: where the knob is drawn; [over]: a note over the bar at [overAt]; [hint]: under it. */
 @Composable
 private fun BoxScope.SeekPanelBody(
-    bar: VideoControls.SeekBar,
+    bar: VideoSeek.SeekBar,
     knob: Double,
     over: String?,
     overAt: Double,
@@ -329,7 +329,7 @@ private fun SeekTime(text: String, align: TextAlign) {
 }
 
 @Composable
-private fun SeekBarLine(bar: VideoControls.SeekBar, time: Double) {
+private fun SeekBarLine(bar: VideoSeek.SeekBar, time: Double) {
     Canvas(Modifier.fillMaxWidth().height(20.dp)) {
         val y = size.height / 2
         val line = 4.dp.toPx()

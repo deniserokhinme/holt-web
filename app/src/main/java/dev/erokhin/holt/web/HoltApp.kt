@@ -1,5 +1,9 @@
 package dev.erokhin.holt.web
 
+import dev.erokhin.holt.web.state.CursorSource
+import dev.erokhin.holt.web.state.Gesture
+import dev.erokhin.holt.web.input.Remote
+import dev.erokhin.holt.web.util.Press
 import android.content.Context
 import android.net.Uri
 import dev.erokhin.holt.web.data.Prefs
@@ -12,7 +16,7 @@ import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.Tab
 import dev.erokhin.holt.web.i18n.Languages
-import dev.erokhin.holt.web.input.CursorController
+import dev.erokhin.holt.web.state.CursorController
 import dev.erokhin.holt.web.input.InputManager
 import dev.erokhin.holt.web.input.KeyRouter
 import dev.erokhin.holt.web.state.AddonsController
@@ -31,6 +35,7 @@ import dev.erokhin.holt.web.state.VideoMode
 import dev.erokhin.holt.web.state.ZoomMode
 import dev.erokhin.holt.web.state.Navigator
 import dev.erokhin.holt.web.state.Overlay
+import dev.erokhin.holt.web.state.Layer
 import dev.erokhin.holt.web.state.PageTools
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.state.SessionKeeper
@@ -80,7 +85,7 @@ class HoltApp(context: Context) {
     // The guess counts too: a phone app not answered for yet (put off, or not asked over a film)
     // still gets its tap streaks and its two-tap long press.
     val input = InputManager(controllers::kindOrGuess)
-    val cursor = CursorController(engine, input, CursorEvents())
+    val cursor = CursorController(engine, { input.all }, CursorEvents())
     val video = VideoControls(helper, browser, nav, cursor, res = { languages.resources })
 
     /** The cursor's modes (scroll, zoom, video controls, selecting text): one at a time. */
@@ -119,9 +124,7 @@ class HoltApp(context: Context) {
         // over a film, the intro, a dialog, typing or a remote button being assigned: then the
         // corner card shows it.
         downloads.onStarted = {
-            val busy = browser.fullScreen || welcomeShown || keys.capturing != null || engine.stall != null ||
-                updates.dialog || controllers.asking != null || nav.clearHistory || nav.showImagePicker ||
-                nav.qr != null || nav.openLink != null || nav.overlay == Overlay.ADDRESS
+            val busy = browser.fullScreen || keys.capturing != null || nav.dialog || nav.typing
             if (!busy) nav.showDownloads()
         }
         library.autoClear(sessionEnd = true)
@@ -146,17 +149,15 @@ class HoltApp(context: Context) {
         cursor.popupScroller = { dy -> addons.popupScroller?.invoke(dy) ?: 0f }
         page.onMenuOpened = { cursor.letGoFinger() }
         // No long-press menu over a dialog that isn't a panel.
-        page.busy = {
-            welcomeShown || controllers.asking != null || engine.stall != null || updates.dialog ||
-                nav.qr != null || nav.openLink != null || nav.showImagePicker
-        }
-        input.router = KeyRouter(this, onExit = { exit() })
+        page.busy = { nav.dialog }
+        input.router = KeyRouter(RouterHost())
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
-        controllers.canAsk = {
-            !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
-                !nav.clearHistory && !nav.showImagePicker && nav.qr == null && nav.openLink == null && !browser.fullScreen &&
-                nav.overlay != Overlay.ADDRESS
-        }
+        controllers.canAsk = { keys.capturing == null && !nav.dialog && !browser.fullScreen && !nav.typing }
+        // Dialogs whose state lives elsewhere go on the stack too: the top one has the keys.
+        engine.onStall = { nav.shown(Layer.Stall, it) }
+        controllers.onAsking = { nav.shown(Layer.DeviceQuestion, it) }
+        updates.onDialog = { nav.shown(Layer.Update, it) }
+        if (!settings.welcomeDone) nav.tour = true
     }
 
     /**
@@ -164,7 +165,7 @@ class HoltApp(context: Context) {
      * on the first launch, and again whenever opened from Settings → About.
      */
     val welcomeShown: Boolean
-        get() = !settings.welcomeDone || nav.tour
+        get() = nav.tour
 
     fun showIntro() {
         nav.tourPage = 0
@@ -266,8 +267,8 @@ class HoltApp(context: Context) {
             RemoteAction.HOME -> nav.show(Screen.HOME)
             RemoteAction.BACK -> if (browser.canGoBack) browser.goBack()
             RemoteAction.FORWARD -> if (browser.canGoForward) browser.goForward()
-            RemoteAction.SCROLL_MODE -> if (browsing && nav.overlay == Overlay.NONE && !nav.barFocus) modes.toggle(Mode.SCROLL)
-            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus) {
+            RemoteAction.SCROLL_MODE -> if (browsing && nav.top == null) modes.toggle(Mode.SCROLL)
+            RemoteAction.VIDEO_CONTROLS -> if (browsing && browser.hasPage && nav.top == null) {
                 // Full screen the button switches between the video and the cursor; on a page it's a mode.
                 if (browser.fullScreen) {
                     modes.leaveAll(except = Mode.VIDEO)
@@ -285,42 +286,37 @@ class HoltApp(context: Context) {
     }
 
     /** Something over Settings that has the focus (a dialog, a panel, the intro). */
-    fun coversSettings(): Boolean =
-        welcomeShown || nav.tour || engine.stall != null || controllers.asking != null || updates.dialog ||
-            nav.showImagePicker || nav.qr != null || nav.license != null || nav.clearHistory || nav.openLink != null
+    fun coversSettings(): Boolean = nav.dialog
 
     /** A page is on screen with nothing over it. */
-    private fun onPage(): Boolean =
-        nav.browsing && browser.hasPage && nav.overlay == Overlay.NONE && !nav.barFocus
+    private fun onPage(): Boolean = nav.browsing && browser.hasPage && nav.top == null
 
     /**
      * The Back button, from the innermost thing outwards. Returns false when there's nothing left
      * to close (the app should go to the background).
      */
     fun back(): Boolean {
+        val top = nav.top
         when {
             // Back on the intro: the previous card; on the first one, close it.
-            welcomeShown -> if (nav.tourPage > 0) nav.tourPage-- else answerWelcome(installAdBlock = false)
-            engine.stall != null -> engine.keepWaiting()
-            controllers.asking != null -> controllers.askLater()
-            updates.dialog -> updates.closeDialog()
-            nav.showImagePicker -> nav.showImagePicker = false
-            nav.qr != null -> nav.qr = null
-            nav.license != null -> nav.license = null
-            nav.clearHistory -> nav.clearHistory = false
-            nav.openLink != null -> nav.openLink = null
+            top == Layer.Welcome -> if (nav.tourPage > 0) nav.tourPage-- else answerWelcome(installAdBlock = false)
+            top == Layer.Stall -> engine.keepWaiting()
+            top == Layer.DeviceQuestion -> controllers.askLater()
+            top == Layer.Update -> updates.closeDialog()
+            top is Layer.Dialog -> nav.remove(top)
             // "Continue from …?" — no: the video goes on from where it is.
             nav.overlay == Overlay.NONE && watching.dismiss() -> Unit
             // Selecting text: Back cancels it (the mode decides, see state/CursorModes).
             cursor.selecting -> modes.back()
-            nav.barFocus -> nav.leaveTopBar()
-            nav.overlay == Overlay.CONTEXT -> page.closeMenu()
-            nav.overlay == Overlay.POPUP -> addons.closePopup()
-            nav.overlay == Overlay.TABS -> {
-                nav.overlay = Overlay.NONE
-                if (!browser.hasPage) nav.show(Screen.HOME)
+            top == Layer.Bar -> nav.leaveTopBar()
+            top == Layer.Panel(Overlay.CONTEXT) -> page.closeMenu()
+            top == Layer.Panel(Overlay.POPUP) -> addons.closePopup()
+            top == Layer.Panel(Overlay.TABS) -> {
+                nav.close(Overlay.TABS)
+                if (!browser.hasPage && nav.top == null) nav.show(Screen.HOME)
             }
-            nav.overlay != Overlay.NONE -> nav.overlay = Overlay.NONE
+            // A panel: the one under it (or the bar it was opened from) gets the keys back.
+            top is Layer.Panel -> nav.close(top.id)
             // In Settings, Back first ends a slider's change, then goes back to the list of sections.
             nav.screen == Screen.SETTINGS && nav.settingsBack?.invoke() == true -> Unit
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
@@ -434,5 +430,47 @@ class HoltApp(context: Context) {
         override fun onSelectionDone() = page.finishSelection()
 
         override fun onSelectionCancel() = page.cancelSelection()
+    }
+
+    /** What KeyRouter needs of the app. */
+    private inner class RouterHost : KeyRouter.Host {
+        override val capturing get() = keys.capturing != null
+        override fun assign(code: Int, hold: Boolean) = keys.assign(code, hold)
+        override fun takenBySystem(code: Int) = keys.takenBySystem(code)
+        override fun stopCapturing() {
+            keys.capturing = null
+        }
+
+        override fun actionFor(code: Int, hold: Boolean) = keys.map.actionFor(code, hold)
+        override fun hasHold(code: Int) = keys.map.hasHold(code)
+        override fun perform(action: RemoteAction, repeat: Boolean) = this@HoltApp.perform(action, repeat)
+
+        override val asking get() = controllers.asking != null
+        override fun observe(press: Press, from: Remote) {
+            if (!Controllers.isPointerKey(press.code)) return
+            controllers.observe(from.key, from.name, press.down, press.repeat, press.heldMs, from.phoneService, from.software)
+        }
+
+        override fun cancelPendingMenu() = page.cancelPendingMenu()
+        override fun back() = this@HoltApp.back()
+        override fun exit() = this@HoltApp.exit()
+
+        override val typing get() = nav.typing
+        override val dialog get() = nav.dialog
+        override val pageHasKeys get() = nav.pageHasKeys
+
+        override fun pageKey(press: Press): Boolean {
+            // The temporary mode that's on takes its keys first: zoom, video controls, scroll, select.
+            if (modes.onKey(press)) return true
+            if (modes.current != null) return false
+            // "Continue from …?" takes OK while it's up.
+            if (nav.overlay == Overlay.NONE && watching.onKey(press)) return true
+            // A full-screen video takes OK and ◀ ▶ (▲ ▼ give them back to the cursor).
+            return video.onKey(press)
+        }
+
+        override val cursorX get() = cursor.x
+        override val cursorY get() = cursor.y
+        override fun onGesture(g: Gesture, from: CursorSource) = cursor.onGesture(g, from)
     }
 }

@@ -245,7 +245,7 @@ class AddonsController(
         session.open(engine.runtime)
         popupSerial++
         popup = AddonPopup(ext, session)
-        nav.barFocus = false
+        // Over the bar it was opened from: Back goes back to its button.
         nav.overlay = Overlay.POPUP
         return session
     }

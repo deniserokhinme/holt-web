@@ -8,25 +8,29 @@ Layers from top to bottom; each one knows only about the layers below it.
   motion to `InputManager`, opens links and pictures from other apps.
 - [`HoltApp.kt`](HoltApp.kt) — the composition root: creates the engine and the controllers and wires
   them together with events; remote-button actions (`perform`) and the Back button (`back`).
-- [`input/`](input/README.md) — the remote: `CursorController` (cursor, acceleration, clicks, long
-  press, wheel under the cursor, screen edges), `InputManager` (one `Remote` per device: remote,
+- [`input/`](input/README.md) — the remote: `InputManager` (one `Remote` per device: remote,
   phone app, controller; each reads its own presses), `KeyRouter` (who gets a key: button
   assignment, holding, Back, modes, full-screen video, cursor).
 - [`state/`](state/README.md) — UI state, one controller per topic:
-  - `Navigator` — the screen, the panel over it, focus in the top bar, the QR code;
+  - `CursorController` — the cursor on the page (acceleration, clicks, long press, wheel under the
+    cursor, screen edges; `PagePointer` does it to the page); the devices drive it through
+    `CursorSource` (their streaks and sticks), the modes over it are `Modes` / `CursorModes`;
+  - `Navigator` — the screen and the stack of layers over it (panels, the top bar, dialogs): the top
+    one has the keys, Back takes it off, the one under it gets its focus back (`ui/components/LayerFocus`);
   - `BrowserController` — the open page and tabs, site version, cookies;
   - `Library` — history and likes;
   - `AddonsController` — add-ons, uBlock, add-on buttons and popups;
   - `PageTools` — the long-press menu, text selection, clipboard, zoom;
-  - `VideoControls` — the remote drives a full-screen video (play / pause, seek, back to the cursor);
+  - `VideoControls` — the remote drives a full-screen video (play / pause, back to the cursor, what's shown at the top);
+    `VideoSeek` — seeking with ◀ ▶ (held like YouTube's, quick taps, a phone's taps, an IR remote's broken-up hold);
   - `ExternalPlayer` — hands a page's video to another player app;
   - `SharedPictures` — photos from other apps (Holt Drop): copies them to a temporary folder and opens them in a tab;
   - `SessionKeeper` — saves the open tabs and brings them back on the next start;
   - `Updater` — new versions from the GitHub releases: check, download, install (`Relaunch` opens the new version);
   - `HoltDrop` — the companion app (Quick Share, LocalSend): installed, updated and opened from Settings → Holt Drop and the intro;
   - `GitHubApk` — the latest release of a GitHub repository, downloading its APK (SHA-256 checked) and Android's installer, for both of the above;
-  - `Downloads` — files from sites into the TV's Download folder (`data/DownloadFiles`), the Downloads screen, opening a file with the app Android offers; `DownloadNames` — file names and types from the headers;
-  - `SettingsController`, `KeyBindings`, `Toaster` — settings, remote buttons and screen edges, messages.
+  - `Downloads` — files from sites into the TV's Download folder (`data/DownloadFiles`, file names and types from the headers in `data/DownloadNames`), the Downloads screen, opening a file with the app Android offers;
+  - `SettingsController`, `KeyBindings`, `Toaster` — settings (the theme as ids: `ui/theme` makes the colors), remote buttons and screen edges, messages.
 - `engine/` — GeckoView without UI: `BrowserEngine` (tabs, navigation, recovery from frozen pages),
   `Tab` (a tab's state), `PageInput` (scrolling, coordinates, Ctrl+C), `AddonManager`, `PageHelper`
   (the built-in extension's protocol), `SiteData` (cookies).
@@ -36,7 +40,8 @@ Layers from top to bottom; each one knows only about the layers below it.
   (`resources()`, `appLocale()`) and remote-action names. See [Languages](#languages) below.
 - `ui/` — Compose: `HoltUi` (root), `theme/`, `components/`, `browser/` (top bar, cursor, menu, tabs,
   address bar, panels), `home/`, `history/`, `downloads/`, `settings/`.
-- `util/` — `Clip` (clipboard), `hostOf`.
+- `util/` — `Clip` (clipboard), `hostOf`, `Press` (a key press as a plain value), `Timing` (every
+  timing of the remote's buttons).
 - [`assets/helper/`](../../../../../assets/helper/README.md) — the built-in extension.
 
 ## Languages

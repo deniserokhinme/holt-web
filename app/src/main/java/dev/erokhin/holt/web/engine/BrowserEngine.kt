@@ -339,8 +339,17 @@ class BrowserEngine(context: Context) {
      */
     class Stall(val tab: Tab, val url: String, internal val script: GeckoResult<SlowScriptResponse>?)
 
-    var stall by mutableStateOf<Stall?>(null)
-        private set
+    private var stallState by mutableStateOf<Stall?>(null)
+
+    var stall: Stall?
+        get() = stallState
+        private set(value) {
+            stallState = value
+            onStall(value != null)
+        }
+
+    /** The stall question came up (true) or went (false). */
+    var onStall: (Boolean) -> Unit = {}
 
     /** "Wait": give the page more time; if it's still stuck after that, the question comes back. */
     fun keepWaiting() {

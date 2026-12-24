@@ -1,50 +1,12 @@
 package dev.erokhin.holt.web.input
 
 import android.view.KeyEvent
+import dev.erokhin.holt.web.state.CursorSource
+import dev.erokhin.holt.web.state.Drift
+import dev.erokhin.holt.web.state.Gesture
 import dev.erokhin.holt.web.util.OK_KEYS
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.util.isOkKey
-
-/** What a press means for the cursor, whatever device it came from (see [Remote]). */
-sealed interface Gesture {
-    /** An arrow went down ([down]) or up; ([dx], [dy]) is its direction. [heldMs]: on the key-up, how long it was pressed. */
-    data class Arrow(val dx: Int, val dy: Int, val down: Boolean, val repeat: Int, val heldMs: Long) : Gesture
-
-    /** OK went down or up. [longTap]: on the key-up, this tap completes a phone app's long press. */
-    data class Ok(val down: Boolean, val repeat: Int, val longTap: Boolean = false) : Gesture
-
-    /**
-     * A controller's stick moved: ([x], [y]) is the speed it asks for, -1…1 each (0, 0: let go,
-     * see [Gamepad.curve]). [scroll]: the right stick, which scrolls the page instead of moving the cursor.
-     */
-    data class Stick(val x: Float, val y: Float, val scroll: Boolean) : Gesture
-}
-
-/** One key press, as the devices read it (a plain value, so they can be tested without Android). */
-data class Press(val code: Int, val down: Boolean, val repeat: Int, val time: Long, val heldMs: Long) {
-    companion object {
-        fun of(event: KeyEvent) = Press(
-            event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.repeatCount, event.eventTime, event.eventTime - event.downTime,
-        )
-    }
-}
-
-/**
- * How far the devices move things on their own in one frame (px): the cursor ([x], [y]; in scroll
- * mode the page) and the page ([scrollX], [scrollY]: a controller's right stick).
- */
-class Drift {
-    var x = 0f
-    var y = 0f
-    var scrollX = 0f
-    var scrollY = 0f
-
-    fun clear() {
-        x = 0f
-        y = 0f
-        scrollX = 0f
-        scrollY = 0f
-    }
-}
 
 /**
  * One input device: a remote, a phone remote app, a keyboard, a game controller. [InputManager]
@@ -56,7 +18,7 @@ class Drift {
  * [hold] times its buttons with an action for holding; it goes on to a new object if what the
  * device is changes (see [InputManager]).
  */
-abstract class Remote internal constructor(val key: String, val hold: KeyHold) {
+abstract class Remote internal constructor(val key: String, val hold: KeyHold) : CursorSource {
     enum class Kind { TV, PHONE, GAMEPAD }
 
     abstract val kind: Kind
@@ -64,43 +26,25 @@ abstract class Remote internal constructor(val key: String, val hold: KeyHold) {
     /** Presses under way, by key code: true if the app took the key-down, false if the UI did (see KeyRouter). */
     internal val owners = HashMap<Int, Boolean>()
 
+    /** What the device says about itself, for state/Controllers to tell what it is (set by [InputManager]). */
+    var name: String = key
+        internal set
+
+    /** The Google TV remote service: a phone app for sure. */
+    var phoneService = false
+        internal set
+
+    /** Keys sent by software, with no device of their own: could be anything. */
+    var software = true
+        internal set
+
     /** The key as the app reads it: null drops it (nobody pressed it); it may be another key (a controller's A is OK). */
     open fun read(event: KeyEvent): KeyEvent? = event
 
     /** The press as a gesture for the cursor; null: not a cursor key. ([x], [y]): where the cursor is. */
     open fun translate(press: Press, x: Float, y: Float): Gesture? = plain(press)
 
-    // --- How the cursor moves on this device's arrows and sticks (see CursorController) ---
-
-    /** An arrow towards ([dx], [dy]) went down at [now]. True: it goes on a streak (the cursor glides, no small step). */
-    open fun tap(dx: Int, dy: Int, now: Long, factor: Float): Boolean = false
-
-    /** How big the single step of that arrow is when [tap] said no streak (1: the plain small step). */
-    open fun stepScale(dx: Int, dy: Int): Float = 1f
-
-    /** That arrow went up after [heldMs]. */
-    open fun release(dx: Int, dy: Int, heldMs: Long) {}
-
-    /** A streak towards ([dx], [dy]) is under way. */
-    open fun streaking(dx: Int, dy: Int, now: Long): Boolean = false
-
-    /** A streak still glides the cursor. */
-    open val gliding: Boolean get() = false
-
-    /** It still moves something by itself (a streak, a stick): the cursor's frame loop goes on. */
-    open val moving: Boolean get() = gliding
-
-    /** Adds this frame's own movement to [into]. */
-    open fun advance(now: Long, dt: Float, factor: Float, into: Drift) {}
-
-    /** Stops its streaks (a stick held stays held). */
-    open fun stopStreaks() {}
-
-    /** Stops everything it moves by itself: streaks and sticks. */
-    open fun stop() = stopStreaks()
-
-    /** Stops what moves sideways or by a stick; a streak up or down goes on (into the top bar). */
-    open fun stopSideways() = stop()
+    override val phone: Boolean get() = kind == Kind.PHONE
 }
 
 /**
@@ -195,8 +139,7 @@ class GamepadRemote internal constructor(key: String, hold: KeyHold = KeyHold())
         return KeyEvent(e.downTime, e.eventTime, e.action, code, e.repeatCount, e.metaState, e.deviceId, e.scanCode, e.flags, e.source)
     }
 
-    /** A stick moved (see [Gesture.Stick]). */
-    fun stick(g: Gesture.Stick) {
+    override fun stick(g: Gesture.Stick) {
         if (g.scroll) {
             scrollX = g.x
             scrollY = g.y

@@ -41,7 +41,7 @@ import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.SavedFile
 import dev.erokhin.holt.web.i18n.resources
-import dev.erokhin.holt.web.state.DownloadNames
+import dev.erokhin.holt.web.data.DownloadNames
 import dev.erokhin.holt.web.state.Downloads
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*

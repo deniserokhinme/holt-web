@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.WatchEntry
 import dev.erokhin.holt.web.engine.PageHelper.VideoProgress
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.util.isOkKey
 
 /**

@@ -1,6 +1,6 @@
 package dev.erokhin.holt.web.state
 
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.Press
 
 /**
  * What the arrows and OK do on a page besides moving the cursor. The cursor is the main state;
