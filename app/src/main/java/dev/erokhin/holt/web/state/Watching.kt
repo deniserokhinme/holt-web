@@ -32,7 +32,11 @@ class Watching(private val store: Store) {
     var offer by mutableStateOf<Offer?>(null)
         private set
 
-    data class Offer(val url: String, val position: Double, val until: Long)
+    /**
+     * [position]: where it stopped last time; [time] and [duration]: where the video started now and
+     * how long it is, to show both along it (s).
+     */
+    data class Offer(val url: String, val position: Double, val until: Long, val time: Double = 0.0, val duration: Double = 0.0)
 
     /** The page the offer was made for already (once per visit). */
     private var offeredFor: String? = null
@@ -77,7 +81,7 @@ class Watching(private val store: Store) {
                 resumeOn = null
                 seek(saved.position)
             } else {
-                offer = Offer(url, saved.position, now + OFFER_MS)
+                offer = Offer(url, saved.position, now + OFFER_MS, p.time, p.duration)
             }
             return
         }

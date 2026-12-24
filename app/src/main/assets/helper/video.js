@@ -62,18 +62,27 @@
   // (Not named "resume": that's continue watching's, below.)
   let playId = 0;
   const PLAY_CHECK_MS = 700;
+  const PLAY_WAIT_MS = 3000;
 
   function playAfterSeek(v) {
     const id = ++playId;
     const play = () => {
       if (id === playId && v.paused && !v.ended) v.play().catch(() => {});
     };
+    let done = false;
     const thenCheck = () => {
+      if (done) return;
+      done = true;
       play();
       setTimeout(play, PLAY_CHECK_MS);
     };
-    if (v.seeking) v.addEventListener("seeked", thenCheck, { once: true });
-    else thenCheck();
+    if (v.seeking) {
+      v.addEventListener("seeked", thenCheck, { once: true });
+      // A player that swaps its source mid-seek may never say "seeked": it plays anyway.
+      setTimeout(thenCheck, PLAY_WAIT_MS);
+    } else {
+      thenCheck();
+    }
   }
 
   function media(m) {

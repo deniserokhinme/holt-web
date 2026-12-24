@@ -36,6 +36,24 @@ class VideoSeekTest {
     }
 
     @Test
+    fun anEpisodeSeeksAsBefore() {
+        // 45 min: the step stays 4 min.
+        assertEquals(240L, VideoControls.seekMaxStep(2_700.0))
+        assertEquals(240L, VideoControls.seekStep(20, 2_700.0))
+        assertEquals(960L, VideoControls.seekTotal(14, 2_700.0))
+    }
+
+    @Test
+    fun aLongFilmGrowsOnToCrossItInAbout10s() {
+        val film = 3 * 3600.0 + 280 // 3:04:40, as on the TV
+        assertEquals(720L, VideoControls.seekMaxStep(film))
+        val steps = (14..17).map { VideoControls.seekStep(it, film) }
+        assertEquals(listOf(360L, 540L, 720L, 720L), steps)
+        // Held 10 s (a step every 0.35 s): all of it.
+        assertTrue(VideoControls.seekTotal(29, film) >= film)
+    }
+
+    @Test
     fun quickTapsGrowGently() {
         val steps = (1..12).map { VideoControls.tapStep(it) }
         assertEquals(listOf(5L, 5, 5, 10, 10, 10, 15, 15, 15, 30, 30, 30), steps)
