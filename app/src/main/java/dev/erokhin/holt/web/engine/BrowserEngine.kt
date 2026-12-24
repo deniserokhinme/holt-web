@@ -275,12 +275,18 @@ class BrowserEngine(context: Context) {
         return true
     }
 
+    /** The tab on screen tells sites it's Chrome (what it does, not the site's setting). */
+    fun isChrome(tab: Tab = current): Boolean = tab.session.settings.userAgentOverride != null
+
     /**
-     * The site on screen was switched between Chrome and Firefox: it loads again as that, past
-     * the cache (a page kept from before would still be the one made for the other browser).
+     * The tab on screen becomes [chrome] or Firefox: the page loads again as that, past the cache
+     * (a page kept from before would still be the one made for the other browser).
      */
-    fun applyAgent() {
-        if (setAgent(current, current.url) && current.hasPage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
+    fun setTabChrome(chrome: Boolean) {
+        val want = if (chrome) SiteAgents.chrome(isDesktop(), chromeMajor) else null
+        if (current.session.settings.userAgentOverride == want) return
+        current.session.settings.userAgentOverride = want
+        if (current.hasPage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
     }
 
     fun close() {
@@ -305,7 +311,9 @@ class BrowserEngine(context: Context) {
         tab.loadToken++
         tab.probeToken++
         val replacement = createTab(tab.incognito)
-        // The same browser as before for the same page (Site settings).
+        // The same site as before: desktop or mobile, and the same browser (Site settings).
+        replacement.desktop = tab.desktop
+        tab.desktop?.let { applyMode(replacement, it) }
         replacement.session.settings.userAgentOverride = tab.session.settings.userAgentOverride
         _tabs[_tabs.indexOf(tab)] = replacement
         val visible = tab === current
@@ -516,11 +524,15 @@ class BrowserEngine(context: Context) {
             // The tab keeps the browser it has (Site settings): redirects, forms and the site's own
             // pages go on as they began, so a sign-in isn't Chrome one moment and Firefox the next.
             // A link clicked to another site told another browser starts again as that one (the
-            // User Agent goes with the request). Our own loads (address, bookmarks) set it before.
+            // User Agent goes with the request); so does a redirect to a site told Chrome (a short
+            // link, a link from a letter), but not away from Chrome (a sign-in at Google and back).
+            // Our own loads (address, bookmarks) set it before. A form sent to another site by a
+            // click is sent again without its data: Gecko doesn't say it's a form, and it's rare.
             if (request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_CURRENT &&
-                request.hasUserGesture && !request.isRedirect && !request.isDirectNavigation &&
-                request.uri.startsWith("http") &&
+                !request.isDirectNavigation && request.uri.startsWith("http") &&
                 SiteAgents.siteOf(hostOf(request.uri)) != SiteAgents.siteOf(hostOf(tab.url)) &&
+                ((request.hasUserGesture && !request.isRedirect) ||
+                    (request.isRedirect && chromeFor(hostOf(request.uri), tab.incognito))) &&
                 setAgent(tab, request.uri)
             ) {
                 view.post { tab.session.loadUri(request.uri) }

@@ -131,15 +131,18 @@ class BrowserController(
 
     // --- Chrome or Firefox ---
 
-    /** The site on screen is told the browser is Chrome (see SiteAgents). */
-    val tabChrome: Boolean get() = agents.isChrome(hostOf(url), tab.incognito)
+    /**
+     * The site on screen is told the browser is Chrome (see SiteAgents): what the tab does now,
+     * which isn't always the site's setting (it keeps the browser it came with through redirects).
+     */
+    val tabChrome: Boolean get() = engine.isChrome()
 
     fun toggleTabChrome() {
         val host = hostOf(url)
         if (host.isBlank()) return
         val next = !tabChrome
         agents.set(host, next, tab.incognito)
-        engine.applyAgent()
+        engine.setTabChrome(next)
         nav.overlay = Overlay.NONE
         toasts.show(if (next) R.string.site_agent_chrome_on else R.string.site_agent_firefox_on, host.removePrefix("www."))
     }

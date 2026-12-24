@@ -45,7 +45,13 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
         const val MAX_SITES = 500
 
         /** Second-level names under a country's domain: "bbc.co.uk" is a site, "co.uk" isn't. */
-        private val SECOND_LEVEL = setOf("co", "com", "net", "org", "gov", "ac", "edu", "or", "ne", "go")
+        private val SECOND_LEVEL = setOf("co", "com", "net", "org", "gov", "ac", "edu", "or", "ne", "go", "ltd", "me", "gob", "spb", "msk")
+
+        /** Hosting where every name is someone else's site: "me.github.io" is a site of its own. */
+        private val SHARED = setOf(
+            "github.io", "blogspot.com", "herokuapp.com", "vercel.app", "pages.dev", "netlify.app",
+            "web.app", "firebaseapp.com", "appspot.com", "gitlab.io", "wordpress.com", "tumblr.com",
+        )
 
         /**
          * The main domain of [host] ("login.site.com" → "site.com", "news.bbc.co.uk" → "bbc.co.uk").
@@ -56,7 +62,8 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
             if (h.isEmpty() || h.all { it.isDigit() || it == '.' } || ':' in h) return h
             val parts = h.split('.')
             if (parts.size <= 2) return h
-            val keep = if (parts.last().length == 2 && parts[parts.size - 2] in SECOND_LEVEL) 3 else 2
+            val two = parts.takeLast(2).joinToString(".")
+            val keep = if (two in SHARED || (parts.last().length == 2 && parts[parts.size - 2] in SECOND_LEVEL)) 3 else 2
             return parts.takeLast(keep).joinToString(".")
         }
 
@@ -68,14 +75,17 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
             if (desktop) "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
             else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Mobile Safari/537.36"
 
-        /** Chrome 131 came out on 12 November 2024 (UTC), and a new one every 4 weeks since. */
-        private const val CHROME_131_MS = 1_731_369_600_000L
-        private const val FOUR_WEEKS_MS = 28L * 24 * 60 * 60 * 1000
+        /** Chrome 158 was the stable one by 18 December 2026 (UTC). */
+        private const val CHROME_158_MS = 1_797_552_000_000L
 
         /**
-         * The stable Chrome at [timeMs], counted from its release schedule: current even when the app
-         * isn't. (A release moved for holidays: one off for a few days, which no site minds.)
+         * A new Chrome comes every 4 weeks, but a release or two a year are skipped for holidays:
+         * one every 30 days falls a little behind, never ahead. A version a step old no site minds;
+         * one that doesn't exist yet looks like a bot.
          */
-        fun chromeMajorAt(timeMs: Long): Int = 131 + maxOf(0L, (timeMs - CHROME_131_MS) / FOUR_WEEKS_MS).toInt()
+        private const val STEP_MS = 30L * 24 * 60 * 60 * 1000
+
+        /** The stable Chrome at [timeMs], counted from its release schedule: current even when the app isn't. */
+        fun chromeMajorAt(timeMs: Long): Int = 158 + maxOf(0L, (timeMs - CHROME_158_MS) / STEP_MS).toInt()
     }
 }
