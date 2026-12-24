@@ -114,7 +114,7 @@ class HoltApp(context: Context) {
         library.keepHistory = { settings.saveHistory }
         library.autoClearRule = { settings.autoClear }
         // Which sites were zoomed is history too.
-        library.onAllCleared = { zooms.clear(); agents.clear() }
+        library.onAllCleared = zooms::clear
         // A download shows its progress on the Downloads screen (Back returns to the site); not
         // over a film, the intro, a dialog, typing or a remote button being assigned: then the
         // corner card shows it.

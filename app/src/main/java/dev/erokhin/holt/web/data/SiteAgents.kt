@@ -3,61 +3,79 @@ package dev.erokhin.holt.web.data
 /**
  * Sites that are told the browser is Chrome (Site settings), kept across restarts: a few insist on
  * Chrome and turn Firefox away, or give it a broken page. Every other site is told the truth
- * (Firefox, desktop or mobile as the tab is). Stored as "host;other". An incognito tab's choice
- * lasts only until the app closes. Clearing the history clears it, as it lists sites visited.
+ * (Firefox, desktop or mobile as the tab is). A site is its main domain: "www.site.com",
+ * "login.site.com" and "m.site.com" are all "site.com". Stored as "site;other". An incognito tab's
+ * choice lasts only until the app closes. It's a setting, not history: clearing the history keeps it.
  */
 class SiteAgents(saved: String, private val save: (String) -> Unit) {
-    private val hosts = LinkedHashSet<String>()
-    private val incognitoHosts = HashSet<String>()
+    private val sites = LinkedHashSet<String>()
+    private val incognitoSites = HashSet<String>()
 
     init {
-        saved.split(';').filter { it.isNotBlank() }.forEach { hosts += it }
+        saved.split(';').filter { it.isNotBlank() }.forEach { sites += siteOf(it) }
     }
 
-    fun isChrome(host: String, incognito: Boolean = false): Boolean =
-        host in hosts || (incognito && host in incognitoHosts)
+    fun isChrome(host: String, incognito: Boolean = false): Boolean {
+        val site = siteOf(host)
+        return site in sites || (incognito && site in incognitoSites)
+    }
 
     fun set(host: String, chrome: Boolean, incognito: Boolean = false) {
-        if (host.isBlank()) return
+        val site = siteOf(host)
+        if (site.isBlank()) return
         if (incognito) {
-            if (chrome) incognitoHosts += host else {
-                incognitoHosts -= host
+            if (chrome) incognitoSites += site else {
+                incognitoSites -= site
                 // Chrome from a normal tab: back to Firefox here too.
-                if (hosts.remove(host)) save(encode())
+                if (sites.remove(site)) save(encode())
             }
             return
         }
         val changed = if (chrome) {
             // Most recent last; the oldest go when there are too many.
-            hosts.remove(host)
-            hosts.add(host).also { while (hosts.size > MAX_SITES) hosts.remove(hosts.first()) }
-        } else hosts.remove(host)
+            sites.remove(site)
+            sites.add(site).also { while (sites.size > MAX_SITES) sites.remove(sites.first()) }
+        } else sites.remove(site)
         if (changed) save(encode())
     }
 
-    fun clear() {
-        hosts.clear()
-        incognitoHosts.clear()
-        save("")
-    }
-
-    private fun encode(): String = hosts.joinToString(";")
+    private fun encode(): String = sites.joinToString(";")
 
     companion object {
         const val MAX_SITES = 500
 
+        /** Second-level names under a country's domain: "bbc.co.uk" is a site, "co.uk" isn't. */
+        private val SECOND_LEVEL = setOf("co", "com", "net", "org", "gov", "ac", "edu", "or", "ne", "go")
+
+        /**
+         * The main domain of [host] ("login.site.com" → "site.com", "news.bbc.co.uk" → "bbc.co.uk").
+         * An address (IP) or a single name stays as it is.
+         */
+        fun siteOf(host: String): String {
+            val h = host.lowercase().trimEnd('.')
+            if (h.isEmpty() || h.all { it.isDigit() || it == '.' } || ':' in h) return h
+            val parts = h.split('.')
+            if (parts.size <= 2) return h
+            val keep = if (parts.last().length == 2 && parts[parts.size - 2] in SECOND_LEVEL) 3 else 2
+            return parts.takeLast(keep).joinToString(".")
+        }
+
         /**
          * Chrome's User Agent for a [desktop] or mobile site, as Chrome sends it now (reduced: the
-         * version's major only). [major]: about the same age as our engine, so no site calls it old.
+         * version's major only).
          */
         fun chrome(desktop: Boolean, major: Int): String =
             if (desktop) "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
             else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Mobile Safari/537.36"
 
+        /** Chrome 131 came out on 12 November 2024 (UTC), and a new one every 4 weeks since. */
+        private const val CHROME_131_MS = 1_731_369_600_000L
+        private const val FOUR_WEEKS_MS = 28L * 24 * 60 * 60 * 1000
+
         /**
-         * Chrome's version of the same age as Firefox [geckoMajor] (both ship every 4 weeks;
-         * Firefox 133 came out with Chrome 131).
+         * The stable Chrome at [timeMs], counted from its release schedule: current even when the app
+         * isn't. (A release moved for holidays: one off for a few days, which no site minds.)
          */
-        fun chromeMajorFor(geckoMajor: Int): Int = geckoMajor - 2
+        fun chromeMajorAt(timeMs: Long): Int = 131 + maxOf(0L, (timeMs - CHROME_131_MS) / FOUR_WEEKS_MS).toInt()
     }
 }

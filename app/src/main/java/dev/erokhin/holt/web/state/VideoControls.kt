@@ -139,6 +139,9 @@ class VideoControls(
      */
     var snapPoint: () -> Double? = { null }
 
+    /** [snapPoint] as the sum began: it stays for the whole seeking, though the offer runs out. */
+    private var sumMark = Double.NaN
+
     /** A seeking sent the video somewhere. */
     var onSeeked: () -> Unit = {}
 
@@ -326,6 +329,7 @@ class VideoControls(
         if (!goingOn && !resumeAfter) pauseWanted = true
         if (newSum) {
             summing = true
+            sumMark = snapPoint() ?: Double.NaN
             seekFrom = Double.NaN
             seekOffset = 0.0
             seekSent = 0.0
@@ -378,8 +382,8 @@ class VideoControls(
      * on past it): letting go there goes on from where it stopped last time.
      */
     private fun snap(old: Double, new: Double): Double {
-        val p = snapPoint() ?: return new
-        if (seekFrom.isNaN()) return new
+        val p = sumMark
+        if (p.isNaN() || seekFrom.isNaN()) return new
         return if (snapsAt(seekFrom + old, seekFrom + new, p)) p - seekFrom else new
     }
 
@@ -397,7 +401,7 @@ class VideoControls(
         // Where the video is isn't known yet (its answer comes in a moment, then this again):
         // nothing shown till then, so the bar comes up without a note before it.
         if (seekFrom.isNaN()) return
-        val bar = if (duration <= 0) null else SeekBar(seekFrom + seekOffset, seekFrom, duration, seeking = true, mark = snapPoint() ?: Double.NaN)
+        val bar = if (duration <= 0) null else SeekBar(seekFrom + seekOffset, seekFrom, duration, seeking = true, mark = sumMark)
         show(seekText(seekOffset, seekBack) + to, bar)
     }
 
@@ -421,7 +425,8 @@ class VideoControls(
         if (seeking && seekFrom.isNaN()) {
             // The answer to "where is it now?", asked as the sum started: the time before it.
             seekFrom = state.time
-            seekOffset = clampOffset(seekOffset)
+            // Steps taken before the answer came: they stop at the mark too.
+            seekOffset = snap(0.0, clampOffset(seekOffset))
         }
         // Still held, and the video plays: it pauses until the seeking is let go. (Let go
         // already, a single press: no pause.)
@@ -441,7 +446,7 @@ class VideoControls(
         val bar = if (state.duration > 0) {
             SeekBar(
                 state.time, if (seeking) seekFrom else Double.NaN, state.duration, seeking = false, paused = state.paused,
-                mark = snapPoint() ?: Double.NaN,
+                mark = if (seeking) sumMark else snapPoint() ?: Double.NaN,
             )
         } else null
         show(seek + (if (state.paused) "❚❚  " else "▶  ") + time, bar)
@@ -504,7 +509,8 @@ class VideoControls(
 
         /** A step from [from] to [to] (video times) passes [point], not starting on it: it stops there. */
         fun snapsAt(from: Double, to: Double, point: Double): Boolean =
-            from != point && point > minOf(from, to) && point < maxOf(from, to)
+            // Not "from != point": a time counted as seekFrom + offset may miss it by a hair.
+            abs(from - point) > 0.01 && point > minOf(from, to) && point < maxOf(from, to)
 
         /** Quick taps one way: 5 s three times, 10 s three times, 15 s three times, then 30 s each. */
         private val TAP_STEPS = longArrayOf(5, 5, 5, 10, 10, 10, 15, 15, 15, 30)

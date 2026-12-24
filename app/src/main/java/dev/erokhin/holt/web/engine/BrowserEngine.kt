@@ -74,11 +74,8 @@ class BrowserEngine(context: Context) {
     /** The site (host) is told the browser is Chrome (Site settings; see SiteAgents). */
     var chromeFor: (host: String, incognito: Boolean) -> Boolean = { _, _ -> false }
 
-    /** Chrome's version of the same age as our engine (from its own User Agent: "… Firefox/162.0"). */
-    private val chromeMajor: Int by lazy {
-        val gecko = runCatching { Regex("Firefox/(\\d+)").find(GeckoSession.getDefaultUserAgent())?.groupValues?.get(1)?.toInt() }.getOrNull()
-        SiteAgents.chromeMajorFor(gecko ?: 162)
-    }
+    /** The stable Chrome of today (counted from its release schedule). */
+    private val chromeMajor: Int get() = SiteAgents.chromeMajorAt(System.currentTimeMillis())
 
     var current: Tab by mutableStateOf(createTab())
         private set
@@ -278,9 +275,12 @@ class BrowserEngine(context: Context) {
         return true
     }
 
-    /** The site on screen was switched between Chrome and Firefox: it loads again as that. */
+    /**
+     * The site on screen was switched between Chrome and Firefox: it loads again as that, past
+     * the cache (a page kept from before would still be the one made for the other browser).
+     */
     fun applyAgent() {
-        if (setAgent(current, current.url) && current.hasPage) session.reload()
+        if (setAgent(current, current.url) && current.hasPage) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
     }
 
     fun close() {
@@ -305,6 +305,8 @@ class BrowserEngine(context: Context) {
         tab.loadToken++
         tab.probeToken++
         val replacement = createTab(tab.incognito)
+        // The same browser as before for the same page (Site settings).
+        replacement.session.settings.userAgentOverride = tab.session.settings.userAgentOverride
         _tabs[_tabs.indexOf(tab)] = replacement
         val visible = tab === current
         runCatching { tab.session.close() }
@@ -511,9 +513,16 @@ class BrowserEngine(context: Context) {
                 events.onExtensionLink(request.uri)
                 return GeckoResult.deny()
             }
-            // To a site told another browser (Site settings): the User Agent goes with the request,
-            // so this one starts again with it. (Once: the second time it's already set.)
-            if (request.uri.startsWith("http") && setAgent(tab, request.uri)) {
+            // The tab keeps the browser it has (Site settings): redirects, forms and the site's own
+            // pages go on as they began, so a sign-in isn't Chrome one moment and Firefox the next.
+            // A link clicked to another site told another browser starts again as that one (the
+            // User Agent goes with the request). Our own loads (address, bookmarks) set it before.
+            if (request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_CURRENT &&
+                request.hasUserGesture && !request.isRedirect && !request.isDirectNavigation &&
+                request.uri.startsWith("http") &&
+                SiteAgents.siteOf(hostOf(request.uri)) != SiteAgents.siteOf(hostOf(tab.url)) &&
+                setAgent(tab, request.uri)
+            ) {
                 view.post { tab.session.loadUri(request.uri) }
                 return GeckoResult.deny()
             }
@@ -594,8 +603,10 @@ class BrowserEngine(context: Context) {
     private fun applyMode(tab: Tab, desktop: Boolean) {
         tab.session.settings.userAgentMode = userAgentMode(desktop)
         tab.session.settings.viewportMode = viewportMode(desktop)
-        // A site told it's Chrome: Chrome for computers or phones, as the tab is now.
-        tab.session.settings.userAgentOverride = agentFor(tab, tab.url, desktop)
+        // A tab told it's Chrome: Chrome for computers or phones, as the tab is now.
+        if (tab.session.settings.userAgentOverride != null) {
+            tab.session.settings.userAgentOverride = SiteAgents.chrome(desktop, chromeMajor)
+        }
     }
 
     private companion object {

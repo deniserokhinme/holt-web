@@ -36,11 +36,15 @@ class SiteAgentsTest {
     }
 
     @Test
-    fun clearingTheHistoryClearsIt() {
-        val a = agents()
-        a.set("example.com", true)
-        a.clear()
-        assertFalse(agents().isChrome("example.com"))
+    fun aSiteIsItsMainDomain() {
+        agents().set("www.example.com", true)
+        assertTrue(agents().isChrome("login.example.com"))
+        assertTrue(agents().isChrome("example.com"))
+        assertFalse(agents().isChrome("example.org"))
+        assertEquals("bbc.co.uk", SiteAgents.siteOf("news.bbc.co.uk"))
+        assertEquals("site.de", SiteAgents.siteOf("M.Site.DE"))
+        assertEquals("192.168.1.5", SiteAgents.siteOf("192.168.1.5"))
+        assertEquals("localhost", SiteAgents.siteOf("localhost"))
     }
 
     @Test
@@ -53,7 +57,10 @@ class SiteAgentsTest {
 
     @Test
     fun chromeOfTheSameAgeAsTheEngine() {
-        assertEquals(160, SiteAgents.chromeMajorFor(162))
+        // Chrome 158 was the stable one in December 2026; 131 came out on 12 November 2024.
+        assertEquals(158, SiteAgents.chromeMajorAt(1_798_070_400_000L)) // 2026-12-24
+        assertEquals(131, SiteAgents.chromeMajorAt(1_731_369_600_000L))
+        assertEquals(132, SiteAgents.chromeMajorAt(1_731_369_600_000L + 28L * 86_400_000))
         assertTrue(SiteAgents.chrome(desktop = true, 160).contains("Windows NT 10.0; Win64; x64"))
         assertTrue(SiteAgents.chrome(desktop = true, 160).contains("Chrome/160.0.0.0 Safari/537.36"))
         assertTrue(SiteAgents.chrome(desktop = false, 160).contains("Android 10; K"))

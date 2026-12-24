@@ -63,6 +63,10 @@ class VideoSeekTest {
         // Not reaching it, or landing right on it: nothing to stop at.
         assertFalse(VideoControls.snapsAt(600.0, 700.0, 720.0))
         assertFalse(VideoControls.snapsAt(600.0, 720.0, 720.0))
+        // Stopped there, counted back as start + offset a hair short of it: it goes on past.
+        val from = 17.3
+        val stoppedAt = from + (2400.7 - from)
+        assertFalse(VideoControls.snapsAt(stoppedAt - 1e-9, stoppedAt + 240, 2400.7))
     }
 
     @Test
