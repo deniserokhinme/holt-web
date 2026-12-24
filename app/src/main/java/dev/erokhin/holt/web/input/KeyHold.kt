@@ -1,5 +1,7 @@
 package dev.erokhin.holt.web.input
 
+import dev.erokhin.holt.web.util.Timing
+
 /**
  * Tells a short press from holding a button ([holdMs]), for one button at a time, from its
  * key-down repeats: buttons given an action for holding, and assigning one in settings.

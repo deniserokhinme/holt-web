@@ -61,6 +61,8 @@ import androidx.compose.ui.res.stringResource
 import dev.erokhin.holt.web.HoltApp
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.state.Overlay
+import dev.erokhin.holt.web.state.Layer
+import androidx.compose.runtime.mutableStateOf
 import dev.erokhin.holt.web.state.Screen
 import dev.erokhin.holt.web.ui.components.*
 import dev.erokhin.holt.web.ui.theme.*
@@ -140,6 +142,42 @@ fun BrowserLayer(app: HoltApp, onPageBounds: (androidx.compose.ui.geometry.Rect)
 @Composable
 private fun TopBar(app: HoltApp) {
     val targets = remember { BarTargets() }
+    // A panel opened from the bar went (Back): its button gets the focus back.
+    val barOnTop = app.nav.top == Layer.Bar
+    val barOpen = app.nav.barOpen
+    var covered by remember { mutableStateOf(false) }
+    // The button the panel was opened from, kept as it opened: when the panel goes, Compose hands
+    // the focus to the bar's first button (Reload) before this gives it back.
+    var returnTo by remember { mutableStateOf<String?>(null) }
+    // The bar had the keys since it opened (not opened straight under a dialog: then no button of
+    // this time was focused, and the last one is from an earlier time).
+    var hadKeys by remember { mutableStateOf(false) }
+    LaunchedEffect(barOnTop, barOpen) {
+        if (!barOpen) {
+            covered = false
+            hadKeys = false
+            returnTo = null
+            targets.focusedId = null
+            return@LaunchedEffect
+        }
+        if (!barOnTop) {
+            if (!covered) returnTo = targets.focusedId.takeIf { hadKeys }
+            covered = true
+            return@LaunchedEffect
+        }
+        hadKeys = true
+        if (!covered) return@LaunchedEffect
+        covered = false
+        repeat(4) {
+            val target = returnTo?.let { targets.all[it] }?.takeIf { it.enabled() }?.focus
+                ?: targets.nearest(app.nav.barEntryX)
+            if (target != null) {
+                runCatching { target.requestFocus() }
+                return@LaunchedEffect
+            }
+            delay(40)
+        }
+    }
     LaunchedEffect(app.nav.barFocusNonce) {
         if (!app.nav.barFocus) return@LaunchedEffect
         repeat(4) {
@@ -167,7 +205,7 @@ private fun TopBar(app: HoltApp) {
                 } else if (app.nav.barFocus && e.key == Key.DirectionUp) {
                     // ▲ went on from the page into the bar: keep scrolling the page up
                     // (a step per tap, smoothly while held).
-                    app.cursor.barUp(e.nativeKeyEvent, BAR_UP_SCROLL)
+                    app.cursor.barUp(app.input.of(e.nativeKeyEvent), e.nativeKeyEvent, BAR_UP_SCROLL)
                     true
                 } else false
             }
@@ -181,10 +219,7 @@ private fun TopBar(app: HoltApp) {
         BarButton(app, "home", Icons.Outlined.Home, stringResource(R.string.bar_home)) { app.nav.barFocus = false; app.nav.show(Screen.HOME) }
         Spacer(Modifier.width(10.dp))
         // Site settings: info, cookies, desktop/mobile version.
-        BarButton(app, "site", HoltIcons.Tune, stringResource(R.string.bar_site_settings)) {
-            app.nav.barFocus = false
-            app.nav.overlay = Overlay.SITE
-        }
+        BarButton(app, "site", HoltIcons.Tune, stringResource(R.string.bar_site_settings)) { app.nav.overlay = Overlay.SITE }
         // Address: edit in place, with suggestions.
         BarFocusable(app, "address", Modifier.weight(1f).height(32.dp), onClick = { app.nav.editAddress() }) { focused ->
             Row(
@@ -259,8 +294,10 @@ private fun BarFocusable(
             .onGloballyPositioned { coords -> targets.all[id] = BarTargets.Target(coords.boundsInRoot(), focus) { enabledNow } }
             .focusRequester(focus)
             .onFocusChanged { if (it.isFocused) targets.focusedId = id }
-            // Only reachable with the D-pad while the bar has the focus (not while the cursor is on the page).
-            .focusProperties { canFocus = app.nav.barFocus }
+            // Only reachable with the D-pad while the bar has the focus (not while the cursor is on the
+            // page); under a panel opened from it, it keeps its focused button for coming back (the
+            // panel doesn't let the arrows out, see layerFocus).
+            .focusProperties { canFocus = app.nav.barOpen }
             .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
@@ -305,7 +342,7 @@ private fun AddonButton(app: HoltApp, ext: org.mozilla.geckoview.WebExtension) {
     val action = app.addons.actionFor(ext.id)
     val icon = app.addons.icons[ext.id]
     val badge = action?.badgeText?.takeIf { it.isNotBlank() }
-    BarFocusable(app, "addon-" + ext.id, Modifier.size(32.dp), onClick = { app.nav.barFocus = false; app.addons.click(ext) }) { focused ->
+    BarFocusable(app, "addon-" + ext.id, Modifier.size(32.dp), onClick = { app.addons.click(ext) }) { focused ->
         Box(Modifier.fillMaxSize()) {
             BarCircle(focused, Modifier.fillMaxSize()) {
                 if (icon != null) {

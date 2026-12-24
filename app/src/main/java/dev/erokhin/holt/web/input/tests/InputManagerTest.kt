@@ -2,12 +2,12 @@ package dev.erokhin.holt.web.input.tests
 
 import android.view.KeyEvent
 import dev.erokhin.holt.web.data.ControllerKind
-import dev.erokhin.holt.web.input.Drift
+import dev.erokhin.holt.web.state.Drift
 import dev.erokhin.holt.web.input.GamepadRemote
-import dev.erokhin.holt.web.input.Gesture
+import dev.erokhin.holt.web.state.Gesture
 import dev.erokhin.holt.web.input.InputManager
 import dev.erokhin.holt.web.input.PhoneRemote
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.input.Remote
 import dev.erokhin.holt.web.input.TapStreak
 import dev.erokhin.holt.web.input.TvRemote

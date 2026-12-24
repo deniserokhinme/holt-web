@@ -1,4 +1,4 @@
-package dev.erokhin.holt.web.state
+package dev.erokhin.holt.web.data
 
 import java.net.URLDecoder
 

@@ -1,6 +1,4 @@
-package dev.erokhin.holt.web.input
-
-import dev.erokhin.holt.web.engine.GeckoRuntimes
+package dev.erokhin.holt.web.util
 
 /**
  * Every timing of the remote's buttons in one place (milliseconds), so they can be seen and tuned
@@ -8,7 +6,7 @@ import dev.erokhin.holt.web.engine.GeckoRuntimes
  */
 object Timing {
     /** OK held this long is a long press: the same as the page's own (Gecko's), so a press is long for both or for neither. */
-    const val LONG_PRESS = GeckoRuntimes.LONG_PRESS_MS
+    const val LONG_PRESS = 400L
 
     /** "Hold" for a button with an action for holding (Settings → Remote buttons), and for assigning one. */
     const val HOLD = 500L

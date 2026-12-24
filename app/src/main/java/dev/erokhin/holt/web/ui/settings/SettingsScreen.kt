@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
@@ -175,6 +176,7 @@ private fun SettingsLayout(app: HoltApp) {
 
         val scroll = rememberScrollState()
         val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
         // Each section opens at its top.
         LaunchedEffect(app.nav.settingsSection) { scroll.scrollTo(0) }
         // ▶ from the list: the item last focused in this section, or else its first one.
@@ -229,6 +231,13 @@ private fun SettingsLayout(app: HoltApp) {
                             FocusDirection.Down -> cancelFocusChange()
                         }
                     }
+                }
+                // ▼ on the last item (nowhere to go): show the text below it too, like a card with
+                // nothing to focus at the end of the section.
+                .onKeyEvent { e ->
+                    if (e.key != Key.DirectionDown || e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    if (!focusManager.moveFocus(FocusDirection.Down)) scope.launch { scroll.animateScrollTo(scroll.maxValue) }
+                    true
                 }
                 .focusRequester(content)
                 .focusRestorer(sectionStart)
@@ -605,6 +614,7 @@ internal fun ValueSlider(
                     else -> false
                 }
             }
+            .rememberedInLayer()
             .focusable(interactionSource = interaction)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -772,26 +782,12 @@ private fun AboutSection(app: HoltApp) {
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
-    // Back from the intro, focus returns to the button that opened it.
-    val introButton = remember { FocusRequester() }
-    var introOpened by remember { mutableStateOf(false) }
-    LaunchedEffect(app.nav.tour) {
-        if (app.nav.tour) {
-            introOpened = true
-        } else if (introOpened) {
-            introOpened = false
-            repeat(5) {
-                runCatching { introButton.requestFocus() }
-                kotlinx.coroutines.delay(50)
-            }
-        }
-    }
+    // Back from the intro, focus returns to the button that opened it (see ui/components/LayerFocus).
     // Header: the name, then the intro (first for the focus) and the source code on GitHub.
     GitHubHeader("Holt Web $version", stringResource(R.string.settings_about_source), { app.browser.open("https://github.com/deniserokhinme/holt-web") }) {
         PillButton(
             stringResource(R.string.settings_about_intro),
             onClick = { app.showIntro() },
-            modifier = Modifier.focusRequester(introButton),
             large = true,
         )
     }

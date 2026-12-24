@@ -1,8 +1,8 @@
 package dev.erokhin.holt.web.state
 
 import android.view.KeyEvent
-import dev.erokhin.holt.web.input.CursorController
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.state.CursorController
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.util.isOkKey
 
 // The cursor's four temporary modes (see [CursorMode]). Each says only what its own keys do;

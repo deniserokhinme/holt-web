@@ -9,7 +9,7 @@ import dev.erokhin.holt.web.data.Controller
 import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.data.ControllerList
 import dev.erokhin.holt.web.data.Prefs
-import dev.erokhin.holt.web.input.Timing
+import dev.erokhin.holt.web.util.Timing
 import dev.erokhin.holt.web.util.OK_KEYS
 
 /**
@@ -32,8 +32,17 @@ class Controllers(private val prefs: Prefs?) {
     var known by mutableStateOf(prefs?.let { ControllerList.decode(it.controllers) } ?: emptyList())
         private set
 
-    var asking by mutableStateOf<Question?>(null)
-        private set
+    private var askingState by mutableStateOf<Question?>(null)
+
+    var asking: Question?
+        get() = askingState
+        private set(value) {
+            askingState = value
+            onAsking(value != null)
+        }
+
+    /** The question came up (true) or went (false). */
+    var onAsking: (Boolean) -> Unit = {}
 
     /** Whether the question may pop up now (not while typing, in the intro, …). */
     var canAsk: () -> Boolean = { true }
@@ -61,19 +70,8 @@ class Controllers(private val prefs: Prefs?) {
         else -> null
     }
 
-    /** Arrows and OK from any device go through here; other keys don't say what it is. */
-    fun observe(event: KeyEvent) {
-        if (!isPointerKey(event.keyCode)) return
-        val device = event.device
-        observe(
-            keyOf(event), nameOf(event), event.action == KeyEvent.ACTION_DOWN, event.repeatCount, event.eventTime - event.downTime,
-            phoneService = device != null && isPhoneService(device.vendorId, device.productId, device.name),
-            software = device == null || device.isVirtual,
-        )
-    }
-
     /**
-     * [heldMs]: on the key-up, how long it was pressed. [phoneService]: the device is the Google TV
+     * An arrow or OK from a device (KeyRouter; other keys don't say what it is). [heldMs]: on the key-up, how long it was pressed. [phoneService]: the device is the Google TV
      * remote service. [software]: keys sent by software (no device of their own), which could be anything.
      */
     fun observe(
@@ -154,6 +152,6 @@ class Controllers(private val prefs: Prefs?) {
         /** The device's id that survives restarts; keys injected without a device share one. */
         fun keyOf(event: InputEvent): String = event.device?.descriptor ?: "virtual"
 
-        fun nameOf(event: KeyEvent): String = event.device?.name?.takeIf { it.isNotBlank() } ?: "Virtual input"
+        fun nameOf(event: InputEvent): String = event.device?.name?.takeIf { it.isNotBlank() } ?: "Virtual input"
     }
 }

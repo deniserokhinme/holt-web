@@ -12,8 +12,6 @@ import dev.erokhin.holt.web.data.SearchEngines
 import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.R
-import dev.erokhin.holt.web.ui.theme.C
-import dev.erokhin.holt.web.ui.theme.Catppuccin
 import java.io.File
 
 /** User settings that the UI shows and changes; each change is saved right away. */
@@ -131,11 +129,16 @@ class SettingsController(
 
     // --- Appearance ---
 
-    /** Applies the saved theme, accent, font and text size on sites (call once at start). */
+    /** The theme, accent and font chosen (ids; the UI turns them into colors and fonts, see ui/theme). */
+    var themeId by mutableStateOf(prefs.themeId)
+        private set
+    var accent by mutableStateOf(prefs.accent)
+        private set
+    var fontId by mutableStateOf(prefs.fontId)
+        private set
+
+    /** Applies the saved text size on sites (call once at start). */
     fun applyAppearance() {
-        C.flavor = Catppuccin.flavor(prefs.themeId)
-        C.accentName = prefs.accent
-        C.fontId = prefs.fontId
         engine.runtime.settings.setFontSizeFactor(textSize)
     }
 
@@ -166,17 +169,17 @@ class SettingsController(
 
     fun changeTheme(id: String) {
         prefs.themeId = id
-        C.flavor = Catppuccin.flavor(id)
+        themeId = id
     }
 
     fun changeAccent(name: String) {
         prefs.accent = name
-        C.accentName = name
+        accent = name
     }
 
     fun changeFont(id: String) {
         prefs.fontId = id
-        C.fontId = id
+        fontId = id
     }
 
     // --- Home background ---

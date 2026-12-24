@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.engine
 
+import dev.erokhin.holt.web.util.Timing
 import android.content.Context
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
@@ -13,7 +14,7 @@ object GeckoRuntimes {
      * The page's own long press (ui.click_hold_context_menus.delay; Gecko's default is 500), the
      * same as the cursor's (CursorController.LONG_PRESS_MS).
      */
-    const val LONG_PRESS_MS = 400L
+    const val LONG_PRESS_MS = Timing.LONG_PRESS
 
     fun obtain(context: Context): GeckoRuntime =
         shared ?: GeckoRuntime.create(

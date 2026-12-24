@@ -56,8 +56,17 @@ class Updater(
         private set
 
     /** The window with the new version, its notes and the Update button. */
-    var dialog by mutableStateOf(false)
-        private set
+    private var dialogState by mutableStateOf(false)
+
+    var dialog: Boolean
+        get() = dialogState
+        private set(value) {
+            dialogState = value
+            onDialog(value)
+        }
+
+    /** The window came up (true) or went (false). */
+    var onDialog: (Boolean) -> Unit = {}
 
     var autoCheck by mutableStateOf(prefs.autoUpdate)
         private set

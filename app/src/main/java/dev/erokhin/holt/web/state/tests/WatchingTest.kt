@@ -6,7 +6,7 @@ import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.engine.PageHelper.VideoProgress
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.state.Watching
 import org.junit.After
 import org.junit.Assert.assertEquals

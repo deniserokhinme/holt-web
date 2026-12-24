@@ -1,5 +1,7 @@
 package dev.erokhin.holt.web.input
 
+import dev.erokhin.holt.web.util.Timing
+
 /**
  * Some remotes (TCL's) send a short OK of their own 190–250 ms after OK was held and let go.
  * It would click on whatever the long press just brought up (the long-press menu),
@@ -32,7 +34,7 @@ class OkEcho {
 
     companion object {
         /** An OK held this long is a long one (a long press, see CursorController). */
-        const val LONG_MS = CursorController.LONG_PRESS_MS
+        const val LONG_MS = Timing.LONG_PRESS
 
         /** An OK this soon after a long one ends is its echo. */
         const val ECHO_MS = Timing.OK_ECHO

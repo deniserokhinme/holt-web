@@ -1,4 +1,4 @@
-package dev.erokhin.holt.web.input
+package dev.erokhin.holt.web.state
 
 import android.os.SystemClock
 import android.view.InputDevice

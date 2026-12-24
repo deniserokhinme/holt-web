@@ -1,4 +1,4 @@
-package dev.erokhin.holt.web.input
+package dev.erokhin.holt.web.state
 
 import android.os.SystemClock
 import android.view.Choreographer
@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import dev.erokhin.holt.web.engine.BrowserEngine
+import dev.erokhin.holt.web.util.Timing
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -42,8 +43,8 @@ import kotlin.math.sign
  */
 class CursorController(
     private val engine: BrowserEngine,
-    /** The input devices: their streaks and sticks move the cursor between their presses. */
-    private val input: InputManager,
+    /** The input devices (input/InputManager's): their streaks and sticks move the cursor between their presses. */
+    private val sources: () -> Collection<CursorSource>,
     private val callbacks: Callbacks,
 ) {
     interface Callbacks {
@@ -102,8 +103,8 @@ class CursorController(
     /** What the devices move by themselves this frame (reused). */
     private val drift = Drift()
 
-    private val gliding: Boolean get() = input.all.any { it.gliding }
-    private val moving: Boolean get() = input.all.any { it.moving }
+    private val gliding: Boolean get() = sources().any { it.gliding }
+    private val moving: Boolean get() = sources().any { it.moving }
 
     private var screen = Rect.Zero
     var pageRect = Rect.Zero
@@ -129,7 +130,7 @@ class CursorController(
     }
 
     /** A press of [from]'s, as it reads it (see [Remote.translate]); the device keeps its own streaks and sticks. */
-    fun onGesture(g: Gesture, from: Remote) {
+    fun onGesture(g: Gesture, from: CursorSource) {
         if (barHold) {
             // ▲ held from the page into the top bar: its repeats may still come here until the
             // bar takes the focus; they keep scrolling the page.
@@ -147,15 +148,15 @@ class CursorController(
     }
 
     /** A controller's stick: the frame loop moves (or scrolls) at its speed until it's let go. */
-    private fun onStick(g: Gesture.Stick, from: Remote) {
-        (from as? GamepadRemote)?.stick(g) ?: return
+    private fun onStick(g: Gesture.Stick, from: CursorSource) {
+        from.stick(g)
         if (g.x != 0f || g.y != 0f) {
             touch()
             startLoop()
         }
     }
 
-    private fun onArrow(g: Gesture.Arrow, from: Remote) {
+    private fun onArrow(g: Gesture.Arrow, from: CursorSource) {
         val down = g.down
         when {
             // ◀ / ▶ again at the screen's edge: Settings → Remote buttons → Screen edges.
@@ -263,10 +264,9 @@ class CursorController(
      * ▲ in the top bar: a tap scrolls the page up by [fraction] of it; holding scrolls on
      * smoothly, speeding up like the cursor does. A phone app sends only quick taps: those keep
      * the streak they started on the page and the page glides up, instead of jumping a big step
-     * at every tap. [event]: the key, for its device and how long it was held.
+     * at every tap. [from]: its device; [event]: the key, for how long it was held.
      */
-    fun barUp(event: KeyEvent, fraction: Float) {
-        val from = input.of(event)
+    fun barUp(from: CursorSource, event: KeyEvent, fraction: Float) {
         if (event.action != KeyEvent.ACTION_DOWN) {
             barHold = false
             from.release(0, -1, event.eventTime - event.downTime)
@@ -281,7 +281,7 @@ class CursorController(
             return
         }
         // A phone's first tap: a small step (its next taps glide on); a remote's: the page's step.
-        if (from.kind == Remote.Kind.PHONE) wheel(0f, -BAR_TAP_STEP) else scrollPage(-fraction)
+        if (from.phone) wheel(0f, -BAR_TAP_STEP) else scrollPage(-fraction)
         holdStart = now
         barHold = true
         startLoop()
@@ -291,7 +291,7 @@ class CursorController(
     fun placeBelowBar(barX: Float) {
         barHold = false
         barGlide = false
-        input.all.forEach { it.stop() }
+        sources().forEach { it.stop() }
         dirX = 0
         dirY = 0
         x = barX
@@ -305,7 +305,7 @@ class CursorController(
     fun switchScrollMode(on: Boolean) {
         if (scrollMode == on) return
         scrollMode = on
-        input.all.forEach { it.stopStreaks() }
+        sources().forEach { it.stopStreaks() }
         touch()
     }
 
@@ -313,10 +313,10 @@ class CursorController(
         lastActivity = SystemClock.uptimeMillis()
     }
 
-    private fun direction(g: Gesture.Arrow, from: Remote) = direction(g.down, g.repeat, g.dx, g.dy, from, g.heldMs)
+    private fun direction(g: Gesture.Arrow, from: CursorSource) = direction(g.down, g.repeat, g.dx, g.dy, from, g.heldMs)
 
     /** An arrow from [from] went down or up; [heldMs]: how long it was pressed (see [Remote.release]). */
-    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, from: Remote, heldMs: Long = 0L) {
+    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, from: CursorSource, heldMs: Long = 0L) {
         touch()
         if (down) {
             if (repeat > 0) return // holding is handled by the frame loop
@@ -358,7 +358,7 @@ class CursorController(
             if (dt > 0f) {
                 // What every device moves by itself: phones' streaks, controllers' sticks.
                 drift.clear()
-                for (r in input.all) r.advance(now, dt, speedFactor, drift)
+                for (r in sources()) r.advance(now, dt, speedFactor, drift)
                 if (drift.x != 0f || drift.y != 0f) {
                     touch()
                     // In scroll mode, and up in the top bar, it scrolls the page.
@@ -424,7 +424,7 @@ class CursorController(
      * A fresh ◀ / ▶ press with the cursor already at that edge of the screen. Not while a phone
      * swipe is still gliding the cursor there, nor while scrolling or selecting text.
      */
-    private fun edgePush(down: Boolean, repeat: Int, atEdge: Boolean, dx: Int, from: Remote): Boolean =
+    private fun edgePush(down: Boolean, repeat: Int, atEdge: Boolean, dx: Int, from: CursorSource): Boolean =
         down && repeat == 0 && atEdge && !scrollMode && !selecting &&
             !from.streaking(dx, 0, SystemClock.uptimeMillis())
 
@@ -437,10 +437,10 @@ class CursorController(
         // A phone's swipe gliding up goes on gliding: the page scrolls on under the top bar. A
         // stick pushed up stops: it goes on in the top bar as an arrow (Android makes it one there).
         if (gliding && !holding) {
-            input.all.forEach { it.stopSideways() }
+            sources().forEach { it.stopSideways() }
             barGlide = true
         } else {
-            input.all.forEach { it.stop() }
+            sources().forEach { it.stop() }
         }
         topTap = 0L
         lastTopPress = 0L

@@ -5,7 +5,7 @@
 The code here: [`InputManager`](InputManager.kt) (where every key and controller motion comes in:
 one [`Remote`](Remote.kt) per device), [`KeyRouter`](KeyRouter.kt) (who gets a key, in this order:
 assigning a button, buttons with actions, Back, the cursor's mode that's on, a full-screen video,
-the cursor) and [`CursorController`](CursorController.kt) (the cursor, acceleration, clicks, long
+the cursor) and [`CursorController`](../state/CursorController.kt) (the cursor, acceleration, clicks, long
 press, the wheel under the cursor, screen edges).
 
 ```
@@ -36,7 +36,7 @@ own [`Remote`](Remote.kt) object, which turns its presses into gestures (an arro
 long press) and keeps everything about how that device presses: a phone app's two taps a second
 apart become a long press, its quick taps in a row a speed ([`TapStreak`](TapStreak.kt)), and its
 buttons with an action for holding are timed by its own [`KeyHold`](KeyHold.kt). Two devices used
-at once don't mix up each other's presses. All the timings are in [`Timing`](Timing.kt).
+at once don't mix up each other's presses. All the timings are in [`util/Timing`](../util/Timing.kt).
 
 ## On a site
 | Button | Action |

@@ -1,6 +1,6 @@
-package dev.erokhin.holt.web.state.tests
+package dev.erokhin.holt.web.data.tests
 
-import dev.erokhin.holt.web.state.DownloadNames
+import dev.erokhin.holt.web.data.DownloadNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

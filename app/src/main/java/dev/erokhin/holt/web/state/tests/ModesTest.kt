@@ -1,6 +1,6 @@
 package dev.erokhin.holt.web.state.tests
 
-import dev.erokhin.holt.web.input.Press
+import dev.erokhin.holt.web.util.Press
 import dev.erokhin.holt.web.state.CursorMode
 import dev.erokhin.holt.web.state.Mode
 import dev.erokhin.holt.web.state.Modes

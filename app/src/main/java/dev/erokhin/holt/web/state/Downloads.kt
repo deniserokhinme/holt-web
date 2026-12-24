@@ -1,5 +1,6 @@
 package dev.erokhin.holt.web.state
 
+import dev.erokhin.holt.web.data.DownloadNames
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
