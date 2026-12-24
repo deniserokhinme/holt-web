@@ -82,6 +82,10 @@ fun SitePanel(app: HoltApp) {
             PanelRow(stringResource(if (app.browser.tabDesktop) R.string.menu_request_mobile else R.string.menu_request_desktop), HoltIcons.Phone, Modifier.focusRequester(first)) {
                 app.browser.toggleTabDesktop()
             }
+            // For sites that turn Firefox away or serve it less (see SiteAgents).
+            PanelRow(stringResource(if (app.browser.tabChrome) R.string.site_agent_firefox else R.string.site_agent_chrome), HoltIcons.Globe) {
+                app.browser.toggleTabChrome()
+            }
             // The site has a zoom of its own (Menu → Zoom): back to the default one (Settings → Appearance).
             if (app.browser.hasPage && app.page.pageZoom != app.settings.defaultZoom) {
                 // The icon says which way the page goes.

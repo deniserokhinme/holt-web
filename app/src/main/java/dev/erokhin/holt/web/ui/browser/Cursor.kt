@@ -342,6 +342,11 @@ private fun SeekBarLine(bar: VideoControls.SeekBar, time: Double) {
             val from = x(bar.from)
             drawLine(Color.White, Offset(from, y - 7.dp.toPx()), Offset(from, y + 7.dp.toPx()), 2.dp.toPx())
         }
+        // Where it stopped last time ("Continue from …?" up): the knob stops there on its way.
+        if (!bar.mark.isNaN()) {
+            val mark = x(bar.mark)
+            drawLine(C.Accent, Offset(mark, y - 9.dp.toPx()), Offset(mark, y + 9.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
+        }
         drawCircle(Color.Black.copy(alpha = 0.5f), 9.dp.toPx(), Offset(at, y))
         drawCircle(Color.White, 7.dp.toPx(), Offset(at, y))
     }

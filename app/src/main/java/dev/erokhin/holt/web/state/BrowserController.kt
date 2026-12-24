@@ -2,6 +2,7 @@ package dev.erokhin.holt.web.state
 
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.data.Prefs
+import dev.erokhin.holt.web.data.SiteAgents
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.engine.SiteData
 import dev.erokhin.holt.web.engine.Tab
@@ -14,7 +15,12 @@ class BrowserController(
     private val library: Library,
     private val toasts: Toaster,
     private val prefs: Prefs,
+    private val agents: SiteAgents,
 ) {
+    init {
+        engine.chromeFor = agents::isChrome
+    }
+
     private val siteData = SiteData(engine.runtime)
 
     val tab: Tab get() = engine.current
@@ -121,6 +127,24 @@ class BrowserController(
         engine.setTabDesktop(next)
         nav.overlay = Overlay.NONE
         toasts.show(if (next) R.string.menu_desktop_site else R.string.menu_mobile_site)
+    }
+
+    // --- Chrome or Firefox ---
+
+    /**
+     * The site on screen is told the browser is Chrome (see SiteAgents): what the tab does now,
+     * which isn't always the site's setting (it keeps the browser it came with through redirects).
+     */
+    val tabChrome: Boolean get() = engine.isChrome()
+
+    fun toggleTabChrome() {
+        val host = hostOf(url)
+        if (host.isBlank()) return
+        val next = !tabChrome
+        agents.set(host, next, tab.incognito)
+        engine.setTabChrome(next)
+        nav.overlay = Overlay.NONE
+        toasts.show(if (next) R.string.site_agent_chrome_on else R.string.site_agent_firefox_on, host.removePrefix("www."))
     }
 
     // --- Cookies & site data ---

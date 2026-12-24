@@ -58,6 +58,11 @@ class Prefs(context: Context) {
         get() = sp.getFloat("default_zoom", 1f)
         set(v) = sp.edit().putFloat("default_zoom", v).apply()
 
+    /** Sites told the browser is Chrome (see SiteAgents). */
+    var siteChrome: String
+        get() = sp.getString("site_chrome", "") ?: ""
+        set(v) = sp.edit().putString("site_chrome", v).apply()
+
     /** Each site's own page zoom (see SiteZooms). */
     var siteZooms: String
         get() = sp.getString("site_zooms", "") ?: ""

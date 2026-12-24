@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import dev.erokhin.holt.web.data.Prefs
 import dev.erokhin.holt.web.data.RemoteAction
+import dev.erokhin.holt.web.data.SiteAgents
 import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.data.Store
 import dev.erokhin.holt.web.data.Thumbnails
@@ -63,7 +64,8 @@ class HoltApp(context: Context) {
     private val store = Store(context)
     val library = Library(store, toasts, Thumbnails(context.filesDir))
     val watching = Watching(store)
-    val browser = BrowserController(engine, nav, library, toasts, prefs)
+    private val agents = SiteAgents(prefs.siteChrome, save = { prefs.siteChrome = it })
+    val browser = BrowserController(engine, nav, library, toasts, prefs, agents)
     val addons = AddonsController(engine, nav, toasts, prefs)
     private val helper = PageHelper(engine)
     private val zooms = SiteZooms(prefs.siteZooms, save = { prefs.siteZooms = it }, default = prefs.defaultZoom, keep = { prefs.saveHistory })
@@ -127,6 +129,10 @@ class HoltApp(context: Context) {
         // Part of the history: off with it.
         watching.enabled = { settings.saveHistory && settings.rememberVideos }
         watching.seek = { helper.resume(it) }
+        // "Continue from …?" up: seeking stops at where it stopped last time on its way, and once
+        // the video's been sent somewhere, the question is answered.
+        video.snapPoint = { watching.offerShown()?.position }
+        video.onSeeked = { watching.dismiss() }
         helper.progressListener = { session, progress ->
             engine.tabs.firstOrNull { it.session === session }?.let { tab ->
                 watching.onProgress(tab.url, tab.title, tab.incognito, tab === engine.current, progress)
