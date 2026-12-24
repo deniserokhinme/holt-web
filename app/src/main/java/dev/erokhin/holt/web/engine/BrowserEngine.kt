@@ -530,8 +530,9 @@ class BrowserEngine(context: Context) {
             // click is sent again without its data: Gecko doesn't say it's a form, and it's rare.
             if (request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_CURRENT &&
                 !request.isDirectNavigation && request.uri.startsWith("http") &&
-                SiteAgents.siteOf(hostOf(request.uri)) != SiteAgents.siteOf(hostOf(tab.url)) &&
-                ((request.hasUserGesture && !request.isRedirect) ||
+                ((request.hasUserGesture && !request.isRedirect &&
+                    SiteAgents.siteOf(hostOf(request.uri)) != SiteAgents.siteOf(hostOf(tab.url))) ||
+                    // (Not checked against the tab's site: x.com → t.co → x.com is back where it was.)
                     (request.isRedirect && chromeFor(hostOf(request.uri), tab.incognito))) &&
                 setAgent(tab, request.uri)
             ) {

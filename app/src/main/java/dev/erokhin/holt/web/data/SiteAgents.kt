@@ -50,7 +50,7 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
         /** Hosting where every name is someone else's site: "me.github.io" is a site of its own. */
         private val SHARED = setOf(
             "github.io", "blogspot.com", "herokuapp.com", "vercel.app", "pages.dev", "netlify.app",
-            "web.app", "firebaseapp.com", "appspot.com", "gitlab.io", "wordpress.com", "tumblr.com",
+            "web.app", "firebaseapp.com", "appspot.com", "gitlab.io",
         )
 
         /**
@@ -58,7 +58,7 @@ class SiteAgents(saved: String, private val save: (String) -> Unit) {
          * An address (IP) or a single name stays as it is.
          */
         fun siteOf(host: String): String {
-            val h = host.lowercase().trimEnd('.')
+            val h = host.lowercase().trimEnd('.').removePrefix("www.")
             if (h.isEmpty() || h.all { it.isDigit() || it == '.' } || ':' in h) return h
             val parts = h.split('.')
             if (parts.size <= 2) return h
