@@ -146,6 +146,8 @@
     <string name="cursor_edge_left">Press ◀ again %1$s</string>
     <string name="cursor_edge_right">Press ▶ again %1$s</string>
     <string name="cursor_continue_from">"Continue from %1$s?  ·  OK: yes  ·  Back: no"</string>
+    <string name="cursor_continue_question">Continue from %1$s?</string>
+    <string name="cursor_continue_keys">"OK: yes  ·  Back: no"</string>
     <string name="cursor_edge_menu">for the menu</string>
     <string name="cursor_edge_quick_history">for history &amp; likes</string>
     <string name="cursor_edge_back">to go back</string>

@@ -11,10 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import dev.erokhin.holt.web.data.ControllerKind
 import dev.erokhin.holt.web.engine.BrowserEngine
-import dev.erokhin.holt.web.engine.GeckoRuntimes
-import dev.erokhin.holt.web.state.Controllers
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -30,18 +27,23 @@ import kotlin.math.sign
  * - At the top and bottom edge the page scrolls; ▲ at the top of a page goes to the top bar.
  * - OK is a finger tap; holding OK is a long press, and a moment later, OK still held, the app's
  *   menu opens (links, copy, paste, modes; see state/PageTools).
- * - Scroll mode (assignable button): arrows scroll the page, the cursor is hidden.
+ * - Temporary modes (scroll, select text, zoom, video; see state/Modes) take the keys they need
+ *   first. Scroll mode and selecting also change what moving does here: the arrows scroll the page,
+ *   or drag the selection.
  *
- * Keys come in as [Gesture]s: each device's presses are read by its own [GestureSource] (a phone
- * app's long press is two taps, see [PhoneGestures]). A game controller's sticks set a speed
- * ([Gesture.Stick], see [Gamepad]): the left one moves the cursor, the right one scrolls.
+ * Keys come in as [Gesture]s, each with the device it came from: each device reads its presses
+ * its own way ([Remote]: a phone app's long press is two taps, its quick taps in a row a streak,
+ * a speed). What devices move by themselves between presses (a phone's streak, a controller's
+ * sticks: the left one moves the cursor, the right one scrolls) the frame loop adds up ([Drift]).
  *
  * Coordinates are root-screen pixels; the page (GeckoView) occupies [pageRect]. What the cursor
  * does to the page under it (press, hover, wheel) is [PagePointer]'s job; tap streaks are
- * [TapStreak]'s.
+ * the devices' own ([Remote]).
  */
 class CursorController(
     private val engine: BrowserEngine,
+    /** The input devices: their streaks and sticks move the cursor between their presses. */
+    private val input: InputManager,
     private val callbacks: Callbacks,
 ) {
     interface Callbacks {
@@ -97,10 +99,11 @@ class CursorController(
     /** Speed multiplier from settings (0.3 … 3.0). */
     var speedFactor = 1f
 
-    /** What a device is (by its key, see state/Controllers): a remote, a phone app, or not known (null). */
-    var kindOf: (deviceKey: String) -> ControllerKind? = { null }
+    /** What the devices move by themselves this frame (reused). */
+    private val drift = Drift()
 
-    private val gestures = Gestures { kindOf(it) }
+    private val gliding: Boolean get() = input.all.any { it.gliding }
+    private val moving: Boolean get() = input.all.any { it.moving }
 
     private var screen = Rect.Zero
     var pageRect = Rect.Zero
@@ -110,9 +113,6 @@ class CursorController(
     private var dirY = 0
     private var holdStart = 0L
 
-    /** Tap streaks, one per axis (see [TapStreak]). */
-    private val axisX = TapStreak()
-    private val axisY = TapStreak()
     private var lastFrameNanos = 0L
     private var running = false
     private var initialized = false
@@ -128,14 +128,8 @@ class CursorController(
         clamp()
     }
 
-    /** Handles the key if it's a cursor key (arrows, OK). Returns true if it was used. */
-    fun onKey(event: KeyEvent): Boolean {
-        val g = gestures.translate(Controllers.keyOf(event), Press.of(event), x, y) ?: return false
-        onGesture(g)
-        return true
-    }
-
-    fun onGesture(g: Gesture) {
+    /** A press of [from]'s, as it reads it (see [Remote.translate]); the device keeps its own streaks and sticks. */
+    fun onGesture(g: Gesture, from: Remote) {
         if (barHold) {
             // ▲ held from the page into the top bar: its repeats may still come here until the
             // bar takes the focus; they keep scrolling the page.
@@ -146,52 +140,32 @@ class CursorController(
             barHold = false
         }
         when (g) {
-            is Gesture.Arrow -> onArrow(g)
+            is Gesture.Arrow -> onArrow(g, from)
             is Gesture.Ok -> onOk(g)
-            is Gesture.Stick -> onStick(g)
+            is Gesture.Stick -> onStick(g, from)
         }
     }
 
     /** A controller's stick: the frame loop moves (or scrolls) at its speed until it's let go. */
-    private fun onStick(g: Gesture.Stick) {
-        if (g.scroll) {
-            scrollStickX = g.x
-            scrollStickY = g.y
-        } else {
-            stickX = g.x
-            stickY = g.y
-        }
+    private fun onStick(g: Gesture.Stick, from: Remote) {
+        (from as? GamepadRemote)?.stick(g) ?: return
         if (g.x != 0f || g.y != 0f) {
             touch()
             startLoop()
         }
     }
 
-    /** The sticks' speeds (-1…1, see [Gamepad.curve]). */
-    private var stickX = 0f
-    private var stickY = 0f
-    private var scrollStickX = 0f
-    private var scrollStickY = 0f
-    private val sticking: Boolean get() = stickX != 0f || stickY != 0f || scrollStickX != 0f || scrollStickY != 0f
-
-    private fun stopSticks() {
-        stickX = 0f
-        stickY = 0f
-        scrollStickX = 0f
-        scrollStickY = 0f
-    }
-
-    private fun onArrow(g: Gesture.Arrow) {
+    private fun onArrow(g: Gesture.Arrow, from: Remote) {
         val down = g.down
         when {
             // ◀ / ▶ again at the screen's edge: Settings → Remote buttons → Screen edges.
             g.dx < 0 -> {
-                if (edgePush(down, g.repeat, x <= screen.left + 1f, -1) && callbacks.onLeftEdgePush()) return
-                direction(g)
+                if (edgePush(down, g.repeat, x <= screen.left + 1f, -1, from) && callbacks.onLeftEdgePush()) return
+                direction(g, from)
             }
             g.dx > 0 -> {
-                if (edgePush(down, g.repeat, x >= screen.right - 2f, 1) && callbacks.onRightEdgePush()) return
-                direction(g)
+                if (edgePush(down, g.repeat, x >= screen.right - 2f, 1, from) && callbacks.onRightEdgePush()) return
+                direction(g, from)
             }
             g.dy < 0 -> {
                 if (down && g.repeat == 0 && !scrollMode && !selecting && !inPopup && y <= pageRect.top + 2f) {
@@ -213,15 +187,15 @@ class CursorController(
                     val quick = SystemClock.uptimeMillis() - topTap < TOP_TAP_MS
                     topTap = 0L
                     if (quick && !scrollMode && !selecting && y <= pageRect.top + 2f) {
-                        direction(false, 0, 0, -1)
+                        direction(false, 0, 0, -1, from)
                         lastTopPress = 0L
                         callbacks.onTopEdgePush()
                         return
                     }
                 }
-                direction(g)
+                direction(g, from)
             }
-            else -> direction(g)
+            else -> direction(g, from)
         }
     }
 
@@ -233,15 +207,9 @@ class CursorController(
             release(g)
             return
         }
-        if (scrollMode) {
-            // In scroll mode OK brings the cursor back.
-            if (!g.down) scrollMode = false
-            return
-        }
-        if (selecting) {
-            if (g.down && g.repeat == 0) finishSelection()
-            return
-        }
+        // Scroll mode and text selection take OK themselves (see state/CursorModes); a key that
+        // still gets here in one of them does nothing.
+        if (scrollMode || selecting) return
         // OK goes down → finger down on the page; up → finger up. Holding OK is a
         // long press; the menu opens while it's held (like a right click, see state/PageTools).
         if (g.down) {
@@ -269,7 +237,7 @@ class CursorController(
 
     /**
      * OK was let go, but it's a long press (a phone app's two taps a second apart, see
-     * PhoneGestures): the finger on the page stays down long enough to be a long press, then
+     * [PhoneRemote]): the finger on the page stays down long enough to be a long press, then
      * lets go.
      */
     private fun holdFinger() {
@@ -286,17 +254,35 @@ class CursorController(
     private var barHold = false
 
     /**
-     * ▲ in the top bar: a tap scrolls the page up by [fraction] of it; holding scrolls on
-     * smoothly, speeding up like the cursor does.
+     * The page glides up on a phone's tap streak while the top bar has the focus (see [barUp]),
+     * the way the cursor glides on the page: the frame loop scrolls at the streak's speed.
      */
-    fun barUp(down: Boolean, repeat: Int, fraction: Float) {
-        if (!down) {
+    private var barGlide = false
+
+    /**
+     * ▲ in the top bar: a tap scrolls the page up by [fraction] of it; holding scrolls on
+     * smoothly, speeding up like the cursor does. A phone app sends only quick taps: those keep
+     * the streak they started on the page and the page glides up, instead of jumping a big step
+     * at every tap. [event]: the key, for its device and how long it was held.
+     */
+    fun barUp(event: KeyEvent, fraction: Float) {
+        val from = input.of(event)
+        if (event.action != KeyEvent.ACTION_DOWN) {
             barHold = false
+            from.release(0, -1, event.eventTime - event.downTime)
             return
         }
-        if (repeat > 0) return // holding is handled by the frame loop
-        scrollPage(-fraction)
-        holdStart = SystemClock.uptimeMillis()
+        if (event.repeatCount > 0) return // holding is handled by the frame loop
+        val now = SystemClock.uptimeMillis()
+        touch()
+        if (from.tap(0, -1, now, speedFactor)) {
+            barGlide = true
+            startLoop()
+            return
+        }
+        // A phone's first tap: a small step (its next taps glide on); a remote's: the page's step.
+        if (from.kind == Remote.Kind.PHONE) wheel(0f, -BAR_TAP_STEP) else scrollPage(-fraction)
+        holdStart = now
         barHold = true
         startLoop()
     }
@@ -304,9 +290,8 @@ class CursorController(
     /** Down from the top bar: the cursor appears just under the button that had the focus. */
     fun placeBelowBar(barX: Float) {
         barHold = false
-        axisX.stop()
-        axisY.stop()
-        stopSticks()
+        barGlide = false
+        input.all.forEach { it.stop() }
         dirX = 0
         dirY = 0
         x = barX
@@ -316,11 +301,11 @@ class CursorController(
         pointer.hover()
     }
 
-    /** ▶❚❚ (or whatever button is assigned): arrows scroll the page instead of moving the cursor. */
-    fun toggleScrollMode() {
-        scrollMode = !scrollMode
-        axisX.stop()
-        axisY.stop()
+    /** Scroll mode on or off (see state/CursorModes): arrows scroll the page instead of moving the cursor. */
+    fun switchScrollMode(on: Boolean) {
+        if (scrollMode == on) return
+        scrollMode = on
+        input.all.forEach { it.stopStreaks() }
         touch()
     }
 
@@ -328,10 +313,10 @@ class CursorController(
         lastActivity = SystemClock.uptimeMillis()
     }
 
-    private fun direction(g: Gesture.Arrow) = direction(g.down, g.repeat, g.dx, g.dy, g.heldMs, g.phone)
+    private fun direction(g: Gesture.Arrow, from: Remote) = direction(g.down, g.repeat, g.dx, g.dy, from, g.heldMs)
 
-    /** An arrow went down or up; [heldMs]: how long it was pressed (see [TapStreak.release]). */
-    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, heldMs: Long = 0L, phone: Boolean? = null) {
+    /** An arrow from [from] went down or up; [heldMs]: how long it was pressed (see [Remote.release]). */
+    private fun direction(down: Boolean, repeat: Int, dx: Int, dy: Int, from: Remote, heldMs: Long = 0L) {
         touch()
         if (down) {
             if (repeat > 0) return // holding is handled by the frame loop
@@ -339,14 +324,15 @@ class CursorController(
             if (dy != 0) dirY = dy
             val now = SystemClock.uptimeMillis()
             holdStart = now
-            val axis = if (dx != 0) axisX else axisY
-            if (!axis.tap(dx + dy, now, speedFactor, phone)) {
-                // A first press: an immediate small step, for precision.
-                if (scrollMode) wheel(dx * 120f, dy * 160f) else moveBy(dx * 8f, dy * 8f)
+            if (!from.tap(dx, dy, now, speedFactor)) {
+                // A single press: an immediate small step, for precision (a phone's aiming taps
+                // grow it a little, see TapStreak).
+                val k = from.stepScale(dx, dy)
+                if (scrollMode) wheel(dx * 120f * k, dy * 160f * k) else moveBy(dx * 8f * k, dy * 8f * k)
             }
             startLoop()
         } else {
-            (if (dx != 0) axisX else axisY).release(heldMs)
+            from.release(dx, dy, heldMs)
             if (dx != 0 && dirX == dx) dirX = 0
             if (dy != 0 && dirY == dy) dirY = 0
         }
@@ -361,7 +347,8 @@ class CursorController(
 
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (dirX == 0 && dirY == 0 && axisX.speed == 0f && axisY.speed == 0f && !barHold && !sticking) {
+            if (barGlide && !gliding) barGlide = false
+            if (dirX == 0 && dirY == 0 && !moving && !barHold) {
                 running = false
                 return
             }
@@ -369,30 +356,23 @@ class CursorController(
             lastFrameNanos = frameTimeNanos
             val now = SystemClock.uptimeMillis()
             if (dt > 0f) {
-                val sx = axisX.advance(now, dt)
-                val sy = axisY.advance(now, dt)
-                if (sx != 0f || sy != 0f) {
+                // What every device moves by itself: phones' streaks, controllers' sticks.
+                drift.clear()
+                for (r in input.all) r.advance(now, dt, speedFactor, drift)
+                if (drift.x != 0f || drift.y != 0f) {
                     touch()
-                    if (scrollMode) {
-                        wheel(sx, sy * 1.2f)
+                    // In scroll mode, and up in the top bar, it scrolls the page.
+                    if (scrollMode || barGlide) {
+                        wheel(drift.x, drift.y * 1.2f)
                     } else {
-                        moveBy(sx, sy)
-                        edgeScroll(abs(sy), sign(sy).toInt())
+                        moveBy(drift.x, drift.y)
+                        if (drift.y != 0f) edgeScroll(abs(drift.y), sign(drift.y).toInt())
                     }
                 }
-            }
-            if (sticking && dt > 0f) {
-                touch()
-                val s = STICK_SPEED * speedFactor * dt
-                if (stickX != 0f || stickY != 0f) {
-                    if (scrollMode) {
-                        wheel(stickX * s, stickY * s * 1.2f)
-                    } else {
-                        moveBy(stickX * s, stickY * s)
-                        if (stickY != 0f) edgeScroll(abs(stickY) * s, sign(stickY).toInt())
-                    }
+                if (drift.scrollX != 0f || drift.scrollY != 0f) {
+                    touch()
+                    wheel(drift.scrollX, drift.scrollY * 1.2f)
                 }
-                if (scrollStickX != 0f || scrollStickY != 0f) wheel(scrollStickX * s, scrollStickY * s * 1.2f)
             }
             val held = now - holdStart
             if (barHold && held > BAR_HOLD_MS && dt > 0f) {
@@ -444,9 +424,9 @@ class CursorController(
      * A fresh ◀ / ▶ press with the cursor already at that edge of the screen. Not while a phone
      * swipe is still gliding the cursor there, nor while scrolling or selecting text.
      */
-    private fun edgePush(down: Boolean, repeat: Int, atEdge: Boolean, dx: Int): Boolean =
+    private fun edgePush(down: Boolean, repeat: Int, atEdge: Boolean, dx: Int, from: Remote): Boolean =
         down && repeat == 0 && atEdge && !scrollMode && !selecting &&
-            !axisX.streaking(dx, SystemClock.uptimeMillis())
+            !from.streaking(dx, 0, SystemClock.uptimeMillis())
 
     /** The cursor ran into the top of the page: the top bar takes over, and a held ▲ scrolls on. */
     private fun intoBar(): Boolean {
@@ -454,10 +434,14 @@ class CursorController(
         val holding = dirY < 0
         dirX = 0
         dirY = 0
-        // A stick pushed up goes on in the top bar as an arrow (Android makes it one there).
-        stopSticks()
-        axisX.stop()
-        axisY.stop()
+        // A phone's swipe gliding up goes on gliding: the page scrolls on under the top bar. A
+        // stick pushed up stops: it goes on in the top bar as an arrow (Android makes it one there).
+        if (gliding && !holding) {
+            input.all.forEach { it.stopSideways() }
+            barGlide = true
+        } else {
+            input.all.forEach { it.stop() }
+        }
         topTap = 0L
         lastTopPress = 0L
         if (holding) {
@@ -533,7 +517,8 @@ class CursorController(
         touch()
     }
 
-    private fun finishSelection() {
+    /** OK while selecting (see state/CursorModes): the selection is done. */
+    fun finishSelection() {
         selecting = false
         callbacks.onSelectionDone()
     }
@@ -554,20 +539,21 @@ class CursorController(
          * a long one for both or for neither (no click on a link that also opens a menu, no long
          * press of the page's without ours).
          */
-        const val LONG_PRESS_MS = GeckoRuntimes.LONG_PRESS_MS
+        const val LONG_PRESS_MS = Timing.LONG_PRESS
 
-        const val IDLE_MS = 4000L
+        const val IDLE_MS = Timing.IDLE
 
         /** ▲ held this long in the top bar starts scrolling the page smoothly. */
-        const val BAR_HOLD_MS = 300L
+        const val BAR_HOLD_MS = Timing.BAR_HOLD
 
         /** ▲ at the top edge released sooner than this is a tap (to the top bar), not a hold. */
-        const val TOP_TAP_MS = 200L
+        const val TOP_TAP_MS = Timing.TOP_TAP
 
         /** Where the cursor appears under the top bar when coming down from it. */
         const val BELOW_BAR_DP = 16f
 
-        /** A stick pushed all the way: px per second, as fast as a held arrow gets. */
-        const val STICK_SPEED = 2400f
+        /** A phone's first ▲ tap in the top bar scrolls this far (px); its next taps glide. */
+        const val BAR_TAP_STEP = 160f
+
     }
 }

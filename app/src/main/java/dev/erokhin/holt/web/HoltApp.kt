@@ -12,6 +12,8 @@ import dev.erokhin.holt.web.engine.PageHelper
 import dev.erokhin.holt.web.engine.Tab
 import dev.erokhin.holt.web.i18n.Languages
 import dev.erokhin.holt.web.input.CursorController
+import dev.erokhin.holt.web.input.InputManager
+import dev.erokhin.holt.web.input.KeyRouter
 import dev.erokhin.holt.web.state.AddonsController
 import dev.erokhin.holt.web.state.BrowserController
 import dev.erokhin.holt.web.state.Controllers
@@ -22,6 +24,10 @@ import dev.erokhin.holt.web.state.KeyBindings
 import dev.erokhin.holt.web.state.Library
 import dev.erokhin.holt.web.state.Mode
 import dev.erokhin.holt.web.state.Modes
+import dev.erokhin.holt.web.state.ScrollMode
+import dev.erokhin.holt.web.state.SelectMode
+import dev.erokhin.holt.web.state.VideoMode
+import dev.erokhin.holt.web.state.ZoomMode
 import dev.erokhin.holt.web.state.Navigator
 import dev.erokhin.holt.web.state.Overlay
 import dev.erokhin.holt.web.state.PageTools
@@ -67,25 +73,24 @@ class HoltApp(context: Context) {
     private val pictures = SharedPictures(context, browser, toasts)
     val keys = KeyBindings(prefs, toasts)
     val controllers = Controllers(prefs)
-    val cursor = CursorController(engine, CursorEvents())
+
+    /** Every key and controller motion comes in here (from MainActivity): one object per device. */
+    // The guess counts too: a phone app not answered for yet (put off, or not asked over a film)
+    // still gets its tap streaks and its two-tap long press.
+    val input = InputManager(controllers::kindOrGuess)
+    val cursor = CursorController(engine, input, CursorEvents())
     val video = VideoControls(helper, browser, nav, cursor, res = { languages.resources })
 
     /** The cursor's modes (scroll, zoom, video controls, selecting text): one at a time. */
     val modes = Modes(
-        mapOf(
-            Mode.SELECT to part({ cursor.selecting }, start = ::selectAtCursor, stop = cursor::cancelSelection),
-            Mode.ZOOM to part({ page.zoomMode }, start = page::toggleZoomMode, stop = page::stopZoomMode),
+        listOf(
+            SelectMode(cursor, begin = ::selectAtCursor),
+            ZoomMode(page),
             // Full screen, "start" gives the buttons to the video (see VideoControls.start).
-            Mode.VIDEO to part({ video.pageMode }, start = video::start, stop = video::stop),
-            Mode.SCROLL to part({ cursor.scrollMode }, start = cursor::toggleScrollMode, stop = cursor::toggleScrollMode),
+            VideoMode(video),
+            ScrollMode(cursor),
         ),
     )
-
-    private fun part(on: () -> Boolean, start: () -> Unit, stop: () -> Unit) = object : Modes.Part {
-        override val on get() = on()
-        override fun start() = start()
-        override fun stop() = stop()
-    }
     private val session = SessionKeeper(engine, context.filesDir)
     val updates = Updater(context, prefs, toasts)
     /** The companion app for sending from phones and computers: installed from here if wanted. */
@@ -139,7 +144,7 @@ class HoltApp(context: Context) {
             welcomeShown || controllers.asking != null || engine.stall != null || updates.dialog ||
                 nav.qr != null || nav.openLink != null || nav.showImagePicker
         }
-        cursor.kindOf = controllers::kindOrGuess
+        input.router = KeyRouter(this, onExit = { exit() })
         // "What is this device?" waits for a calm moment: not over a film, while typing, or in a dialog.
         controllers.canAsk = {
             !welcomeShown && keys.capturing == null && engine.stall == null && !updates.dialog &&
@@ -300,7 +305,8 @@ class HoltApp(context: Context) {
             nav.openLink != null -> nav.openLink = null
             // "Continue from …?" — no: the video goes on from where it is.
             nav.overlay == Overlay.NONE && watching.dismiss() -> Unit
-            cursor.selecting -> cursor.cancelSelection()
+            // Selecting text: Back cancels it (the mode decides, see state/CursorModes).
+            cursor.selecting -> modes.back()
             nav.barFocus -> nav.leaveTopBar()
             nav.overlay == Overlay.CONTEXT -> page.closeMenu()
             nav.overlay == Overlay.POPUP -> addons.closePopup()
@@ -313,7 +319,7 @@ class HoltApp(context: Context) {
             nav.screen == Screen.SETTINGS && nav.settingsBack?.invoke() == true -> Unit
             nav.screen == Screen.HISTORY || nav.screen == Screen.SETTINGS || nav.screen == Screen.DOWNLOADS -> nav.leaveSecondary()
             // Zoom mode, video controls, scroll mode: Back leaves them first.
-            nav.screen == Screen.BROWSER && modes.leave() -> Unit
+            nav.screen == Screen.BROWSER && modes.back() -> Unit
             nav.screen == Screen.BROWSER -> browser.back()
             // From home: an empty extra tab closes; otherwise back to the open site.
             browser.closeEmptyTab() -> Unit

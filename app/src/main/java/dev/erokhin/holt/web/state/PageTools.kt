@@ -3,7 +3,6 @@ package dev.erokhin.holt.web.state
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -16,7 +15,6 @@ import dev.erokhin.holt.web.engine.copySelection
 import dev.erokhin.holt.web.engine.typeText
 import dev.erokhin.holt.web.R
 import dev.erokhin.holt.web.util.Clip
-import dev.erokhin.holt.web.util.OK_KEYS
 import dev.erokhin.holt.web.util.hostOf
 import org.mozilla.geckoview.GeckoSession
 import kotlin.math.roundToInt
@@ -311,29 +309,14 @@ class PageTools(
     var zoomMode by mutableStateOf(false)
         private set
 
-    fun toggleZoomMode() {
-        if (zoomMode) stopZoomMode() else {
-            zoomMode = true
-            pageZoom = zoomOf(hostOf(engine.current.url), engine.current.incognito)
-        }
+    /** Zoom mode on (see state/CursorModes): the arrows zoom the page. */
+    fun startZoomMode() {
+        zoomMode = true
+        pageZoom = zoomOf(hostOf(engine.current.url), engine.current.incognito)
     }
 
     fun stopZoomMode() {
         zoomMode = false
-    }
-
-    /** Returns true if the key went to zoom mode. */
-    fun onZoomKey(event: KeyEvent): Boolean {
-        if (!zoomMode || nav.overlay != Overlay.NONE) return false
-        val down = event.action == KeyEvent.ACTION_DOWN
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) stepZoom(ZOOM_STEP, event.repeatCount > 0)
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT -> if (down) stepZoom(-ZOOM_STEP, event.repeatCount > 0)
-            // OK leaves on its key-up, so the page doesn't get the rest of the press.
-            in OK_KEYS -> if (!down) stopZoomMode()
-            else -> return false
-        }
-        return true
     }
 
     // --- Messages from the page helper ---

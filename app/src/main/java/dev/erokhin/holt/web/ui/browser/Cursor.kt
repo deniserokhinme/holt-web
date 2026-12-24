@@ -10,6 +10,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.layout
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import dev.erokhin.holt.web.state.VideoControls
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -116,7 +126,10 @@ fun CursorLayer(app: HoltApp) {
         } else if (app.browser.fullScreen || video.pageMode || now < video.statusUntil) {
             val status = video.status
             if (status != null && now < video.statusUntil) {
-                VideoPill(status, Alignment.TopCenter, strong = true)
+                // With the video's length known, all in one place at the bottom (as on YouTube):
+                // the times by a bar along the video.
+                val bar = video.bar
+                if (bar != null) SeekPanel(bar) else VideoPill(status, Alignment.TopCenter, strong = true)
             } else if (video.pageMode && !app.browser.fullScreen) {
                 // Video controls on a normal page: stays up while they're on.
                 VideoPill(stringResource(R.string.cursor_video_page), Alignment.TopCenter, strong = false)
@@ -139,8 +152,10 @@ fun CursorLayer(app: HoltApp) {
         }
 
         // Continue watching: the video started earlier than where it stopped last time.
-        if (offer != null && !cursor.selecting) {
-            VideoPill(stringResource(R.string.cursor_continue_from, clockText(offer.position)), Alignment.BottomCenter, strong = true)
+        // In the video's panel once its length is known (unless the panel is up for a seek).
+        if (offer != null && !cursor.selecting && !(video.bar != null && now < video.statusUntil)) {
+            if (offer.duration > 0) OfferPanel(offer)
+            else VideoPill(stringResource(R.string.cursor_continue_from, clockText(offer.position)), Alignment.BottomCenter, strong = true)
         }
     }
 }
@@ -211,6 +226,124 @@ private fun BoxScope.ZoomPill(zoom: Float, top: androidx.compose.ui.unit.Dp) {
             modifier = Modifier.width(64.dp),
         )
         Icon(HoltIcons.ZoomIn, null, tint = Color.White, modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * As YouTube's: where the video is on the left (❚❚ / ▶ once it's let go), its end on the right,
+ * and a bar between, filled up to where it goes, with that time over the knob while seeking and
+ * a tick where the seeking started. Over a gradient that darkens to the bottom.
+ */
+@Composable
+private fun BoxScope.SeekPanel(bar: VideoControls.SeekBar) {
+    // As YouTube's: the knob glides to each new time, as long as a step takes, so a held button
+    // moves it on smoothly (like the cursor); its time changes by steps, at once.
+    val time by animateFloatAsState(
+        bar.time.toFloat(),
+        tween(VideoControls.SEEK_EVERY_MS.toInt(), easing = LinearEasing),
+        label = "seek",
+    )
+    SeekPanelBody(bar, time.toDouble(), over = if (bar.seeking) clockText(bar.time) else null, overAt = time.toDouble())
+}
+
+/**
+ * Continue watching, in the same panel: the bar with the knob where the video started now and a
+ * tick where it stopped last time, "Continue from 21:55?" over the tick, and what OK and Back do.
+ */
+@Composable
+private fun BoxScope.OfferPanel(offer: dev.erokhin.holt.web.state.Watching.Offer) {
+    val bar = VideoControls.SeekBar(offer.time, offer.position, offer.duration, seeking = false)
+    SeekPanelBody(
+        bar, offer.time,
+        over = stringResource(R.string.cursor_continue_question, clockText(offer.position)), overAt = offer.position,
+        hint = stringResource(R.string.cursor_continue_keys),
+    )
+}
+
+/** [knob]: where the knob is drawn; [over]: a note over the bar at [overAt]; [hint]: under it. */
+@Composable
+private fun BoxScope.SeekPanelBody(
+    bar: VideoControls.SeekBar,
+    knob: Double,
+    over: String?,
+    overAt: Double,
+    hint: String? = null,
+) {
+    val side = SEEK_SIDE
+    Column(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to Color.Black.copy(alpha = 0.45f),
+                    1f to Color.Black.copy(alpha = 0.85f),
+                ),
+            )
+            .padding(start = 48.dp, end = 48.dp, top = 120.dp, bottom = 40.dp),
+    ) {
+        // The note over the bar where it's about (kept within the bar's width).
+        Row(Modifier.fillMaxWidth().height(28.dp)) {
+            Spacer(Modifier.width(side))
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (over != null) {
+                    val f = (overAt / bar.duration).coerceIn(0.0, 1.0).toFloat()
+                    Text(
+                        over, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.layout { m, c ->
+                            val p = m.measure(c.copy(minWidth = 0))
+                            layout(c.maxWidth, p.height) {
+                                p.place((f * c.maxWidth - p.width / 2f).roundToInt().coerceIn(0, maxOf(0, c.maxWidth - p.width)), 0)
+                            }
+                        },
+                    )
+                }
+            }
+            Spacer(Modifier.width(side))
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val state = when (bar.paused) { true -> "❚❚  "; false -> "▶  "; null -> "" }
+            SeekTime(state + clockText(bar.at), TextAlign.Start)
+            Box(Modifier.weight(1f)) { SeekBarLine(bar, knob) }
+            SeekTime(clockText(bar.duration), TextAlign.End)
+        }
+        if (hint != null) {
+            Text(
+                hint, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp),
+            )
+        }
+    }
+}
+
+/** Room for a time on each side of the bar ("❚❚  2:47:17"). */
+private val SEEK_SIDE = 120.dp
+
+@Composable
+private fun SeekTime(text: String, align: TextAlign) {
+    Text(
+        text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        textAlign = align, maxLines = 1, modifier = Modifier.width(SEEK_SIDE),
+    )
+}
+
+@Composable
+private fun SeekBarLine(bar: VideoControls.SeekBar, time: Double) {
+    Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+        val y = size.height / 2
+        val line = 4.dp.toPx()
+        fun x(t: Double) = (t / bar.duration).coerceIn(0.0, 1.0).toFloat() * size.width
+        val at = x(time)
+        drawLine(Color.Black.copy(alpha = 0.5f), Offset(0f, y), Offset(size.width, y), line + 3.dp.toPx(), StrokeCap.Round)
+        drawLine(Color.White.copy(alpha = 0.45f), Offset(0f, y), Offset(size.width, y), line, StrokeCap.Round)
+        drawLine(C.Accent, Offset(0f, y), Offset(at, y), line, StrokeCap.Round)
+        if (!bar.from.isNaN()) {
+            val from = x(bar.from)
+            drawLine(Color.White, Offset(from, y - 7.dp.toPx()), Offset(from, y + 7.dp.toPx()), 2.dp.toPx())
+        }
+        drawCircle(Color.Black.copy(alpha = 0.5f), 9.dp.toPx(), Offset(at, y))
+        drawCircle(Color.White, 7.dp.toPx(), Offset(at, y))
     }
 }
 

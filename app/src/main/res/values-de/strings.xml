@@ -139,6 +139,8 @@
     <string name="cursor_edge_left">Noch einmal ◀ %1$s</string>
     <string name="cursor_edge_right">Noch einmal ▶ %1$s</string>
     <string name="cursor_continue_from">"Bei %1$s weiterschauen?  ·  OK: ja  ·  Zurück: nein"</string>
+    <string name="cursor_continue_question">Bei %1$s weiterschauen?</string>
+    <string name="cursor_continue_keys">"OK: ja  ·  Zurück: nein"</string>
     <string name="cursor_edge_menu">für das Menü</string>
     <string name="cursor_edge_quick_history">für Verlauf &amp; Favoriten</string>
     <string name="cursor_edge_back">für zurück</string>

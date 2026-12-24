@@ -56,21 +56,62 @@
     return best;
   }
 
+  // "play" after the app's seek: it comes while the video still seeks, and a site's player may
+  // pause it again then (it saw our pause). So it plays once the seek is done, and once more a
+  // moment later if the player paused it again. A press of OK or another pause drops it.
+  // (Not named "resume": that's continue watching's, below.)
+  let playId = 0;
+  const PLAY_CHECK_MS = 700;
+  const PLAY_WAIT_MS = 3000;
+
+  function playAfterSeek(v) {
+    const id = ++playId;
+    const play = () => {
+      if (id === playId && v.paused && !v.ended) v.play().catch(() => {});
+    };
+    let done = false;
+    const thenCheck = () => {
+      if (done) return;
+      done = true;
+      play();
+      setTimeout(play, PLAY_CHECK_MS);
+    };
+    if (v.seeking) {
+      v.addEventListener("seeked", thenCheck, { once: true });
+      // A player that swaps its source mid-seek may never say "seeked": it plays anyway.
+      setTimeout(thenCheck, PLAY_WAIT_MS);
+    } else {
+      thenCheck();
+    }
+  }
+
   function media(m) {
     const t = target(m.full);
     if (!t) return;
     const v = t.v;
+    if (m.action !== "play" && m.action !== "state" && m.action !== "seekTo") playId++;
     if (m.action === "toggle") {
       if (v.paused || v.ended) v.play().catch(() => {});
       else v.pause();
+    } else if (m.action === "pause") {
+      // While the app seeks (the remote's button held), and "play" once it's let go.
+      v.pause();
+    } else if (m.action === "play") {
+      playAfterSeek(v);
     } else if (m.action === "seek") {
       const end = isFinite(v.duration) ? v.duration : Infinity;
       v.currentTime = Math.max(0, Math.min(end, v.currentTime + (m.delta || 0)));
+    } else if (m.action === "seekTo") {
+      // To a time (in delta): where the app showed while the button was held, whatever the video
+      // played meanwhile.
+      const end = isFinite(v.duration) ? v.duration : Infinity;
+      v.currentTime = Math.max(0, Math.min(end, m.delta || 0));
     }
     // "state": nothing to do, just say how the video is.
     browser.runtime.sendMessage({
       type: "media-state",
-      paused: v.paused, // play() and pause() change it right away
+      // play() and pause() change it right away; "play" may wait for the seek to be done.
+      paused: m.action === "play" && !v.ended ? false : v.paused,
       time: v.currentTime,
       duration: isFinite(v.duration) ? v.duration : 0,
     }).catch(() => {});

@@ -7,7 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TapStreakTest {
-    private val axis = TapStreak()
+    /** The streak itself, without the aiming taps before it (see the tests at the end for those). */
+    private val axis = TapStreak(singles = 0)
 
     @Test
     fun firstTapIsNotAStreak() {
@@ -44,11 +45,11 @@ class TapStreakTest {
 
     @Test
     fun aKnownRemoteNeverStreaksAKnownPhoneAlwaysDoes() {
-        val remote = TapStreak()
+        val remote = TapStreak(singles = 0)
         remote.tap(1, 1_000, 1f, phone = false)
         remote.release(1) // instant, but it's a remote
         assertFalse(remote.tap(1, 1_300, 1f, phone = false))
-        val phone = TapStreak()
+        val phone = TapStreak(singles = 0)
         phone.tap(1, 1_000, 1f, phone = true)
         phone.release(200)
         assertTrue(phone.tap(1, 1_300, 1f, phone = true))
@@ -99,8 +100,8 @@ class TapStreakTest {
 
     @Test
     fun theSpeedSettingScalesTheSteps() {
-        val slow = TapStreak().apply { tap(1, 1_000, 0.5f); tap(1, 1_300, 0.5f) }
-        val fast = TapStreak().apply { tap(1, 1_000, 2f); tap(1, 1_300, 2f) }
+        val slow = TapStreak(singles = 0).apply { tap(1, 1_000, 0.5f); tap(1, 1_300, 0.5f) }
+        val fast = TapStreak(singles = 0).apply { tap(1, 1_000, 2f); tap(1, 1_300, 2f) }
         assertEquals(slow.speed * 4f, fast.speed, 0.01f)
     }
 
@@ -148,5 +149,50 @@ class TapStreakTest {
         assertEquals(0f, axis.speed)
         assertEquals(0, axis.streak)
         assertEquals(0f, axis.advance(1_310, 0.016f))
+    }
+
+    // --- Aiming: a phone's first quick taps in a row are single steps ---
+
+    @Test
+    fun theFirstFourQuickTapsAreSingleStepsThatGrow() {
+        val aim = TapStreak()
+        var t = 1_000L
+        val scales = (1..TapStreak.SINGLE_TAPS).map {
+            assertFalse(aim.tap(1, t, 1f, phone = true))
+            assertEquals(0f, aim.speed)
+            t += 300
+            aim.singleScale
+        }
+        assertEquals(TapStreak.SINGLE_SCALES.toList(), scales)
+        // The fifth glides, at a streak's first step.
+        assertTrue(aim.tap(1, t, 1f, phone = true))
+        assertEquals(1, aim.streak)
+        assertEquals(20f * 1000f / 300f, aim.speed, 0.01f)
+    }
+
+    @Test
+    fun unevenAimingTapsFromTheTvNeverGlide() {
+        // Taps a phone sent on the TCL TV while aiming at a link (ms apart): 416, 253, 248, 251
+        // is five in a row, the most seen; the fifth may start a glide, the four before it don't.
+        val aim = TapStreak()
+        var t = 1_000L
+        assertFalse(aim.tap(-1, t, 1f, phone = true))
+        for (gap in longArrayOf(416, 253, 248)) {
+            t += gap
+            assertFalse(aim.tap(-1, t, 1f, phone = true))
+        }
+        assertEquals(0f, aim.speed)
+    }
+
+    @Test
+    fun aPauseOrATurnStartsTheSingleStepsOver() {
+        val aim = TapStreak()
+        repeat(3) { aim.tap(1, 1_000L + it * 300, 1f, phone = true) }
+        assertEquals(3, aim.taps)
+        aim.tap(-1, 2_000, 1f, phone = true)
+        assertEquals(1, aim.taps)
+        assertEquals(1f, aim.singleScale)
+        aim.tap(-1, 2_000 + TapStreak.STREAK_MS, 1f, phone = true)
+        assertEquals(1, aim.taps)
     }
 }

@@ -97,7 +97,8 @@ class PageHelper(private val engine: BrowserEngine) {
     fun pauseVideo(): Boolean = send(message("pause"))
 
     /**
-     * Plays / pauses ("toggle"), moves ("seek", by [delta] seconds) or just asks about ("state")
+     * Plays / pauses ("toggle", or "play" / "pause"), moves ("seek", by [delta] seconds; "seekTo",
+     * to [delta] seconds) or just asks about ("state")
      * a video: the full-screen one when [full], else the biggest one on screen, playing first.
      */
     fun media(action: String, delta: Double = 0.0, full: Boolean = true): Boolean =

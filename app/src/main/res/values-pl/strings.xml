@@ -141,6 +141,8 @@
     <string name="cursor_edge_left">Naciśnij jeszcze raz ◀ %1$s</string>
     <string name="cursor_edge_right">Naciśnij jeszcze raz ▶ %1$s</string>
     <string name="cursor_continue_from">"Kontynuować od %1$s?  ·  OK: tak  ·  Wstecz: nie"</string>
+    <string name="cursor_continue_question">Kontynuować od %1$s?</string>
+    <string name="cursor_continue_keys">"OK: tak  ·  Wstecz: nie"</string>
     <string name="cursor_edge_menu">– menu</string>
     <string name="cursor_edge_quick_history">– historia i polubione</string>
     <string name="cursor_edge_back">– wstecz</string>
