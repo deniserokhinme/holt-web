@@ -260,8 +260,8 @@
         <item quantity="other">%1$d Seiten</item>
     </plurals>
     <string name="history_nothing">nichts</string>
-    <string name="history_nothing_to_delete">Nichts zu löschen</string>
-    <string name="history_delete">%1$s löschen</string>
+    <string name="history_confirm_delete">Noch einmal: %1$s löschen</string>
+    <string name="history_auto_note">Automatisch löschen: %1$s · änderbar unter Einstellungen → Websites &amp; Daten</string>
     <string name="history_cleared">Verlauf gelöscht</string>
     <string name="history_deleted_span">%1$s aus dem Verlauf gelöscht (%2$s)</string>
     <string name="history_auto_clear">Automatisch löschen</string>
