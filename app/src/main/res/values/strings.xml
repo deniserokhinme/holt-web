@@ -267,8 +267,8 @@
         <item quantity="other">%1$d pages</item>
     </plurals>
     <string name="history_nothing">nothing</string>
-    <string name="history_nothing_to_delete">Nothing to delete</string>
-    <string name="history_delete">Delete %1$s</string>
+    <string name="history_confirm_delete">Again: delete %1$s</string>
+    <string name="history_auto_note">Clear automatically: %1$s · change it in Settings → Sites &amp; data</string>
     <string name="history_cleared">History cleared</string>
     <string name="history_deleted_span">%1$s deleted from history (%2$s)</string>
     <string name="history_auto_clear">Clear automatically</string>

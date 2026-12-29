@@ -207,7 +207,9 @@ private fun SettingsLayout(app: HoltApp) {
             androidx.compose.runtime.snapshotFlow { lost() }
                 .collect { isLost ->
                     if (!isLost) return@collect
-                    kotlinx.coroutines.delay(150)
+                    // Longer than LayerBox takes to put the focus back on what opened a dialog
+                    // (up to 5 × 40ms): sooner, this would win and send it to the section's top.
+                    kotlinx.coroutines.delay(400)
                     if (lost()) {
                         if (runCatching { content.requestFocus() }.isFailure) runCatching { first.requestFocus() }
                     }
