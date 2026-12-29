@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,18 +46,20 @@ import dev.erokhin.holt.web.ui.settings.TileColor
 import dev.erokhin.holt.web.ui.theme.C
 
 /**
- * Opens [ClearHistoryDialog]; off while there's no history, so the dialog never opens with nothing
- * to delete. Focus comes back here when it closes (see ui/components/LayerFocus).
+ * Opens [ClearHistoryDialog], or says there's nothing to delete. Never turned off: deleting
+ * everything would take the focus away from it just as the dialog closes and gives it back
+ * (see ui/components/LayerFocus).
  */
 @Composable
 fun ClearHistoryButton(app: HoltApp, text: String, icon: Boolean = false, large: Boolean = false) {
-    val any = remember(app.library.historyVersion) { app.library.historyCount(HistorySpan.ALL) > 0 }
     PillButton(
         text,
-        onClick = { app.nav.clearHistory = true },
+        onClick = {
+            if (app.library.historyCount(HistorySpan.ALL) > 0) app.nav.clearHistory = true
+            else app.toasts.show(R.string.history_nothing_yet)
+        },
         icon = if (icon) Icons.Filled.Delete else null,
         large = large,
-        enabled = any,
     )
 }
 
@@ -140,6 +143,8 @@ fun ClearHistoryDialog(app: HoltApp) {
             )
         }
     }
+    // Emptied while open (auto clear): nothing left to focus or delete.
+    LaunchedEffect(firstSpan) { if (firstSpan == null) app.nav.clearHistory = false }
     if (firstSpan != null) FocusSoon(first)
 }
 

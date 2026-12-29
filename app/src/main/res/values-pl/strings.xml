@@ -264,8 +264,8 @@
         <item quantity="other">%1$d strony</item>
     </plurals>
     <string name="history_nothing">nic</string>
-    <string name="history_confirm_delete">Jeszcze raz: usuń %1$s</string>
-    <string name="history_auto_note">Czyść automatycznie: %1$s · zmienisz to w Ustawienia → Strony i dane</string>
+    <string name="history_confirm_delete">Jeszcze raz usuń: %1$s</string>
+    <string name="history_auto_note">Czyść automatycznie: %1$s · zmienisz to w Ustawieniach → Strony i dane</string>
     <string name="history_cleared">Historia wyczyszczona</string>
     <string name="history_deleted_span">Usunięto z historii: %1$s (%2$s)</string>
     <string name="history_auto_clear">Czyść automatycznie</string>
