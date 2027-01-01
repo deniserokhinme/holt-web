@@ -57,6 +57,12 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    // onStop, not onPause: a small window over the app (Holt Drop's "Receive from …?") leaves the film playing.
+    override fun onStop() {
+        app.leftScreen()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         app.detach()
         if (isFinishing) app.close()
