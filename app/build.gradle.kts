@@ -33,7 +33,7 @@ android {
         applicationId = "dev.erokhin.holt.web"
         minSdk = 26
         targetSdk = 36
-        versionName = "2026.7.0"
+        versionName = "2027.1.0"
         versionCode = versionCodeOf(versionName!!)
     }
 
