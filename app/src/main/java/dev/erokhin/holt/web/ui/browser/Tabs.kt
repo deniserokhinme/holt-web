@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -27,7 +27,13 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +60,22 @@ fun TabsOverlay(app: HoltApp) {
     val tabs = app.browser.tabs.toList()
     val currentId = app.browser.currentTabId
     val currentFocus = remember { FocusRequester() }
+    // Each tab's card. Closing a tab takes its ✕ (which had the focus) away with it: the focus goes
+    // to the card of the tab now in its place, or of the one before it when it was the last.
+    val cardFocus = remember { HashMap<Int, FocusRequester>() }
+    var refocus by remember { mutableStateOf<Int?>(null) }
+    refocus?.let { index ->
+        LaunchedEffect(index, tabs.size) {
+            val target = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))
+            if (target != null) {
+                repeat(5) {
+                    runCatching { cardFocus[target.id]?.requestFocus() }
+                    delay(40)
+                }
+            }
+            refocus = null
+        }
+    }
     // Cards are shaped like the page (the tab list covers it, but it's laid out underneath).
     val cardAspect = remember { app.engine.pageAspect }
     Box(Modifier.fillMaxSize().background(C.Bg).padding(top = 27.dp)) {
@@ -74,13 +96,27 @@ fun TabsOverlay(app: HoltApp) {
                 // Room around the cards so a focused (grown) one isn't clipped.
                 contentPadding = PaddingValues(horizontal = 58.dp, vertical = 14.dp),
             ) {
-                items(tabs, key = { it.id }) { tab ->
+                itemsIndexed(tabs, key = { _, tab -> tab.id }) { index, tab ->
                     val current = tab.id == currentId
+                    val cardRequester = remember { FocusRequester() }
+                    DisposableEffect(tab.id) {
+                        cardFocus[tab.id] = cardRequester
+                        onDispose { cardFocus.remove(tab.id) }
+                    }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TabCard(tab, current, cardAspect, if (current) Modifier.focusRequester(currentFocus) else Modifier) {
+                        val cardModifier = Modifier.focusRequester(cardRequester)
+                        TabCard(tab, current, cardAspect, if (current) cardModifier.focusRequester(currentFocus) else cardModifier) {
                             app.browser.switchTab(tab.id)
                         }
-                        IconCircle(Icons.Filled.Close, stringResource(R.string.tabs_close), onClick = { app.browser.closeTab(tab.id) }, size = 28.dp)
+                        IconCircle(
+                            Icons.Filled.Close,
+                            stringResource(R.string.tabs_close),
+                            onClick = {
+                                refocus = index
+                                app.browser.closeTab(tab.id)
+                            },
+                            size = 28.dp,
+                        )
                     }
                 }
                 item(key = "new") {

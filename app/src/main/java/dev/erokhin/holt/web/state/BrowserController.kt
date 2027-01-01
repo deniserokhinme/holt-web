@@ -106,7 +106,9 @@ class BrowserController(
 
     fun closeTab(id: Int) {
         engine.closeTab(id)
-        if (!hasPage && nav.screen == Screen.BROWSER) nav.show(Screen.HOME)
+        // From the tab list it stays open (the focus moves to the next tab's ✕); leaving it with
+        // Back goes home if there's no page (see HoltApp.back).
+        if (!hasPage && nav.screen == Screen.BROWSER && nav.overlay != Overlay.TABS) nav.show(Screen.HOME)
     }
 
     /** Back on the home screen of an empty extra tab closes that tab. Returns true if it did. */
