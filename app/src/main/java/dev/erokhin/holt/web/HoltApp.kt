@@ -194,6 +194,12 @@ class HoltApp(context: Context) {
     /** The app goes to the background: keep the open tabs for the next start. */
     fun saveSession() = session.saveNow()
 
+    /**
+     * Holt Web is off the screen (the TV's Home, another app, Back from the home screen): a film
+     * that was playing pauses, so it doesn't go on unseen and continues from there on return.
+     */
+    fun leftScreen() = helper.pauseAllVideos()
+
     /** The activity is destroyed (closed, or made again): the receivers registered with it go. */
     fun detach() {
         updates.unregister()

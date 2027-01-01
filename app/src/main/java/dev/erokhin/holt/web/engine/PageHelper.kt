@@ -96,6 +96,11 @@ class PageHelper(private val engine: BrowserEngine) {
     /** Pauses the videos on the page on screen (in every frame). */
     fun pauseVideo(): Boolean = send(message("pause"))
 
+    /** Pauses the videos in every tab (Holt Web left the screen). */
+    fun pauseAllVideos() {
+        for (session in ports.keys.toList()) send(message("pause"), session)
+    }
+
     /**
      * Plays / pauses ("toggle", or "play" / "pause"), moves ("seek", by [delta] seconds; "seekTo",
      * to [delta] seconds) or just asks about ("state")
