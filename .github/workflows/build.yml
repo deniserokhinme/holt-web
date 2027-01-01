@@ -62,8 +62,11 @@ jobs:
           HOLT_KEY_ALIAS: ${{ secrets.HOLT_KEY_ALIAS }}
           HOLT_KEY_PASSWORD: ${{ secrets.HOLT_KEY_PASSWORD }}
         # The GitHub build's APKs for the release, and the Play build's bundle (see the flavors in
-        # app/build.gradle.kts), uploaded to Google Play by hand.
-        run: ./gradlew --no-daemon :app:assembleGithubRelease :app:bundlePlayRelease :app:cyclonedxDirectBom
+        # app/build.gradle.kts), uploaded to Google Play by hand. Two Gradle runs: with a bundle task
+        # in the run the APKs aren't split by processor (see `bundling` there).
+        run: |
+          ./gradlew --no-daemon :app:assembleGithubRelease :app:cyclonedxDirectBom
+          ./gradlew --no-daemon :app:bundlePlayRelease
 
       # One APK per processor: holt-web-1.1.0-arm64-v8a.apk, holt-web-1.1.0-armeabi-v7a.apk.
       # The app's updater picks its file by that suffix (and only looks at .apk files).

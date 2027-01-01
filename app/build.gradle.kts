@@ -14,7 +14,10 @@ fun versionCodeOf(name: String): Int {
     return year * 10000 + minor * 100 + patch
 }
 
-/** A bundle is being built (the Play build): it splits by processor itself, and can't with `splits` on. */
+/**
+ * A bundle is being built (the Play build): it splits by processor itself, and can't with `splits` on.
+ * This counts for the whole Gradle run: build the APKs in a run of their own, or they come out unsplit.
+ */
 val bundling = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 
 android {
