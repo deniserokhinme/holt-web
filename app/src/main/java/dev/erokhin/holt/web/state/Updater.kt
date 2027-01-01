@@ -71,6 +71,9 @@ class Updater(
     var autoCheck by mutableStateOf(prefs.autoUpdate)
         private set
 
+    /** The GitHub build updates itself; the Play build is updated by Google Play (no checks, no window). */
+    val enabled: Boolean get() = !dev.erokhin.holt.web.BuildConfig.PLAY_STORE_BUILD
+
     private var dismissed by mutableStateOf(prefs.dismissedUpdate)
 
     /** The newer version the home screen offers (until "Later"). */
@@ -128,6 +131,7 @@ class Updater(
 
     /** Settings → About → Check for updates (manual) or the daily check (quiet unless there's news). */
     fun check(manual: Boolean) {
+        if (!enabled) return
         if (state is State.Checking || state is State.Downloading || state is State.Installing) return
         state = State.Checking
         io.execute {

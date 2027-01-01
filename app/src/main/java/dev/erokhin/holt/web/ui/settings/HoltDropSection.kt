@@ -74,6 +74,9 @@ fun HoltDropButton(app: HoltApp, large: Boolean = false) {
         else -> {
             val latest = d.latest
             when {
+                // The Play build: its releases page in a tab, the APK installs like any download.
+                d.installed == null && !d.canInstall ->
+                    PillButton(stringResource(R.string.holt_drop_get), onClick = { app.browser.openInNewTab(HoltDrop.RELEASES) }, icon = HoltIcons.Download, primary = true, large = large)
                 d.installed == null -> PillButton(stringResource(R.string.holt_drop_install), onClick = { d.install() }, icon = HoltIcons.Download, primary = true, large = large)
                 d.updatable && latest != null ->
                     PillButton(stringResource(R.string.holt_drop_update, latest.version), onClick = { d.install() }, icon = HoltIcons.Download, primary = true, large = large)

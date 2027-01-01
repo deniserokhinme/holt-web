@@ -5,7 +5,9 @@
 ## Build APK — [`build.yml`](build.yml)
 Every push to `main` and every pull request builds the APKs: Actions → *Build APK* → the run → *Artifacts*.
 One job, *build*: first the [unit tests](../../app/README.md#tests), then it builds and signs the
-APKs. A failing test stops the build and the release (its report is uploaded as *test-report*),
+APKs (the GitHub build), and the bundle for Google Play (the Play build, see
+[the two builds](../../app/README.md#github-and-google-play-builds)), which is an artifact of its
+own (`…-play`) and never goes into a release. A failing test stops the build and the release (its report is uploaded as *test-report*),
 also for the GeckoView workflows below, which start this one.
 
 ## Unit tests — [`test.yml`](test.yml)

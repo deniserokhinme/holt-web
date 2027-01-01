@@ -87,7 +87,7 @@ jobs:
         if: steps.v.outputs.kind != 'none'
       - name: Test and build
         if: steps.v.outputs.kind != 'none'
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest :app:assembleGithubRelease
 
       - name: Release
         if: steps.v.outputs.kind == 'release'

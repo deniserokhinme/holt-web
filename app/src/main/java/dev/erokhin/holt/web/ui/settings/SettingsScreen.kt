@@ -798,12 +798,15 @@ private fun AboutSection(app: HoltApp) {
         Text(stringResource(R.string.settings_about_engine, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
         Text(stringResource(R.string.settings_about_local), color = C.Muted, fontSize = 15.sp, lineHeight = 20.sp)
     }
-    // Updates: the button and what it found, then whether to check by itself.
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        CheckForUpdatesButton(app)
-        UpdateStatus(app)
+    // Updates: the button and what it found, then whether to check by itself (not in the Play
+    // build: Google Play updates it).
+    if (app.updates.enabled) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            CheckForUpdatesButton(app)
+            UpdateStatus(app)
+        }
+        AutoCheckOption(app)
     }
-    AutoCheckOption(app)
     Label(stringResource(R.string.settings_about_licenses))
     Note(stringResource(R.string.settings_about_licenses_note))
     LicenseCards(app)

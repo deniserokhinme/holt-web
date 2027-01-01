@@ -336,6 +336,7 @@
     <string name="holt_drop_local_send_note">z iPhone\'a, Maca, Windowsa lub Linuksa, z darmową aplikacją LocalSend na tym urządzeniu.</string>
     <string name="holt_drop_with_web">Z Holt Web: link otworzy się tutaj, tekst trafi do schowka telewizora, zdjęcie otworzy się w karcie (przytrzymaj OK, by ustawić je jako tło startowe).</string>
     <string name="holt_drop_install">Zainstaluj</string>
+    <string name="holt_drop_get">Pobierz z GitHuba</string>
     <string name="holt_drop_update">Zaktualizuj do %1$s</string>
     <string name="holt_drop_open">Otwórz</string>
     <string name="holt_drop_checking">Szukam na GitHubie…</string>

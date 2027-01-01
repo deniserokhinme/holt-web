@@ -332,6 +332,7 @@
     <string name="holt_drop_local_send_note">von iPhone, Mac, Windows oder Linux, mit der kostenlosen LocalSend-App auf dem Gerät.</string>
     <string name="holt_drop_with_web">Mit Holt Web: Ein Link öffnet sich hier, Text landet in der Zwischenablage des Fernsehers, ein Foto öffnet sich in einem Tab (OK halten, um es zum Starthintergrund zu machen).</string>
     <string name="holt_drop_install">Installieren</string>
+    <string name="holt_drop_get">Von GitHub holen</string>
     <string name="holt_drop_update">Auf %1$s aktualisieren</string>
     <string name="holt_drop_open">Öffnen</string>
     <string name="holt_drop_checking">Wird auf GitHub gesucht…</string>

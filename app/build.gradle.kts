@@ -14,6 +14,9 @@ fun versionCodeOf(name: String): Int {
     return year * 10000 + minor * 100 + patch
 }
 
+/** A bundle is being built (the Play build): it splits by processor itself, and can't with `splits` on. */
+val bundling = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+
 android {
     namespace = "dev.erokhin.holt.web"
     // GeckoView 161 requires the minor API version 37.2.
@@ -26,7 +29,7 @@ android {
     defaultConfig {
         applicationId = "dev.erokhin.holt.web"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionName = "2026.7.0"
         versionCode = versionCodeOf(versionName!!)
     }
@@ -41,6 +44,23 @@ android {
                 keyAlias = System.getenv("HOLT_KEY_ALIAS")
                 keyPassword = System.getenv("HOLT_KEY_PASSWORD")
             }
+        }
+    }
+
+    // Two builds of the same app (same id and key, so each updates the other):
+    // - github: the releases on GitHub (APKs, Downloader); updates itself from there and installs
+    //   Holt Drop from its releases;
+    // - play: for Google Play, which updates it; no updater of its own (Play doesn't allow one),
+    //   Holt Drop is a link to its releases page.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_STORE_BUILD", "false")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_STORE_BUILD", "true")
         }
     }
 
@@ -64,6 +84,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Only the app's own languages from the libraries' resources (it has en, de and pl).
@@ -97,7 +118,7 @@ android {
     // TVs are ARM: arm64-v8a for the newer ones, armeabi-v7a for 32-bit systems.
     splits {
         abi {
-            isEnable = true
+            isEnable = !bundling
             reset()
             include("arm64-v8a", "armeabi-v7a")
             isUniversalApk = false
@@ -132,10 +153,10 @@ dependencies {
     compileOnly(testCore)
 }
 
-// SBOM of the release APK: only what ships in it (no tests, no build tools), as
+// SBOM of the release APK (the github build): only what ships in it (no tests, no build tools), as
 // build/reports/cyclonedx-direct/bom.json. CI attaches it to each release.
 tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
-    includeConfigs.set(listOf("releaseRuntimeClasspath"))
+    includeConfigs.set(listOf("githubReleaseRuntimeClasspath"))
     componentName.set("holt-web")
     componentVersion.set(android.defaultConfig.versionName)
     projectType.set(org.cyclonedx.model.Component.Type.APPLICATION)

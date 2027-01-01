@@ -22,8 +22,13 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- enableOnBackInvokedCallback="false": Back comes as a key, like every other remote button
+         (see input/KeyRouter). On Android 16 and later, apps that target it get no Back key
+         otherwise. -->
     <application
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
+        tools:targetApi="33"
         android:banner="@drawable/banner"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"

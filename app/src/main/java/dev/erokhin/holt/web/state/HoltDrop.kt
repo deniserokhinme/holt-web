@@ -105,10 +105,16 @@ class HoltDrop(
         installed = installedVersion()
     }
 
+    /**
+     * Holt Web installs and updates it itself (the GitHub build); the Play build only links to its
+     * releases page ([RELEASES]): Play doesn't allow installing other apps that way.
+     */
+    val canInstall: Boolean get() = !dev.erokhin.holt.web.BuildConfig.PLAY_STORE_BUILD
+
     /** Asks GitHub for the latest release, at most every 10 minutes, quietly. */
     fun checkLatest() {
         refresh()
-        if (busy || System.currentTimeMillis() - lastCheck < 10 * 60_000L) return
+        if (!canInstall || busy || System.currentTimeMillis() - lastCheck < 10 * 60_000L) return
         lastCheck = System.currentTimeMillis()
         io.execute {
             val r = runCatching { GitHubApk.latest(REPO) }.getOrNull()
@@ -118,7 +124,7 @@ class HoltDrop(
 
     /** Downloads the latest release and hands it to Android's installer (install or update). */
     fun install() {
-        if (busy) return
+        if (!canInstall || busy) return
         state = State.Checking
         io.execute {
             val result = runCatching {
@@ -185,6 +191,7 @@ class HoltDrop(
         const val PACKAGE = "dev.erokhin.holt.drop"
         const val REPO = "deniserokhinme/holt-drop"
         const val PAGE = "https://github.com/$REPO"
+        const val RELEASES = "$PAGE/releases/latest"
         private const val ACTION_INSTALL_STATUS = "dev.erokhin.holt.web.DROP_INSTALL_STATUS"
     }
 }
