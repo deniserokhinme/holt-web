@@ -33,14 +33,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest
 
       - name: Test report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-report
-          path: app/build/reports/tests/testDebugUnitTest/
+          path: app/build/reports/tests/testGithubDebugUnitTest/
 
       # Optional release key. Without these secrets the APK is signed with a debug key
       # that changes on every run, so each build has to be installed fresh.
@@ -61,7 +61,12 @@ jobs:
           HOLT_KEYSTORE_PASSWORD: ${{ secrets.HOLT_KEYSTORE_PASSWORD }}
           HOLT_KEY_ALIAS: ${{ secrets.HOLT_KEY_ALIAS }}
           HOLT_KEY_PASSWORD: ${{ secrets.HOLT_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:assembleRelease :app:cyclonedxDirectBom
+        # The GitHub build's APKs for the release, and the Play build's bundle (see the flavors in
+        # app/build.gradle.kts), uploaded to Google Play by hand. Two Gradle runs: with a bundle task
+        # in the run the APKs aren't split by processor (see `bundling` there).
+        run: |
+          ./gradlew --no-daemon :app:assembleGithubRelease :app:cyclonedxDirectBom
+          ./gradlew --no-daemon :app:bundlePlayRelease
 
       # One APK per processor: holt-web-1.1.0-arm64-v8a.apk, holt-web-1.1.0-armeabi-v7a.apk.
       # The app's updater picks its file by that suffix (and only looks at .apk files).
@@ -75,13 +80,16 @@ jobs:
           version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then suffix=""; else suffix="-${GITHUB_SHA::7}"; fi
           mkdir -p dist
-          for f in app/build/outputs/apk/release/app-*-release.apk; do
-            abi=$(basename "$f" | sed -E 's/^app-(.+)-release\.apk$/\1/')
+          for f in app/build/outputs/apk/github/release/app-github-*-release.apk; do
+            abi=$(basename "$f" | sed -E 's/^app-github-(.+)-release\.apk$/\1/')
             mv "$f" "dist/holt-web-${version}${suffix}-${abi}.apk"
           done
           cp app/build/reports/cyclonedx-direct/bom.json "dist/holt-web-${version}${suffix}-sbom.cdx.json"
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then cp "dist/holt-web-${version}-armeabi-v7a.apk" dist/holt-web-tv.apk; fi
           ls -la dist
+          # The Play bundle stays out of dist/ (and so out of the release): an artifact of its own.
+          mkdir -p play
+          mv app/build/outputs/bundle/playRelease/app-play-release.aab "play/holt-web-${version}${suffix}-play.aab"
           echo "name=holt-web-${version}${suffix}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
@@ -89,6 +97,12 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: dist/*
           compression-level: 0 # an APK is already compressed
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.name }}-play
+          path: play/*
+          compression-level: 0
 
       # What's new: the commits since the previous release, one line each (the update window in
       # Holt Web shows this too), then the full changelog link and the SHA-256 of each file (for
