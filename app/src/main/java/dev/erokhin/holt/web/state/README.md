@@ -72,7 +72,7 @@ and work with the cursor; Back closes them.
 - Search engine: 6 built in, or your own with `%s`.
 - Language: English, German or Polish, or the TV's own (the default); sites get the same one.
 - Appearance: themes, fonts, text size on sites (50–150 %), the default page zoom, home background,
-  and the Christmas vibe — snow falls on the home screen
+  and the Christmas vibe (December 1 to January 7, unless turned off) — snow falls on the home screen
   and piles up on the cards; lumps break off the full drifts, roll to the bottom and build a snowman.
 - Cursor: speed and size.
 - Remote buttons and screen edges: see [Remote buttons](../input/README.md).

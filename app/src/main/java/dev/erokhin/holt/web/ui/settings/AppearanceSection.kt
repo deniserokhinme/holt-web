@@ -106,4 +106,5 @@ internal fun AppearanceSection(app: HoltApp) {
             app.settings.changeChristmas(on)
         }
     }
+    Note(stringResource(R.string.settings_appearance_christmas_note))
 }

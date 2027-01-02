@@ -118,7 +118,7 @@ fun HomeScreen(app: HoltApp) {
             ) {
                 items(likes, key = { it.url }) { entry ->
                     val mod = if (entry.url == likes[0].url) Modifier.focusRequester(firstFocus) else Modifier
-                    LikeCard(entry, app.library.thumbnails.get(entry.url), cardAspect, Modifier.snowCap(app.settings.christmas).then(mod)) { app.browser.open(entry.url) }
+                    LikeCard(entry, app.library.thumbnails.get(entry.url), cardAspect, Modifier.snowCap(app.settings.showChristmas).then(mod)) { app.browser.open(entry.url) }
                 }
             }
         }
@@ -133,18 +133,18 @@ fun HomeScreen(app: HoltApp) {
                 modifier = Modifier.pullUp(SnowRoom),
         ) {
             items(watching, key = { "watch:" + it.url }) { entry ->
-                WatchCard(entry, snow = app.settings.christmas) {
+                WatchCard(entry, snow = app.settings.showChristmas) {
                     app.watching.continueOn(entry.url)
                     app.browser.open(entry.url)
                 }
             }
             items(recent, key = { it.url + it.time }) { entry ->
-                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}", snow = app.settings.christmas) {
+                HistoryCard(entry.title.ifBlank { hostOf(entry.url) }, "${hostOf(entry.url).removePrefix("www.")} · ${timeLabel(entry.time, res)}", snow = app.settings.showChristmas) {
                     app.browser.open(entry.url)
                 }
             }
             item {
-                HistoryCard(stringResource(R.string.home_all_history), stringResource(R.string.home_all_history_note), HoltIcons.History, snow = app.settings.christmas) { app.nav.showHistory() }
+                HistoryCard(stringResource(R.string.home_all_history), stringResource(R.string.home_all_history_note), HoltIcons.History, snow = app.settings.showChristmas) { app.nav.showHistory() }
             }
         }
 
@@ -156,7 +156,7 @@ fun HomeScreen(app: HoltApp) {
             KeyHint(stringResource(R.string.home_key_back), stringResource(R.string.home_key_back_note))
         }
     }
-    if (app.settings.christmas) Snowfall()
+    if (app.settings.showChristmas) Snowfall()
     }
 
     LaunchedEffect(Unit) {
@@ -174,7 +174,7 @@ private fun Header(app: HoltApp) {
             ) {
                 Icon(painterResource(R.drawable.ic_holt_mark), null, tint = Color.White, modifier = Modifier.size(40.dp))
             }
-            if (app.settings.christmas) {
+            if (app.settings.showChristmas) {
                 ChristmasHat(
                     Modifier
                         .size(30.dp, 24.dp)

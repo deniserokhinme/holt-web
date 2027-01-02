@@ -13,6 +13,7 @@ import dev.erokhin.holt.web.data.SiteZooms
 import dev.erokhin.holt.web.engine.BrowserEngine
 import dev.erokhin.holt.web.R
 import java.io.File
+import java.time.LocalDate
 
 /** User settings that the UI shows and changes; each change is saved right away. */
 class SettingsController(
@@ -235,9 +236,15 @@ class SettingsController(
         toasts.show(R.string.settings_appearance_background_updated)
     }
 
-    /** "Christmas vibe": snow on the home screen, snow caps on cards, a hat on the logo. */
+    /**
+     * "Christmas vibe": snow on the home screen, snow caps on cards, a hat on the logo. The
+     * choice in Settings; it only shows in the season (see [showChristmas]).
+     */
     var christmas by mutableStateOf(prefs.christmas)
         private set
+
+    /** The Christmas vibe is on and it's the season for it (read on every look at the home screen). */
+    val showChristmas: Boolean get() = christmas && isChristmasSeason(LocalDate.now())
 
     fun changeChristmas(on: Boolean) {
         prefs.christmas = on
@@ -260,5 +267,9 @@ class SettingsController(
         const val CURSOR_SIZE_MAX = 2.5f
         const val TEXT_SIZE_MIN = 0.5f
         const val TEXT_SIZE_MAX = 1.5f
+
+        /** December 1 to January 7: the Christmas vibe comes on by itself then, and goes away after. */
+        fun isChristmasSeason(day: LocalDate): Boolean =
+            day.monthValue == 12 || (day.monthValue == 1 && day.dayOfMonth <= 7)
     }
 }

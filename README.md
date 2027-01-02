@@ -39,7 +39,7 @@ Firefox for Android, with the UI in Jetpack Compose.
 - **From a phone or computer** via [Holt Drop](#holt-drop) (Quick Share, LocalSend): links open in
   Holt Web, photos can become the home background. Holt Web installs Holt Drop for you.
 - **English, German and Polish**: the TV's language by default; sites get the same language.
-- **Themes, fonts, cursor speed and size**, a home background, and a Christmas vibe with snow.
+- **Themes, fonts, cursor speed and size**, a home background, and a Christmas vibe with snow (from December 1 to January 7).
 - **Picks up where you left off**: the last session's tabs come back on start (if you want).
 - **Updates itself** from the GitHub releases.
 
