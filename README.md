@@ -55,7 +55,7 @@ More: [everything it does](app/src/main/java/dev/erokhin/holt/web/state/README.m
     <td width="50%"><img src="docs/screenshots/browsing.png" alt="A site with the cursor"></td>
   </tr>
   <tr>
-    <td>Home: search, likes, recent sites (with the Christmas vibe on)</td>
+    <td>Home: search, likes, recent sites</td>
     <td>A site in its desktop version, the cursor and the top bar</td>
   </tr>
   <tr>
