@@ -463,6 +463,7 @@
     <string name="settings_appearance_wallpaper_url">Image from a site</string>
     <string name="settings_appearance_wallpaper_gallery">From this TV</string>
     <string name="settings_appearance_christmas">Christmas vibe</string>
+    <string name="settings_appearance_christmas_note">Snow on the home screen from December 1 to January 7</string>
     <string name="settings_appearance_accent">Accent color</string>
     <string name="settings_appearance_background_set">Home background set</string>
     <string name="settings_appearance_background_updated">Home background updated</string>

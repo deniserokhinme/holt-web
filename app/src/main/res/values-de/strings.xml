@@ -453,6 +453,7 @@
     <string name="settings_appearance_wallpaper_url">Bild von einer Website</string>
     <string name="settings_appearance_wallpaper_gallery">Von diesem Fernseher</string>
     <string name="settings_appearance_christmas">Weihnachtsstimmung</string>
+    <string name="settings_appearance_christmas_note">Schnee auf dem Startbildschirm vom 1. Dezember bis 7. Januar</string>
     <string name="settings_appearance_accent">Akzentfarbe</string>
     <string name="settings_appearance_background_set">Starthintergrund gesetzt</string>
     <string name="settings_appearance_background_updated">Starthintergrund aktualisiert</string>
